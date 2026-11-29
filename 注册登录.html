@@ -148,7 +148,7 @@
 
   <div class="foot">
     <p>注册后服务器会给你一个 6 位玩家 ID，成绩在每局结束时自动上传；榜上每个名字只留最好的一条。</p>
-    <p>人机验证用 Google reCAPTCHA v2，脚本走 recaptcha.net 镜像（境内可达）。secret 只放服务端，由后端调 siteverify 校验 token；页面里绝不放 secret。</p>
+    <p>人机验证用 Google reCAPTCHA v2，脚本走 recaptcha.net 镜像（境内可达）。校验在 Supabase Edge Function 里做，secret 存在函数的环境变量里，页面不碰它。</p>
   </div>
 </main>
 
@@ -160,6 +160,9 @@
    - 国内访问 google.com 的脚本常被墙，所以走 recaptcha.net 镜像
    ===================================================================== */
 var RECAPTCHA_SITE_KEY = '6LfqsjcuAAAAABDe9cG_ASFAusZxyBSBIRlA5gp5';
+
+/* 注册走的服务端（Supabase Edge Function）。函数没部署时这里会返回 404，页面会照实说 */
+var FUNC_URL = 'https://spvouajdnckiyihhccux.supabase.co/functions/v1/register';
 var captchaToken = '';
 var captchaDone = false;
 
@@ -273,6 +276,15 @@ function checkPwd(v, isReg){
   return '';
 }
 
+function resetCaptcha(){
+  try{ if (window.rcWidget !== undefined && window.grecaptcha) window.grecaptcha.reset(window.rcWidget); }catch(e){}
+  captchaDone = false; captchaToken = '';
+}
+function restoreBtn(){
+  submitBtn.disabled = false;
+  submitBtn.textContent = mode === 'reg' ? '创建账号' : '登录';
+}
+
 document.getElementById('form').addEventListener('submit', function(e){
   e.preventDefault();
   clearErrors(); clearNotice();
@@ -291,13 +303,34 @@ document.getElementById('form').addEventListener('submit', function(e){
   submitBtn.disabled = true;
   submitBtn.textContent = mode === 'reg' ? '提交中…' : '登录中…';
 
-  setTimeout(function(){
-    submitBtn.disabled = false;
-    submitBtn.textContent = mode === 'reg' ? '创建账号' : '登录';
-    notice('info',
-      '接口还没接：这一次只是把流程走完。真实' + (mode === 'reg' ? '注册' : '登录') +
-      '要后端接 /api/' + (mode === 'reg' ? 'register' : 'login') + '，并把验证 token 一起交给后端校验。');
-  }, 900);
+  if (mode === 'login' || !FUNC_URL){
+    setTimeout(function(){
+      restoreBtn();
+      notice('info', mode === 'login'
+        ? '登录还走原来的 rpc/login_player，这一页只负责注册收口。'
+        : '服务端地址没配置，这一次只走了一遍流程。');
+    }, 700);
+    return;
+  }
+
+  fetch(FUNC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: nameInput.value.trim(), pwd: pwd.value, token: captchaToken })
+  })
+  .then(function(r){ return r.json().catch(function(){ return { ok:false, msg:'服务端返回异常（HTTP ' + r.status + '）' }; }); })
+  .then(function(res){
+    restoreBtn(); resetCaptcha();
+    if (res && res.ok){
+      notice('ok', '注册成功，你的玩家 ID 是 ' + res.player_id + '。去游戏里登录就能上榜。');
+    } else {
+      notice('bad', (res && res.msg) || '注册失败，再试一次。');
+    }
+  })
+  .catch(function(){
+    restoreBtn(); resetCaptcha();
+    notice('bad', '连不上服务端。如果函数还没部署，先执行 supabase functions deploy register。');
+  });
 });
 </script>
 </body>
