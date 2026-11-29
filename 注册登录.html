@@ -59,7 +59,7 @@
   .err{font-size:12px;color:var(--bad);margin-top:5px;display:none;}
   .err.show{display:block;}
 
-  /* 人机验证占位 */
+  /* 人机验证容器 */
   .cap{
     border:1px solid var(--line);border-radius:9px;background:#faf8f3;
     padding:12px;margin:4px 0 14px;min-height:64px;
@@ -131,14 +131,14 @@
         <p class="err" id="pwdErr"></p>
       </div>
 
-      <!-- ===== 人机验证：这块是给你接验证码用的 ===== -->
+      <!-- ===== 人机验证 ===== -->
       <div class="cap" id="capSlot">
         <div class="cap-box" id="capBox" role="checkbox" aria-checked="false" aria-label="我不是机器人"><b>✓</b></div>
         <div class="cap-txt">
           <span id="capTxt">我不是机器人</span>
-          <small id="capSub">占位框，接上验证服务后自动换成真的</small>
+          <small id="capSub">reCAPTCHA 正在装载</small>
         </div>
-        <div class="cap-badge">CAPTCHA</div>
+        <div class="cap-badge" id="capBadge">CAPTCHA</div>
       </div>
 
       <button class="submit" id="submitBtn" type="submit">创建账号</button>
@@ -148,26 +148,25 @@
 
   <div class="foot">
     <p>注册后服务器会给你一个 6 位玩家 ID，成绩在每局结束时自动上传；榜上每个名字只留最好的一条。</p>
-    <p>这一页只有前端：格式校验、验证码交互、提交状态都在本地演练。真正建号要后端接一个接口，验证码的 secret 也只能放服务端。</p>
+    <p>人机验证用 Google reCAPTCHA v2，脚本走 recaptcha.net 镜像（境内可达）。secret 只放服务端，由后端调 siteverify 校验 token；页面里绝不放 secret。</p>
   </div>
 </main>
 
 <script>
 /* =====================================================================
-   接验证服务的地方只有这一处。
-   1) 把 TURNSTILE_SITE_KEY 填上你的 site key（如 0x4AAAAAAA...）
-   2) 页面就会自动去拉 Cloudflare Turnstile，替换掉下面的占位框
-   3) 用户过了验证，token 存在 captchaToken 里，提交时一起发给后端
-   4) 后端拿 secret 调 siteverify 校验，前端这边不判断真假
+   人机验证：Google reCAPTCHA v2（复选框）
+   - 只有 site key 放在这里，它是公开的，随便看
+   - secret 绝不能写进页面，只能放后端，由后端调 siteverify 校验
+   - 国内访问 google.com 的脚本常被墙，所以走 recaptcha.net 镜像
    ===================================================================== */
-var TURNSTILE_SITE_KEY = '';        // 留空 = 用本地占位框
+var RECAPTCHA_SITE_KEY = '6LfqsjcuAAAAABDe9cG_ASFAusZxyBSBIRlA5gp5';
 var captchaToken = '';
 var captchaDone = false;
 
-var capBox = document.getElementById('capBox');
-var capTxt = document.getElementById('capTxt');
-var capSub = document.getElementById('capSub');
-var capSlot = document.getElementById('capSlot');
+var capBox   = document.getElementById('capBox');
+var capTxt   = document.getElementById('capTxt');
+var capSub   = document.getElementById('capSub');
+var capSlot  = document.getElementById('capSlot');
 
 function buildDemoCaptcha(){
   capBox.addEventListener('click', function(){
@@ -180,24 +179,32 @@ function buildDemoCaptcha(){
   });
 }
 
-function buildTurnstile(){
-  capSlot.innerHTML = '<div id="tsBox" style="width:100%"></div>' +
-                      '<div class="cap-badge">TURNSTILE</div>';
+function buildRecaptcha(){
+  capSlot.innerHTML = '<div id="rcBox" style="width:100%"></div>' +
+                      '<div class="cap-badge">reCAPTCHA</div>';
+  window.onRecaptchaLoad = function(){
+    try{
+      window.rcWidget = window.grecaptcha.render('rcBox', {
+        sitekey: RECAPTCHA_SITE_KEY,
+        theme: 'light',
+        hl: 'zh-CN',
+        callback: function(token){ captchaDone = true; captchaToken = token; },
+        'expired-callback': function(){ captchaDone = false; captchaToken = ''; },
+        'error-callback': function(){ captchaDone = false; captchaToken = ''; }
+      });
+    }catch(e){ /* 重复渲染时忽略 */ }
+  };
   var s = document.createElement('script');
-  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  s.src = 'https://recaptcha.net/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit&hl=zh-CN';
   s.async = true; s.defer = true;
-  s.onload = function(){
-    window.turnstile.render('#tsBox', {
-      sitekey: TURNSTILE_SITE_KEY,
-      theme: 'light',
-      callback: function(token){ captchaDone = true; captchaToken = token; },
-      'expired-callback': function(){ captchaDone = false; captchaToken = ''; }
-    });
+  s.onerror = function(){
+    capSlot.innerHTML = '<div class="cap-txt"><span>验证服务没加载出来</span>' +
+                        '<small>检查网络，或让后端代加载</small></div>';
   };
   document.head.appendChild(s);
 }
 
-if (TURNSTILE_SITE_KEY) buildTurnstile(); else buildDemoCaptcha();
+if (RECAPTCHA_SITE_KEY) buildRecaptcha(); else buildDemoCaptcha();
 
 /* ================= 模式切换 ================= */
 var mode = 'reg';
@@ -289,7 +296,7 @@ document.getElementById('form').addEventListener('submit', function(e){
     submitBtn.textContent = mode === 'reg' ? '创建账号' : '登录';
     notice('info',
       '接口还没接：这一次只是把流程走完。真实' + (mode === 'reg' ? '注册' : '登录') +
-      '要后端接 /api/' + (mode === 'reg' ? 'register' : 'login') + '，并拿 token 去验证服务端校验。');
+      '要后端接 /api/' + (mode === 'reg' ? 'register' : 'login') + '，并把验证 token 一起交给后端校验。');
   }, 900);
 });
 </script>
