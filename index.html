@@ -3406,14 +3406,11 @@
   });
   els.lbClose.addEventListener("click", function () { els.lbMask.hidden = true; });
   els.lbMask.addEventListener("click", function (e) { if (e.target === els.lbMask) els.lbMask.hidden = true; });
+  /* 注册收口到独立页面：那边有人机验证，建号只走服务端函数 register */
   els.lbReg.addEventListener("click", function () {
-    var n = (els.lbName.value || "").trim().slice(0, 4);
-    var pw = (els.lbPwd.value || "");
-    if (!n) { msg("先填名字。"); return; }
-    if (pw.length < 4) { msg("密码至少 4 位。"); return; }
     if (isReg()) { msg("你已经注册了，名字不能改。"); return; }
-    msg("注册中…");
-    doRegister(n, pw).catch(function () { msg("网络不通，稍后再试。"); });
+    msg("去注册页建号（那边要过人机验证）…");
+    location.href = "./注册登录.html";
   });
 
   els.lbDel.addEventListener("click", function () {
