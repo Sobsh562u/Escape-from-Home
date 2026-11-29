@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注册 / 登录 · 逃家游戏</title>
+<meta name="description" content="逃家游戏的账号入口：注册一个名字和密码，拿到 6 位玩家 ID；登录后成绩自动上传在线总榜。">
+<link rel="canonical" href="https://sobsh562u.github.io/Escape-from-Home/注册登录.html">
+<style>
+  :root{
+    --paper:#faf7f1;
+    --ink:#3f3729;
+    --mute:#6b6455;
+    --line:#ddd6c6;
+    --gold:#c9b98a;
+    --accent:#8a6d2f;
+    --ok:#3f7d4f;
+    --bad:#b7472a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);color:var(--ink);min-height:100vh;
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    padding:24px 18px 48px;
+    background-image:radial-gradient(circle at 15% 0%, rgba(138,109,47,.07), transparent 55%),
+                      radial-gradient(circle at 100% 100%, rgba(63,125,79,.06), transparent 60%);
+  }
+  .wrap{max-width:460px;margin:0 auto;}
+
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px;}
+  .top h1{font-size:20px;margin:0;letter-spacing:.5px;}
+  .top a{color:var(--accent);font-size:13px;text-decoration:none;}
+  .lead{color:var(--mute);font-size:13px;margin:2px 0 18px;}
+
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:18px 16px 16px;box-shadow:0 1px 0 rgba(63,55,41,.04);
+  }
+
+  .tabs{display:flex;gap:6px;background:#f3eee2;border-radius:10px;padding:4px;margin-bottom:18px;}
+  .tabs button{
+    flex:1;border:0;background:transparent;min-height:40px;border-radius:8px;
+    font:inherit;font-size:14px;color:var(--mute);cursor:pointer;font-family:inherit;
+  }
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:600;
+    box-shadow:0 1px 2px rgba(63,55,41,.1);}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;color:var(--mute);margin-bottom:5px;}
+  .field input{
+    width:100%;min-height:46px;border:1px solid var(--line);border-radius:9px;
+    background:#fdfbf7;color:var(--ink);font:inherit;font-size:15px;padding:0 12px;
+  }
+  .field input:focus{outline:none;border-color:var(--gold);background:#fff;
+    box-shadow:0 0 0 3px rgba(201,185,138,.18);}
+  .field input[aria-invalid="true"]{border-color:var(--bad);}
+  .hint{font-size:12px;color:var(--mute);margin-top:5px;}
+  .err{font-size:12px;color:var(--bad);margin-top:5px;display:none;}
+  .err.show{display:block;}
+
+  /* 人机验证占位 */
+  .cap{
+    border:1px solid var(--line);border-radius:9px;background:#faf8f3;
+    padding:12px;margin:4px 0 14px;min-height:64px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .cap-box{
+    width:22px;height:22px;flex:0 0 auto;border:1.5px solid #b9b09c;border-radius:4px;
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:border-color .2s;
+  }
+  .cap-box.on{border-color:var(--ok);background:#fff;}
+  .cap-box b{font-size:14px;color:var(--ok);display:none;font-weight:700;}
+  .cap-box.on b{display:block;}
+  .cap-txt{flex:1;font-size:13px;color:var(--ink);}
+  .cap-txt small{display:block;font-size:11px;color:var(--mute);margin-top:1px;}
+  .cap-badge{font-size:10px;color:var(--mute);letter-spacing:.5px;border:1px solid var(--line);
+    border-radius:4px;padding:2px 5px;flex:0 0 auto;}
+
+  .submit{
+    width:100%;min-height:48px;border-radius:10px;border:1px solid var(--ink);
+    background:var(--ink);color:#fff;font:inherit;font-size:15px;cursor:pointer;
+    transition:opacity .2s,transform .08s;
+  }
+  .submit:active{transform:scale(.985);}
+  .submit:disabled{opacity:.45;cursor:not-allowed;}
+
+  .notice{
+    margin-top:14px;font-size:13px;line-height:1.7;border-radius:9px;padding:10px 12px;display:none;
+  }
+  .notice.show{display:block;}
+  .notice.info{background:#f5f1e6;color:var(--mute);border:1px solid var(--line);}
+  .notice.bad{background:#fbeeea;color:var(--bad);border:1px solid #eed3ca;}
+  .notice.ok{background:#edf5ee;color:var(--ok);border:1px solid #d2e6d6;}
+
+  .foot{margin-top:22px;font-size:12px;color:var(--mute);line-height:1.8;}
+  .foot p{margin:6px 0 0;}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="top">
+    <h1>账号</h1>
+    <a href="./存档与账号.html">存档说明 →</a>
+  </div>
+  <p class="lead">注册只需要一个名字和密码。没有手机号，没有邮箱，服务器只存密码的哈希。</p>
+
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button id="tabReg" role="tab" aria-selected="true" data-mode="reg"><span>注册</span></button>
+      <button id="tabLogin" role="tab" aria-selected="false" data-mode="login"><span>登录</span></button>
+    </div>
+
+    <!-- ===== 表单 ===== -->
+    <form id="form" autocomplete="on" novalidate>
+      <div class="field">
+        <label for="name" id="nameLabel">玩家名</label>
+        <input id="name" name="name" type="text" maxlength="12" placeholder="榜上显示的名字"
+               autocomplete="username" aria-describedby="nameHint">
+        <p class="hint" id="nameHint">2 到 12 个字，中文、字母、数字都行，不能带空格。</p>
+        <p class="err" id="nameErr"></p>
+      </div>
+
+      <div class="field">
+        <label for="pwd" id="pwdLabel">密码</label>
+        <input id="pwd" name="pwd" type="password" maxlength="32" placeholder="至少 8 位，含字母和数字"
+               autocomplete="current-password" aria-describedby="pwdHint">
+        <p class="hint" id="pwdHint">密码只存哈希，服务器那边看不到明文。</p>
+        <p class="err" id="pwdErr"></p>
+      </div>
+
+      <!-- ===== 人机验证：这块是给你接验证码用的 ===== -->
+      <div class="cap" id="capSlot">
+        <div class="cap-box" id="capBox" role="checkbox" aria-checked="false" aria-label="我不是机器人"><b>✓</b></div>
+        <div class="cap-txt">
+          <span id="capTxt">我不是机器人</span>
+          <small id="capSub">占位框，接上验证服务后自动换成真的</small>
+        </div>
+        <div class="cap-badge">CAPTCHA</div>
+      </div>
+
+      <button class="submit" id="submitBtn" type="submit">创建账号</button>
+      <div class="notice" id="notice"></div>
+    </form>
+  </div>
+
+  <div class="foot">
+    <p>注册后服务器会给你一个 6 位玩家 ID，成绩在每局结束时自动上传；榜上每个名字只留最好的一条。</p>
+    <p>这一页只有前端：格式校验、验证码交互、提交状态都在本地演练。真正建号要后端接一个接口，验证码的 secret 也只能放服务端。</p>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   接验证服务的地方只有这一处。
+   1) 把 TURNSTILE_SITE_KEY 填上你的 site key（如 0x4AAAAAAA...）
+   2) 页面就会自动去拉 Cloudflare Turnstile，替换掉下面的占位框
+   3) 用户过了验证，token 存在 captchaToken 里，提交时一起发给后端
+   4) 后端拿 secret 调 siteverify 校验，前端这边不判断真假
+   ===================================================================== */
+var TURNSTILE_SITE_KEY = '';        // 留空 = 用本地占位框
+var captchaToken = '';
+var captchaDone = false;
+
+var capBox = document.getElementById('capBox');
+var capTxt = document.getElementById('capTxt');
+var capSub = document.getElementById('capSub');
+var capSlot = document.getElementById('capSlot');
+
+function buildDemoCaptcha(){
+  capBox.addEventListener('click', function(){
+    if (captchaDone) return;
+    capBox.classList.add('on');
+    capTxt.textContent = '验证通过';
+    capSub.textContent = '占位结果：真实校验要交给后端';
+    captchaDone = true;
+    captchaToken = 'demo-token-' + Date.now();
+  });
+}
+
+function buildTurnstile(){
+  capSlot.innerHTML = '<div id="tsBox" style="width:100%"></div>' +
+                      '<div class="cap-badge">TURNSTILE</div>';
+  var s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  s.async = true; s.defer = true;
+  s.onload = function(){
+    window.turnstile.render('#tsBox', {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: 'light',
+      callback: function(token){ captchaDone = true; captchaToken = token; },
+      'expired-callback': function(){ captchaDone = false; captchaToken = ''; }
+    });
+  };
+  document.head.appendChild(s);
+}
+
+if (TURNSTILE_SITE_KEY) buildTurnstile(); else buildDemoCaptcha();
+
+/* ================= 模式切换 ================= */
+var mode = 'reg';
+var tabReg = document.getElementById('tabReg');
+var tabLogin = document.getElementById('tabLogin');
+var submitBtn = document.getElementById('submitBtn');
+var pwd = document.getElementById('pwd');
+var nameInput = document.getElementById('name');
+var nameHint = document.getElementById('nameHint');
+var pwdHint = document.getElementById('pwdHint');
+var pwdLabel = document.getElementById('pwdLabel');
+
+function setMode(m){
+  mode = m;
+  tabReg.setAttribute('aria-selected', m === 'reg' ? 'true' : 'false');
+  tabLogin.setAttribute('aria-selected', m === 'login' ? 'true' : 'false');
+  submitBtn.textContent = m === 'reg' ? '创建账号' : '登录';
+  nameHint.textContent = m === 'reg'
+    ? '2 到 12 个字，中文、字母、数字都行，不能带空格。'
+    : '填你注册时用的名字。';
+  pwdHint.textContent = m === 'reg'
+    ? '至少 8 位，含字母和数字。密码只存哈希，服务器看不到明文。'
+    : '连续输错几次会要求再验证一次。';
+  pwd.setAttribute('autocomplete', m === 'reg' ? 'new-password' : 'current-password');
+  clearNotice(); clearErrors();
+}
+tabReg.addEventListener('click', function(){ setMode('reg'); });
+tabLogin.addEventListener('click', function(){ setMode('login'); });
+
+/* ================= 校验 ================= */
+function showErr(id, msg){
+  var el = document.getElementById(id + 'Err');
+  el.textContent = msg; el.classList.add('show');
+  document.getElementById(id).setAttribute('aria-invalid', 'true');
+}
+function clearErrors(){
+  ['name','pwd'].forEach(function(k){
+    var el = document.getElementById(k + 'Err');
+    el.textContent = ''; el.classList.remove('show');
+    document.getElementById(k).setAttribute('aria-invalid', 'false');
+  });
+}
+function notice(kind, msg){
+  var n = document.getElementById('notice');
+  n.className = 'notice show ' + kind; n.textContent = msg;
+}
+function clearNotice(){
+  var n = document.getElementById('notice');
+  n.className = 'notice'; n.textContent = '';
+}
+
+function checkName(v){
+  if (!v) return '名字不能空着。';
+  if (/\s/.test(v)) return '名字里不能带空格。';
+  if (v.length < 2 || v.length > 12) return '名字要 2 到 12 个字。';
+  return '';
+}
+function checkPwd(v, isReg){
+  if (!v) return '密码不能空着。';
+  if (isReg){
+    if (v.length < 8) return '密码至少 8 位。';
+    if (!/[A-Za-z]/.test(v) || !/[0-9]/.test(v)) return '密码要同时有字母和数字。';
+  } else if (v.length < 8) {
+    return '密码至少 8 位。';
+  }
+  return '';
+}
+
+document.getElementById('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  clearErrors(); clearNotice();
+
+  var nameErr = checkName(nameInput.value.trim());
+  var pwdErr  = checkPwd(pwd.value, mode === 'reg');
+  if (nameErr) showErr('name', nameErr);
+  if (pwdErr)  showErr('pwd', pwdErr);
+  if (nameErr || pwdErr) return;
+
+  if (!captchaDone){
+    notice('bad', '先过一下人机验证。这一步是为了挡住在后台批量建号的脚本。');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = mode === 'reg' ? '提交中…' : '登录中…';
+
+  setTimeout(function(){
+    submitBtn.disabled = false;
+    submitBtn.textContent = mode === 'reg' ? '创建账号' : '登录';
+    notice('info',
+      '接口还没接：这一次只是把流程走完。真实' + (mode === 'reg' ? '注册' : '登录') +
+      '要后端接 /api/' + (mode === 'reg' ? 'register' : 'login') + '，并拿 token 去验证服务端校验。');
+  }, 900);
+});
+</script>
+</body>
+</html>
