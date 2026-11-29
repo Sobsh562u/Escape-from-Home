@@ -59,25 +59,16 @@
   .err{font-size:12px;color:var(--bad);margin-top:5px;display:none;}
   .err.show{display:block;}
 
-  /* 人机验证容器 */
+  /* 人机验证容器：只装 reCAPTCHA 控件，不再留任何自绘的假勾选框 */
   .cap{
     border:1px solid var(--line);border-radius:9px;background:#faf8f3;
-    padding:12px;margin:4px 0 14px;min-height:64px;
-    display:flex;align-items:center;gap:10px;
+    padding:6px 8px;margin:4px 0 14px;min-height:56px;
+    overflow:hidden;
   }
-  .cap-box{
-    width:22px;height:22px;flex:0 0 auto;border:1.5px solid #b9b09c;border-radius:4px;
-    background:#fff;display:flex;align-items:center;justify-content:center;
-    cursor:pointer;transition:border-color .2s;
-  }
-  .cap-box.on{border-color:var(--ok);background:#fff;}
-  .cap-box b{font-size:14px;color:var(--ok);display:none;font-weight:700;}
-  .cap-box.on b{display:block;}
-  .cap-txt{flex:1;font-size:13px;color:var(--ink);}
-  .cap-txt small{display:block;font-size:11px;color:var(--mute);margin-top:1px;}
-  .cap-badge{font-size:10px;color:var(--mute);letter-spacing:.5px;border:1px solid var(--line);
-    border-radius:4px;padding:2px 5px;flex:0 0 auto;}
-
+  .rcWrap{transform:scale(.95);transform-origin:top left;width:105.3%;}
+  #rcBox{width:164px;min-height:60px;}
+  .cap-txt{font-size:13px;color:var(--ink);}
+  .cap-txt small{display:block;font-size:11px;color:var(--mute);margin-top:2px;}
   .submit{
     width:100%;min-height:48px;border-radius:10px;border:1px solid var(--ink);
     background:var(--ink);color:#fff;font:inherit;font-size:15px;cursor:pointer;
@@ -103,9 +94,9 @@
 
   <div class="top">
     <h1>账号</h1>
-    <a href="./存档与账号.html">存档说明 →</a>
+    <a href="./index.html">← 回游戏</a>
   </div>
-  <p class="lead">注册只需要一个名字和密码。没有手机号，没有邮箱，服务器只存密码的哈希。</p>
+  <p class="lead">注册只需要一个名字和密码。没有手机号，没有邮箱，服务器只存密码的哈希。玩完点右上角「回游戏」，那边直接是已登录。</p>
 
   <div class="card">
     <div class="tabs" role="tablist">
@@ -131,15 +122,8 @@
         <p class="err" id="pwdErr"></p>
       </div>
 
-      <!-- ===== 人机验证 ===== -->
-      <div class="cap" id="capSlot">
-        <div class="cap-box" id="capBox" role="checkbox" aria-checked="false" aria-label="我不是机器人"><b>✓</b></div>
-        <div class="cap-txt">
-          <span id="capTxt">我不是机器人</span>
-          <small id="capSub">reCAPTCHA 正在装载</small>
-        </div>
-        <div class="cap-badge" id="capBadge">CAPTCHA</div>
-      </div>
+      <!-- ===== 人机验证：Google reCAPTCHA v2，小号控件 ===== -->
+      <div class="cap" id="capSlot" aria-live="polite"></div>
 
       <button class="submit" id="submitBtn" type="submit">创建账号</button>
       <div class="notice" id="notice"></div>
@@ -163,51 +147,44 @@ var RECAPTCHA_SITE_KEY = '6LfqsjcuAAAAABDe9cG_ASFAusZxyBSBIRlA5gp5';
 
 /* 注册走的服务端（Supabase Edge Function）。函数没部署时这里会返回 404，页面会照实说 */
 var FUNC_URL = 'https://spvouajdnckiyihhccux.supabase.co/functions/v1/register';
+
+/* 登录还走原来的 rpc/login_player，只读不建号，不需要人机验证兜底 */
+var SB_URL = 'https://spvouajdnckiyihhccux.supabase.co';
+var SB_KEY = 'sb_publishable_gOcJXjEu8wVL7tDFNCL5yw_7Y7Zy7ET';
 var captchaToken = '';
 var captchaDone = false;
 
-var capBox   = document.getElementById('capBox');
-var capTxt   = document.getElementById('capTxt');
-var capSub   = document.getElementById('capSub');
 var capSlot  = document.getElementById('capSlot');
 
-function buildDemoCaptcha(){
-  capBox.addEventListener('click', function(){
-    if (captchaDone) return;
-    capBox.classList.add('on');
-    capTxt.textContent = '验证通过';
-    capSub.textContent = '占位结果：真实校验要交给后端';
-    captchaDone = true;
-    captchaToken = 'demo-token-' + Date.now();
-  });
+function capFail(msg){
+  capSlot.innerHTML = '<div class="cap-txt"><span>' + msg + '</span>' +
+                      '<small>刷新页面重试</small></div>';
 }
 
 function buildRecaptcha(){
-  capSlot.innerHTML = '<div id="rcBox" style="width:100%"></div>' +
-                      '<div class="cap-badge">reCAPTCHA</div>';
+  capSlot.innerHTML = '<div class="rcWrap"><div id="rcBox"></div></div>';
   window.onRecaptchaLoad = function(){
     try{
       window.rcWidget = window.grecaptcha.render('rcBox', {
         sitekey: RECAPTCHA_SITE_KEY,
         theme: 'light',
+        size: 'compact',          /* 小号控件：164 宽，不再撑出边框 */
         hl: 'zh-CN',
         callback: function(token){ captchaDone = true; captchaToken = token; },
         'expired-callback': function(){ captchaDone = false; captchaToken = ''; },
         'error-callback': function(){ captchaDone = false; captchaToken = ''; }
       });
-    }catch(e){ /* 重复渲染时忽略 */ }
+    }catch(e){ /* 已渲染过就忽略 */ }
   };
   var s = document.createElement('script');
   s.src = 'https://recaptcha.net/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit&hl=zh-CN';
   s.async = true; s.defer = true;
-  s.onerror = function(){
-    capSlot.innerHTML = '<div class="cap-txt"><span>验证服务没加载出来</span>' +
-                        '<small>检查网络，或让后端代加载</small></div>';
-  };
+  s.onerror = function(){ capFail('验证服务没加载出来，检查下网络'); };
   document.head.appendChild(s);
 }
 
-if (RECAPTCHA_SITE_KEY) buildRecaptcha(); else buildDemoCaptcha();
+if (RECAPTCHA_SITE_KEY) buildRecaptcha(); else capFail('验证没配置，先别提交');
+
 
 /* ================= 模式切换 ================= */
 var mode = 'reg';
@@ -276,6 +253,34 @@ function checkPwd(v, isReg){
   return '';
 }
 
+function lsSet(k, v){
+  try { localStorage.setItem(k, v); } catch(e){}
+  try { document.cookie = k + '=' + encodeURIComponent(v) + '; path=/; max-age=' +
+        (365*86400) + '; SameSite=Lax'; } catch(e){}
+}
+
+/* 写的就是 index.html 认的那几个键，登录完回游戏直接是已登录状态 */
+function saveMe(d){
+  if (d.name) lsSet('ehq_name', d.name);
+  if (d.player_id) lsSet('ehq_pid', d.player_id);
+  if (d.client_id) lsSet('ehq_cid', d.client_id);
+  lsSet('ehq_reg', '1');
+}
+
+function doLogin(name, pwd){
+  return fetch(SB_URL + '/rest/v1/rpc/login_player', {
+    method: 'POST',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_name: name, p_password: pwd })
+  }).then(function(r){ return r.json(); });
+}
+
+function okWithLink(msg){
+  var n = document.getElementById('notice');
+  n.className = 'notice show ok';
+  n.innerHTML = msg + '<br><a href="./index.html">回游戏 →</a>';
+}
+
 function resetCaptcha(){
   try{ if (window.rcWidget !== undefined && window.grecaptcha) window.grecaptcha.reset(window.rcWidget); }catch(e){}
   captchaDone = false; captchaToken = '';
@@ -303,12 +308,30 @@ document.getElementById('form').addEventListener('submit', function(e){
   submitBtn.disabled = true;
   submitBtn.textContent = mode === 'reg' ? '提交中…' : '登录中…';
 
-  if (mode === 'login' || !FUNC_URL){
+  var nm = nameInput.value.trim();
+
+  if (mode === 'login'){
+    doLogin(nm, pwd.value)
+    .then(function(res){
+      restoreBtn(); resetCaptcha();
+      if (res && res.ok){
+        saveMe({ name: res.name || nm, player_id: res.player_id, client_id: res.client_id });
+        okWithLink('登录成功，欢迎回来 ' + (res.name || nm) + '。');
+      } else {
+        notice('bad', (res && res.msg) || '名字或密码不对。');
+      }
+    })
+    .catch(function(){
+      restoreBtn(); resetCaptcha();
+      notice('bad', '连不上服务端，检查下网络。');
+    });
+    return;
+  }
+
+  if (!FUNC_URL){
     setTimeout(function(){
       restoreBtn();
-      notice('info', mode === 'login'
-        ? '登录还走原来的 rpc/login_player，这一页只负责注册收口。'
-        : '服务端地址没配置，这一次只走了一遍流程。');
+      notice('info', '服务端地址没配置，这一次只走了一遍流程。');
     }, 700);
     return;
   }
@@ -316,20 +339,21 @@ document.getElementById('form').addEventListener('submit', function(e){
   fetch(FUNC_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: nameInput.value.trim(), pwd: pwd.value, token: captchaToken })
+    body: JSON.stringify({ name: nm, pwd: pwd.value, token: captchaToken })
   })
   .then(function(r){ return r.json().catch(function(){ return { ok:false, msg:'服务端返回异常（HTTP ' + r.status + '）' }; }); })
   .then(function(res){
     restoreBtn(); resetCaptcha();
     if (res && res.ok){
-      notice('ok', '注册成功，你的玩家 ID 是 ' + res.player_id + '。去游戏里登录就能上榜。');
+      saveMe({ name: res.name || nm, player_id: res.player_id, client_id: res.client_id });
+      okWithLink('注册成功，你的玩家 ID 是 ' + res.player_id + '。成绩在每局结束自动上传。');
     } else {
       notice('bad', (res && res.msg) || '注册失败，再试一次。');
     }
   })
   .catch(function(){
     restoreBtn(); resetCaptcha();
-    notice('bad', '连不上服务端。如果函数还没部署，先执行 supabase functions deploy register。');
+    notice('bad', '连不上服务端，检查下网络。');
   });
 });
 </script>
