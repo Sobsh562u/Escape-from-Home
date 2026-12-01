@@ -29,9 +29,14 @@ def read(path):
         return ""
 
 
+def static_html(html):
+    """只检查静态 HTML，避免把 JS 拼接字符串误认成文件路径。"""
+    return re.sub(r"<script\b[^>]*>[\s\S]*?</script>", "", html, flags=re.I)
+
+
 def nav_names(html):
     names = set()
-    for raw in re.findall(r'href="([^"]+\.html)"', html):
+    for raw in re.findall(r'href="([^"]+\.html)"', static_html(html)):
         if raw.startswith(("http://", "https://")):
             continue
         names.add(os.path.basename(raw.split("#")[0].split("?")[0]))
@@ -49,7 +54,7 @@ def version(html):
 def broken_refs(page, html):
     base = os.path.dirname(page)
     broken = []
-    for raw in re.findall(r'(?:href|src)="([^"]+)"', html):
+    for raw in re.findall(r'(?:href|src)="([^"]+)"', static_html(html)):
         if raw.startswith(("http://", "https://", "data:", "#", "mailto:")):
             continue
         target = raw.split("#")[0].split("?")[0]
@@ -69,6 +74,8 @@ def main():
             continue
         if 'id="actSec"' not in pages[page]:
             problems.append(f"{page} 缺少激活码区块 id=\"actSec\"")
+        if 'id="lbLead"' not in pages[page] or '注册收口到独立页面' not in pages[page]:
+            problems.append(f"{page} 未同步独立注册引导")
 
         for item in broken_refs(page, pages[page]):
             problems.append(f"断链：{item}")

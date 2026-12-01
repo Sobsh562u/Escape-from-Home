@@ -299,6 +299,7 @@
         装离线版
       </a>
       <button class="dl ghost" id="openSchool" type="button" style="font:inherit;cursor:pointer">地图</button>
+      <a class="dl ghost" href="../模组工坊.html">模组工坊</a>
       <a class="dl ghost" href="https://github.com/Sobsh562u/Escape-from-Home" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.3-.4-4.2 1.6a10.4 10.4 0 0 0-5.4 0C5.6 2.3 4.3 2.7 4.3 2.7a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 3 9.2c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
         仓库
@@ -476,13 +477,17 @@
         <span>排行榜 · 总榜</span>
         <button class="lbx" id="lbClose" aria-label="关闭">×</button>
       </div>
-      <p class="lbtip">按撑过的天数、走过的站数排。名字全服唯一，注册后这个 ID 就是你的。</p>
+      <p class="lbtip">按撑过的天数、走过的站数排。名字全服唯一，账号在独立页注册（要过人机验证）。</p>
       <div class="lbme" id="lbMe">还没登录，登录后才能上榜。</div>
-      <div class="lbname">
+      <div class="lblead" id="lbLead">
+        <p class="lbtip">注册、登录、改密码都搬到独立页面了，那边统一过人机验证。</p>
+        <a class="lbleadbtn" href="../注册登录.html">去登录 / 注册 →</a>
+      </div>
+      <div class="lbname" hidden>
         <input id="lbName" type="text" maxlength="4" placeholder="名字（最多 4 字）">
         <input id="lbPwd" type="password" maxlength="16" placeholder="密码（4–16 位）">
       </div>
-      <div class="lbacts">
+      <div class="lbacts" hidden>
         <button id="lbReg">注册</button>
         <button id="lbLogin">登录</button>
         <button id="lbPwdReset">重置密码</button>
@@ -1549,7 +1554,7 @@
     if (isReg()) {
       els.lbMe.textContent = "已登录：" + myName() + " · 玩家ID " + myPid();
     } else {
-      els.lbMe.textContent = "还没登录，注册后才有玩家 ID，才能上榜。";
+      els.lbMe.textContent = "还没登录。去「注册 / 登录取账号」拿一个 6 位玩家 ID，回来这局就能上榜。";
     }
   }
 
@@ -3405,14 +3410,11 @@
   });
   els.lbClose.addEventListener("click", function () { els.lbMask.hidden = true; });
   els.lbMask.addEventListener("click", function (e) { if (e.target === els.lbMask) els.lbMask.hidden = true; });
+  /* 注册收口到独立页面：那边有人机验证，建号只走服务端函数 register */
   els.lbReg.addEventListener("click", function () {
-    var n = (els.lbName.value || "").trim().slice(0, 4);
-    var pw = (els.lbPwd.value || "");
-    if (!n) { msg("先填名字。"); return; }
-    if (pw.length < 4) { msg("密码至少 4 位。"); return; }
     if (isReg()) { msg("你已经注册了，名字不能改。"); return; }
-    msg("注册中…");
-    doRegister(n, pw).catch(function () { msg("网络不通，稍后再试。"); });
+    msg("去注册页建号（那边要过人机验证）…");
+    location.href = "../注册登录.html";
   });
 
   els.lbDel.addEventListener("click", function () {
