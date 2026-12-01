@@ -62,11 +62,16 @@
   /* 人机验证容器：只装 reCAPTCHA 控件，不再留任何自绘的假勾选框 */
   .cap{
     border:1px solid var(--line);border-radius:9px;background:#faf8f3;
-    padding:6px 8px;margin:4px 0 14px;min-height:56px;
+    padding:8px;margin:4px 0 14px;min-height:104px;
     overflow:hidden;
   }
-  .rcWrap{transform:scale(.95);transform-origin:top left;width:105.3%;}
-  #rcBox{width:164px;min-height:60px;}
+  /* Google 的复选框在跨域 iframe 里，不能单独改圆圈；整体放大标准控件 */
+  .rcWrap{transform:scale(1.1);transform-origin:top left;width:90.91%;height:86px;}
+  #rcBox{width:304px;min-height:78px;}
+  @media (max-width:380px){
+    .cap{min-height:88px;}
+    .rcWrap{transform:scale(.88);width:113.64%;height:69px;}
+  }
   .cap-txt{font-size:13px;color:var(--ink);}
   .cap-txt small{display:block;font-size:11px;color:var(--mute);margin-top:2px;}
   .submit{
@@ -122,7 +127,7 @@
         <p class="err" id="pwdErr"></p>
       </div>
 
-      <!-- ===== 人机验证：Google reCAPTCHA v2，小号控件 ===== -->
+      <!-- ===== 人机验证：Google reCAPTCHA v2，标准放大控件 ===== -->
       <div class="cap" id="capSlot" aria-live="polite"></div>
 
       <button class="submit" id="submitBtn" type="submit">创建账号</button>
@@ -168,7 +173,7 @@ function buildRecaptcha(){
       window.rcWidget = window.grecaptcha.render('rcBox', {
         sitekey: RECAPTCHA_SITE_KEY,
         theme: 'light',
-        size: 'compact',          /* 小号控件：164 宽，不再撑出边框 */
+        size: 'normal',           /* 标准控件再整体放大 1.1 倍，复选框也随之变大 */
         hl: 'zh-CN',
         callback: function(token){ captchaDone = true; captchaToken = token; },
         'expired-callback': function(){ captchaDone = false; captchaToken = ''; },
