@@ -119,6 +119,8 @@ declare
   v_reasons text[] := '{}';
   v_ok boolean := true;
 begin
+  -- 整段包一层异常兜底：任何意料之外的错都转成 ok:false，绝不给前端抛 500。
+  begin
   -- 身份：和现有 submit_score 一致，靠 name + client_id 换 player_id
   select player_id into v_pid from public.players
    where name = p_name and client_id = p_client_id;
@@ -148,16 +150,18 @@ begin
 
   -- 数值上限：先看原始值有没有越界，再按现有规则夹紧
   select * into v_cap from public.score_caps where mode = p_mode;
-  if found then
-    if v_raw_days is null or v_raw_days < 0 or v_raw_days > v_cap.max_days then
-      v_ok := false; v_reasons := array_append(v_reasons, 'days_out_of_range');
-    end if;
-    if v_raw_stations is null or v_raw_stations < 0 or v_raw_stations > v_cap.max_stations then
-      v_ok := false; v_reasons := array_append(v_reasons, 'stations_out_of_range');
-    end if;
-    if v_raw_money is null or v_raw_money < 0 or v_raw_money > v_cap.max_money then
-      v_ok := false; v_reasons := array_append(v_reasons, 'money_out_of_range');
-    end if;
+  if not found then
+    -- 难度名对不上就不做上限判定，交给最后一次 clamp；宁可放过也不 500
+    v_cap.max_days := 20000; v_cap.max_stations := 20000; v_cap.max_money := 1000000;
+  end if;
+  if v_raw_days is null or v_raw_days < 0 or v_raw_days > v_cap.max_days then
+    v_ok := false; v_reasons := array_append(v_reasons, 'days_out_of_range');
+  end if;
+  if v_raw_stations is null or v_raw_stations < 0 or v_raw_stations > v_cap.max_stations then
+    v_ok := false; v_reasons := array_append(v_reasons, 'stations_out_of_range');
+  end if;
+  if v_raw_money is null or v_raw_money < 0 or v_raw_money > v_cap.max_money then
+    v_ok := false; v_reasons := array_append(v_reasons, 'money_out_of_range');
   end if;
 
   p_days     := greatest(0, least(coalesce(p_days, 0), 20000));
@@ -201,6 +205,16 @@ begin
   return jsonb_build_object('ok', true, 'updated', true, 'days', p_days,
                             'stations', p_stations, 'verified', v_ok,
                             'suspicious', not v_ok, 'reasons', to_jsonb(v_reasons));
+
+  exception when others then
+    -- 记一笔，方便你去库里查是哪个值把函数炸了
+    raise warning 'submit_score_v2 failed: % (run=%, client=%)', sqlerrm, p_run_id, p_client_id;
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'server_error',
+      'msg', '这局成绩没记上，是服务器的问题，不是你操作错了'
+    );
+  end;
 end $fn$;
 
 grant execute on function public.submit_score_v2(uuid, text, text, text, text, integer, integer, integer, text)
