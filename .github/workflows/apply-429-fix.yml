@@ -1,0 +1,40 @@
+name: 应用 429 修复
+
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-429-fix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取修复包并覆盖三份页面
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/fix.zip "https://aka.doubaocdn.com/s/xwPKQkF4U0"
+          unzip -o -q /tmp/fix.zip -d /tmp/fix
+          d="/tmp/fix/逃家游戏-429修复"
+          test -f "$d/index-网页版.html"
+          cp "$d/index-网页版.html"      网页版/index.html
+          cp "$d/index-根目录.html"      index.html
+          cp "$d/index-安卓assets.html"  安卓/assets/index.html
+          grep -q 'function postScore' 网页版/index.html
+          grep -q 'function postScore' index.html
+          grep -q 'function postScore' 安卓/assets/index.html
+
+      - name: 提交并删掉这个临时工作流
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/apply-429-fix.yml
+          git add -A
+          git commit -m "网页版：提交成绩遇 429 倒计时并自动重投一次"
+          git push
