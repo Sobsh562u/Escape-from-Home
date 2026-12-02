@@ -1319,24 +1319,64 @@
       line("还没登录，这局成绩不上榜。点「排行榜」注册一个玩家 ID 就能上榜。", "day");
       return;
     }
+    postScore({
+      p_name: myName(),
+      p_client_id: myCid(),
+      p_mode: state.mode,
+      p_ending: String(endingId || "died").slice(0, 20),
+      p_days: Math.max(0, Math.min(20000, state.day || 0)),
+      p_stations: Math.max(0, Math.min(20000, (state.mode === "endless" ? (state.loop || 1) * 4 : (state.stage || 0)))),
+      p_money: Math.max(0, Math.min(1000000, state.money || 0))
+    }, 0);
+  }
+
+  /* 429 是被服务器限流：读 Retry-After 倒计时，本局成绩留住，到点自动重投一次 */
+  function postScore(body, tries) {
     fetch(SB_URL.replace("/scores", "/rpc/submit_score"), {
       method: "POST",
       headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        p_name: myName(),
-        p_client_id: myCid(),
-        p_mode: state.mode,
-        p_ending: String(endingId || "died").slice(0, 20),
-        p_days: Math.max(0, Math.min(20000, state.day || 0)),
-        p_stations: Math.max(0, Math.min(20000, (state.mode === "endless" ? (state.loop || 1) * 4 : (state.stage || 0)))),
-        p_money: Math.max(0, Math.min(1000000, state.money || 0))
-      })
-    }).then(function (r) { return r.json(); }).then(function (r) {
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (res.status === 429) {
+        var w = parseInt(res.headers.get("Retry-After"), 10);
+        if (!w || isNaN(w) || w < 0) w = 30;
+        if (w > 900) w = 900;
+        return { __limited: w };
+      }
+      if (res.status >= 500) return { __err: res.status };
+      return res.json().catch(function () { return null; });
+    }).then(function (r) {
+      if (r && typeof r.__limited === "number") {
+        cooldownLine(r.__limited, tries < 1 ? function () { postScore(body, tries + 1); } : null);
+        return;
+      }
+      if (r && r.__err) { line("榜单服务器出错（" + r.__err + "），这局先没上传。", "day"); return; }
       if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "网络问题"), "day"); return; }
       if (r.updated) line("上榜了：" + r.days + " 天 · " + r.stations + " 站（榜上只留你最好的一条）", "day");
       else line("这局没超过你的最好成绩（" + r.days + " 天 · " + r.stations + " 站），榜上不变。", "day");
     }).catch(function () { line("榜单连不上，这局先没上传。", "day"); });
   }
+
+  /* 倒计时提示：原样式里没有专门的限流提示，这里直接往日志区写一行并原地改秒数 */
+  function cooldownLine(sec, retry) {
+    var p = document.createElement("p");
+    p.className = "day";
+    els.log.appendChild(p);
+    var left = sec;
+    function paint() {
+      p.textContent = "提交太频繁，被服务器挡回来了，还要等 " + left + " 秒" + (retry ? "，到点自动重投。" : "。");
+      els.log.scrollTop = els.log.scrollHeight;
+    }
+    paint();
+    var t = setInterval(function () {
+      left--;
+      if (left > 0) { paint(); return; }
+      clearInterval(t);
+      if (retry) { p.textContent = "时间到，正在重投这一局…"; retry(); }
+      else { p.textContent = "可以再试了，不过这一局的成绩已经放掉了。"; }
+    }, 1000);
+  }
+
 
   var LB_FILTER = "";
   var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽" };
