@@ -1544,6 +1544,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   var SB_URL = "https://spvouajdnckiyihhccux.supabase.co/rest/v1/scores";
   var SB_KEY = "sb_publishable_gOcJXjEu8wVL7tDFNCL5yw_7Y7Zy7ET";
 
+  // ===== 离线缓存：第一次访问后断网也能开 =====
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    if (document.readyState === "complete") {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    } else {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  }
+
+  // ===== 断网保护：请求立即失败，不拖住界面；联网 6 秒没回也放弃 =====
+  (function () {
+    var raw = window.fetch ? window.fetch.bind(window) : null;
+    if (!raw) return;
+    window.fetch = function (url, opt) {
+      opt = opt || {};
+      if (navigator.onLine === false) return Promise.reject(new Error("offline"));
+      if (window.AbortController) {
+        try {
+          var ac = new AbortController();
+          var timer = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 6000);
+          opt.signal = ac.signal;
+          return raw(url, opt).then(function (r) { clearTimeout(timer); return r; },
+            function (e) { clearTimeout(timer); throw e; });
+        } catch (e) {}
+      }
+      return raw(url, opt);
+    };
+  })();
+
+
   // ===== 登录态持久化：cookie + localStorage 双写 =====
   function setCk(k, v, days) {
     try {
