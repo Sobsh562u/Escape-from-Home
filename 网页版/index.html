@@ -5,21 +5,21 @@
 <meta name="msvalidate.01" content="B396F8EC6112CD551A4FE7886D63E316" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>逃家游戏 · Escape from Home</title>
-<meta name="description" content="逃家游戏（Escape from Home）网页版：中文文字游戏，十三个难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检），撑到 18 岁逃出这个家。免下载、手机可玩、带在线总榜。">
+<meta name="description" content="逃家游戏（Escape from Home）网页版：中文文字游戏，十四个难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），撑到 18 岁逃出这个家。免下载、手机可玩、带在线总榜。">
 <meta name="keywords" content="逃家游戏,文字游戏,中文文字游戏,网页小游戏,免下载游戏,文字冒险,独立游戏,开源游戏,Python小游戏,HTML游戏,考试题材">
 <meta name="author" content="Sobsh562u">
 <link rel="canonical" href="https://sobsh562u.github.io/Escape-from-Home/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="逃家游戏（Escape from Home）">
 <meta property="og:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
-<meta property="og:description" content="中文文字游戏，十三个难度，网页版免下载，带在线总榜。">
+<meta property="og:description" content="中文文字游戏，十四个难度，网页版免下载，带在线总榜。">
 <meta property="og:url" content="https://sobsh562u.github.io/Escape-from-Home/">
 <meta property="og:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
-<meta name="twitter:description" content="中文文字游戏，十三个难度，网页版免下载，带在线总榜。">
+<meta name="twitter:description" content="中文文字游戏，十四个难度，网页版免下载，带在线总榜。">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://sobsh562u.github.io/Escape-from-Home/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。十三个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://sobsh562u.github.io/Escape-from-Home/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。十四个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b2b2b'/%3E%3Cpath d='M8 20 L20 8 M14 8 h6 v6' stroke='%23ffd166' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -290,7 +290,7 @@
     <div>
       <h1>逃家游戏</h1>
       <div class="sub">撑到 18 岁，名下有套房，就能逃出去。</div>
-      <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十三个难度、三十八个结局，网页版打开即玩、不用下载。</div>
+      <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十四个难度、四十个结局，网页版打开即玩、不用下载。</div>
     </div>
     <div class="hdlinks">
       <a class="dl" href="https://github.com/Sobsh562u/Escape-from-Home/releases" target="_blank" rel="noopener"
@@ -321,6 +321,7 @@
     <button class="tab" data-mode="newyear" aria-pressed="false">过年版</button>
     <button class="tab" data-mode="winter" aria-pressed="false">寒假版</button>
     <button class="tab" data-mode="checkup" aria-pressed="false">体检版</button>
+    <button class="tab" data-mode="parentmeet" aria-pressed="false">家长会版</button>
   </div>
 
   <section class="panel">
@@ -519,6 +520,7 @@
         <button type="button" data-m="newyear">过年</button>
         <button type="button" data-m="winter">寒假</button>
         <button type="button" data-m="checkup">体检</button>
+        <button type="button" data-m="parentmeet">家长会</button>
       </div>
       <div class="lblist" id="lbList">正在拉榜单…</div>
     </div>
@@ -527,7 +529,7 @@
   <section style="margin:22px 0 0;padding:14px 16px;border:1px solid #ddd6c6;border-radius:10px;background:#faf7f1;color:#4a4438;font-size:13px;line-height:1.75">
     <h2 style="margin:0 0 8px;font-size:15px;color:#3a3428">关于《逃家游戏》</h2>
     <p style="margin:0 0 6px">《逃家游戏》（Escape from Home）是一款中文文字游戏。玩家从幼儿园开始，经历小学、初中、高中，每天在考试、打工、攒钱之间做选择，撑到 18 岁、名下有套房，才能逃出这个家。</p>
-    <p style="margin:0 0 6px">游戏有十三个难度：原始、反转、困难、极限、跑路、无尽、校园、手机、停电、暑假、过年、寒假、体检，三十八个结局，多周目可以刷不同路线。网页版打开即玩、不用下载，手机也能操作；电脑端另有 Windows 与 Linux 单文件版本，安卓有安装包。</p>
+    <p style="margin:0 0 6px">游戏有十四个难度：原始、反转、困难、极限、跑路、无尽、校园、手机、停电、暑假、过年、寒假、体检、家长会，四十个结局，多周目可以刷不同路线。网页版打开即玩、不用下载，手机也能操作；电脑端另有 Windows 与 Linux 单文件版本，安卓有安装包。</p>
     <p style="margin:0">存档保存在本地浏览器，不传服务器；只有使用在线排行榜时，才会把名字和成绩上传。开源（MIT License），源码在 <a href="https://github.com/Sobsh562u/Escape-from-Home">GitHub</a>。</p>
   </section>
   <section id="actSec" style="margin:22px 0 0;padding:16px 18px;border:1px solid #ddd6c6;border-radius:10px;background:#faf7f1;color:#4a4438;font-size:13px;line-height:1.75">
@@ -733,7 +735,7 @@
   </script>
 
   <footer>
-    网页版 v1.27.0 · 十三难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检），带在线总榜、账号（名字+密码+6 位玩家ID）· 由 <a href="https://github.com/Sobsh562u/Escape-from-Home" target="_blank" rel="noopener">Escape-from-Home</a> 提供 ·
+    网页版 v1.28.0 · 十四难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），带在线总榜、账号（名字+密码+6 位玩家ID）· 由 <a href="https://github.com/Sobsh562u/Escape-from-Home" target="_blank" rel="noopener">Escape-from-Home</a> 提供 ·
     MIT License · Copyright (c) 2026 Sobsh562u<br>
     你现在玩的就是网页版，存档在浏览器里。想离线玩，点右上角「装离线版」，拿手机/电脑安装包。<br>
     <a href="../about.html">游戏说明</a> · <a href="../新手入门.html">入门</a> · <a href="../玩法与难度.html">规则</a> · <a href="../结局图鉴.html">结局图鉴</a> · <a href="../存档与账号.html">存档</a> · <a href="../常见问题.html">常见问题</a> · <a href="../模组工坊.html">模组工坊</a> · <button id="btnFeedback" class="fbtn">反馈 / 建议</button>
@@ -1141,6 +1143,34 @@
     win: "第三天体检查完，档案最后一栏写着「生长发育正常」。你抱着它走回教室。结局达成：档案上写着正常。"
   };
 
+  MODES.parentmeet = {
+    label: "家长会版",
+    hp: 75, max: 75, goal: 4,
+    intro: "【家长会版】班主任要开家长会，妈妈会坐在教室后排。撑过 4 天，别让她听见什么。",
+    note: "家长会版：血条 75，撑 4 天。每天老师点名说情况：表现稳加 5 血；被点名批评扣 13 血；说漏嘴要家访扣 18 血。想装病躲过去，被班主任堵在办公室扣 16 血。110 打过去，接线员说先跟老师谈，电话被挂。",
+    run: function (s) {
+      return { hp: -16, tone: "bad",
+        text: "你装病想躲过这一天，被班主任堵在办公室门口：「你妈马上就到。」扣 16 血。" };
+    },
+    call: function () {
+      return { end: true, ending: "parentmeet_call", lines: [
+        "你躲在楼道拐角拨 110，说想让老师知道家里的事。",
+        "接线员：这事先跟班主任谈吧，家长会我们不方便来。",
+        "电话挂了，走廊里全是家长说话的声音。",
+        "结局达成：先跟老师说。"
+      ]};
+    },
+    exam: function (s, score) {
+      if (score >= 85) return { hp: 5, tone: "good",
+        text: "老师翻着你的作业说这孩子最近挺稳，妈妈在后排点了一下头。" };
+      if (score >= 60) return { hp: -13, tone: "bad",
+        text: "老师点了你的名字，说你上课走神。后排传来矿泉水瓶被捏响的声音。" };
+      return { hp: -18, tone: "bad",
+        text: "老师说要抽时间去家里看看。妈妈笑得特别客气，你手心全是汗。" };
+    },
+    win: "第四天家长会散场，妈妈从后门出来，只说了句「回家」。结局达成：家长会散场。"
+  };
+
   MODES.endless = {
     label: "无尽版",
     hp: 100, max: 100, goal: Infinity, money: true,
@@ -1182,6 +1212,8 @@
     winter_call:   { name: "雪夜被劝回", desc: "寒假版 · 报警，警察让你回家" },
     checkup_win:   { name: "档案上写着正常", desc: "体检版 · 撑过 3 天" },
     checkup_call:  { name: "电话被夺走", desc: "体检版 · 报警时手机被抢" },
+    parentmeet_win:  { name: "家长会散场", desc: "家长会版 · 撑过 4 天" },
+    parentmeet_call: { name: "先跟老师说", desc: "家长会版 · 报警被挂断" },
     hard_call:     { name: "被当恶作剧", desc: "困难版 · 报警没人来救" },
     limit_win:     { name: "极限模式通关", desc: "极限版 · 撑过 5 天" },
     limit_call:    { name: "报警被爸爸逮住", desc: "极限版 · 报警，接电话的是爸爸" },
@@ -1599,64 +1631,24 @@
       line("还没登录，这局成绩不上榜。点「排行榜」注册一个玩家 ID 就能上榜。", "day");
       return;
     }
-    postScore({
-      p_name: myName(),
-      p_client_id: myCid(),
-      p_mode: state.mode,
-      p_ending: String(endingId || "died").slice(0, 20),
-      p_days: Math.max(0, Math.min(20000, state.day || 0)),
-      p_stations: Math.max(0, Math.min(20000, (state.mode === "endless" ? (state.loop || 1) * 4 : (state.stage || 0)))),
-      p_money: Math.max(0, Math.min(1000000, state.money || 0))
-    }, 0);
-  }
-
-  /* 429 是被服务器限流：读 Retry-After 倒计时，本局成绩留住，到点自动重投一次 */
-  function postScore(body, tries) {
     fetch(SB_URL.replace("/scores", "/rpc/submit_score"), {
       method: "POST",
       headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      if (res.status === 429) {
-        var w = parseInt(res.headers.get("Retry-After"), 10);
-        if (!w || isNaN(w) || w < 0) w = 30;
-        if (w > 900) w = 900;
-        return { __limited: w };
-      }
-      if (res.status >= 500) return { __err: res.status };
-      return res.json().catch(function () { return null; });
-    }).then(function (r) {
-      if (r && typeof r.__limited === "number") {
-        cooldownLine(r.__limited, tries < 1 ? function () { postScore(body, tries + 1); } : null);
-        return;
-      }
-      if (r && r.__err) { line("榜单服务器出错（" + r.__err + "），这局先没上传。", "day"); return; }
+      body: JSON.stringify({
+        p_name: myName(),
+        p_client_id: myCid(),
+        p_mode: state.mode,
+        p_ending: String(endingId || "died").slice(0, 20),
+        p_days: Math.max(0, Math.min(20000, state.day || 0)),
+        p_stations: Math.max(0, Math.min(20000, (state.mode === "endless" ? (state.loop || 1) * 4 : (state.stage || 0)))),
+        p_money: Math.max(0, Math.min(1000000, state.money || 0))
+      })
+    }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "网络问题"), "day"); return; }
       if (r.updated) line("上榜了：" + r.days + " 天 · " + r.stations + " 站（榜上只留你最好的一条）", "day");
       else line("这局没超过你的最好成绩（" + r.days + " 天 · " + r.stations + " 站），榜上不变。", "day");
     }).catch(function () { line("榜单连不上，这局先没上传。", "day"); });
   }
-
-  /* 倒计时提示：原样式里没有专门的限流提示，这里直接往日志区写一行并原地改秒数 */
-  function cooldownLine(sec, retry) {
-    var p = document.createElement("p");
-    p.className = "day";
-    els.log.appendChild(p);
-    var left = sec;
-    function paint() {
-      p.textContent = "提交太频繁，被服务器挡回来了，还要等 " + left + " 秒" + (retry ? "，到点自动重投。" : "。");
-      els.log.scrollTop = els.log.scrollHeight;
-    }
-    paint();
-    var t = setInterval(function () {
-      left--;
-      if (left > 0) { paint(); return; }
-      clearInterval(t);
-      if (retry) { p.textContent = "时间到，正在重投这一局…"; retry(); }
-      else { p.textContent = "可以再试了，不过这一局的成绩已经放掉了。"; }
-    }, 1000);
-  }
-
 
   var LB_FILTER = "";
   var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽" };
