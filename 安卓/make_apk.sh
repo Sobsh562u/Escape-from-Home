@@ -19,7 +19,7 @@ rm -rf build && mkdir -p build/res build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$AJ" \
   --manifest AndroidManifest.xml -A assets --java gen \
-  --min-sdk-version 21 --target-sdk-version 34 build/res/res.zip
+  --min-sdk-version 23 --target-sdk-version 30 build/res/res.zip
 
 # 3. Java 编译 + 转 dex
 javac -source 11 -target 11 -classpath "$AJ" -d build/classes \
