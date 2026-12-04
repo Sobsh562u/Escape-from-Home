@@ -735,7 +735,7 @@
   </script>
 
   <footer>
-    网页版 v1.28.0 · 十四难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），带在线总榜、账号（名字+密码+6 位玩家ID）· 由 <a href="https://github.com/Sobsh562u/Escape-from-Home" target="_blank" rel="noopener">Escape-from-Home</a> 提供 ·
+    网页版 v1.28.1 · 十四难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），带在线总榜、账号（名字+密码+6 位玩家ID）· 由 <a href="https://github.com/Sobsh562u/Escape-from-Home" target="_blank" rel="noopener">Escape-from-Home</a> 提供 ·
     MIT License · Copyright (c) 2026 Sobsh562u<br>
     你现在玩的就是网页版，存档在浏览器里。想离线玩，点右上角「装离线版」，拿手机/电脑安装包。<br>
     <a href="../about.html">游戏说明</a> · <a href="../新手入门.html">入门</a> · <a href="../玩法与难度.html">规则</a> · <a href="../结局图鉴.html">结局图鉴</a> · <a href="../存档与账号.html">存档</a> · <a href="../常见问题.html">常见问题</a> · <a href="../模组工坊.html">模组工坊</a> · <button id="btnFeedback" class="fbtn">反馈 / 建议</button>
@@ -4361,12 +4361,13 @@
   /* ===== 模组加载：?mod=001（编号）或 ?mod=数字（编号 id），只改文字 ===== */
   var MOD_ACTIVE = false, MOD_INFO = null;
   (function loadModFromQuery () {
-    var mm = location.search.match(/[?&]mod=([^&]+)/);
+    var mm = location.search.match(/[?&]mod=([^&]*)/);
     if (!mm) return;
-    var ref = decodeURIComponent(mm[1]).trim();
-    if (!ref) return;
+    /* 先原样拿到参数：解码失败（比如后面拼了 %）不能当成"没写 mod"放人进正常模式 */
+    var rawRef = mm[1];
+    var ref = "";
+    try { ref = decodeURIComponent(rawRef).trim(); } catch (e) { ref = ""; }
 
-    /* ===== 404 页：编号不存在、或者数据里混了数值 → 像大网站那样给一页 ===== */
     function escHtml (s) {
       return String(s == null ? "" : s).slice(0, 40).replace(/[&<>"']/g, function (c) {
         return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -4394,13 +4395,19 @@
         '<div style="margin-top:46px;font-size:12px;color:#6e7681;border:1px solid #30363d;border-radius:20px;padding:5px 14px">逃家游戏 · Escape from Home</div>';
       document.body.appendChild(d);
     }
-
     function showMod404 (ref, kind) {
       if (document.getElementById("mod404")) return;
-      var msg = kind === "bad" ? "这模组的数据不对，加载不了" : "好像没有这模组呢？";
-      var sub = kind === "bad"
-        ? "里面混了被改过的数值（血量、天数、金币这类），游戏不认这种模组。"
-        : "编号 " + escHtml(ref) + " 在模组市场里找不到，可能被作者删了，或者链接抄错了。";
+      var msg, sub;
+      if (kind === "bad") {
+        msg = "这模组的数据不对，加载不了";
+        sub = "里面混了被改过的数值（血量、天数、金币这类），游戏不认这种模组。";
+      } else if (kind === "link") {
+        msg = "这个模组链接不对";
+        sub = "编号里只能有字母、数字、- 和 _。带 % 或者别的怪符号的链接一律当无效链接，不会放你进正常模式。";
+      } else {
+        msg = "好像没有这模组呢？";
+        sub = "编号 " + escHtml(ref) + " 在模组市场里找不到，可能被作者删了，或者链接抄错了。";
+      }
       var d = document.createElement("div");
       d.id = "mod404";
       d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0d1117;color:#c9d1d9;" +
@@ -4463,18 +4470,26 @@
         if (res && res.ok) { applyMod(res); return; }
         if (fallback) { fallback(); return; }
         showMod404(ref);
-      }).catch(function () { showMod404(ref); });
+      }).catch(function () { showMod404(ref, "link"); });
     }
 
-    if (/^\d{3}$/.test(ref)) {
-      // 三位数字当编号读；读不到再按 id 试一次
-      callMod("mod_get_by_code", { p_code: ref }, function () {
+    /* 编号只允许字母数字和 - _，长度 1–24。畸形/空的 mod 参数一律出 404，
+       绝不因为解码失败就静默回到正常模式——那就是绕开拦截的口子。 */
+    if (!/^[A-Za-z0-9_-]{1,24}$/.test(ref)) {
+      showMod404(String(rawRef || "").slice(0, 24), "link");
+      return;
+    }
+
+    try {
+      if (/^\d{3}$/.test(ref)) {
+        callMod("mod_get_by_code", { p_code: ref });
+      } else if (/^\d+$/.test(ref)) {
         callMod("mod_get", { p_id: Number(ref) });
-      });
-    } else if (/^\d+$/.test(ref)) {
-      callMod("mod_get", { p_id: Number(ref) });
-    } else {
-      callMod("mod_get_by_code", { p_code: ref });
+      } else {
+        callMod("mod_get_by_code", { p_code: ref });
+      }
+    } catch (e) {
+      showMod404(ref, "link");
     }
   })();
 
