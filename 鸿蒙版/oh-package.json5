@@ -1,0 +1,13 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "escape-home-harmony",
+  "version": "1.0.0",
+  "description": "逃家游戏 鸿蒙版",
+  "main": "",
+  "author": "Sobsh562u",
+  "license": "",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.19"
+  }
+}
