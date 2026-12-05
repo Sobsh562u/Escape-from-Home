@@ -23,6 +23,11 @@
 #include <random>
 #include <sstream>
 #include <string>
+
+// 手写 clamp，不用 std::clamp，老编译器（C++11）也能过
+static int clampInt(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+
 #include <vector>
 
 #ifdef _WIN32
@@ -183,7 +188,7 @@ private:
         if (log_.size() < kMaxLog) log_.push_back(s);
     }
 
-    void clampHp() { hp_ = std::clamp(hp_, 0, maxHp_); }
+    void clampHp() { hp_ = clampInt(hp_, 0, maxHp_); }
 
     // 考试 ---------------------------------------------------------------
     struct Exam {
@@ -467,7 +472,7 @@ bool Game::importSave(const std::string& path) {
                   << "」，天数和血条照搬，规则按这边的来。\n";
     }
     day_ = newDay;
-    hp_ = std::clamp(newHp, 1, maxHp_);
+    hp_ = clampInt(newHp, 1, maxHp_);
     money_ = newMoney;
     stage_ = newStage;
     std::cout << "已导入：第 " << day_ << " 天，血条 " << hp_ << " / " << maxHp_ << "\n\n";
