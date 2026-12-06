@@ -1,4 +1,8 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # 逃家游戏（Escape from Home）
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ![逃家游戏](assets/social-preview.png)
 
