@@ -92,6 +92,10 @@
 
   .foot{margin-top:22px;font-size:12px;color:var(--mute);line-height:1.8;}
   .foot p{margin:6px 0 0;}
+
+  .codeRow{display:flex;gap:8px;align-items:center}
+  .codeRow input{flex:1}
+  .codeRow button{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -101,7 +105,7 @@
     <h1>账号</h1>
     <a href="./index.html">← 回游戏</a>
   </div>
-  <p class="lead">注册只需要一个名字和密码。没有手机号，没有邮箱，服务器只存密码的哈希。玩完点右上角「回游戏」，那边直接是已登录。</p>
+  <p class="lead">注册需要名字、密码和邮箱验证码。不收手机号，服务器只存密码的哈希。玩完点右上角「回游戏」，那边直接是已登录。</p>
 
   <div class="card">
     <div class="tabs" role="tablist">
@@ -127,7 +131,18 @@
         <p class="err" id="pwdErr"></p>
       </div>
 
-      <!-- ===== 人机验证：Google reCAPTCHA v2，标准放大控件 ===== -->
+      <div class="field" id="emailField">
+        <label for="email">邮箱</label>
+        <input id="email" name="email" type="email" maxlength="80" placeholder="you@example.com"
+               autocomplete="email" aria-describedby="emailHint">
+        <div class="codeRow">
+          <input id="ecode" name="ecode" type="text" maxlength="6" placeholder="6 位验证码">
+          <button type="button" id="sendCode">发送验证码</button>
+        </div>
+        <p class="hint" id="emailHint">验证码发到邮箱，10 分钟内有效，用一次就作废。登录可以不填。</p>
+      </div>
+
+      <!-- ===== 人机验证：hCaptcha ===== -->
       <div class="cap" id="capSlot" aria-live="polite"></div>
 
       <button class="submit" id="submitBtn" type="submit">创建账号</button>
@@ -188,6 +203,41 @@ function buildCaptcha(){
 }
 
 if (CAPTCHA_SITE_KEY) buildCaptcha(); else capFail('验证没配置，先别提交');
+
+/* ===== 邮箱验证码 ===== */
+var SEND_URL = 'https://spvouajdnckiyihhccux.supabase.co/functions/v1/send-code';
+var emailInput = document.getElementById('email');
+var ecodeInput = document.getElementById('ecode');
+var sendBtn = document.getElementById('sendCode');
+var sendLeft = 0, sendTimer = null;
+
+function paintSend(){
+  sendBtn.disabled = sendLeft > 0;
+  sendBtn.textContent = sendLeft > 0 ? (sendLeft + 's 后重发') : '发送验证码';
+}
+
+sendBtn.addEventListener('click', function(){
+  if (sendLeft > 0) return;
+  var em = emailInput.value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ notice('bad','邮箱格式不对'); return; }
+  sendBtn.disabled = true; sendBtn.textContent = '发送中…';
+  fetch(SEND_URL, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ email: em, purpose: 'register' })
+  }).then(function(r){ return r.json().catch(function(){ return { ok:false, msg:'HTTP ' + r.status }; }); })
+    .then(function(res){
+      if (res && res.ok){
+        notice('info','验证码已发到 ' + em + '，10 分钟内有效。');
+        sendLeft = 60; clearInterval(sendTimer);
+        sendTimer = setInterval(function(){ sendLeft--; paintSend(); if(sendLeft<=0) clearInterval(sendTimer); }, 1000);
+        paintSend();
+      } else {
+        notice('bad', (res && res.msg) || '发不出去，稍后再试');
+        sendBtn.disabled = false; sendBtn.textContent = '发送验证码';
+      }
+    })
+    .catch(function(){ notice('bad','连不上服务端'); sendBtn.disabled = false; sendBtn.textContent='发送验证码'; });
+});
 
 
 /* ================= 模式切换 ================= */
@@ -304,6 +354,15 @@ document.getElementById('form').addEventListener('submit', function(e){
   if (pwdErr)  showErr('pwd', pwdErr);
   if (nameErr || pwdErr) return;
 
+  if (mode === 'reg'){
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailInput.value.trim())){
+      notice('bad','注册要先填一个能收信的邮箱。'); return;
+    }
+    if (!/^\d{6}$/.test(ecodeInput.value.trim())){
+      notice('bad','6 位验证码没填或格式不对。'); return;
+    }
+  }
+
   if (!captchaDone){
     notice('bad', '先过一下人机验证。这一步是为了挡住在后台批量建号的脚本。');
     return;
@@ -343,7 +402,7 @@ document.getElementById('form').addEventListener('submit', function(e){
   fetch(FUNC_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: nm, pwd: pwd.value, token: captchaToken })
+    body: JSON.stringify({ name: nm, pwd: pwd.value, token: captchaToken, email: emailInput.value.trim(), ecode: ecodeInput.value.trim() })
   })
   .then(function(r){ return r.json().catch(function(){ return { ok:false, msg:'服务端返回异常（HTTP ' + r.status + '）' }; }); })
   .then(function(res){

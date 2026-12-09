@@ -50,16 +50,39 @@ async function createPlayer(name: string, pwd: string) {
   try { return JSON.parse(text); } catch (_e) { return { ok: false, msg: "服务端返回异常" }; }
 }
 
+/* 校验邮箱验证码：码由 send-code 函数发到邮箱，这里只做消费 */
+async function consumeEmailCode(email: string, code: string): Promise<{ ok: boolean; msg?: string }> {
+  if (!email || !code) return { ok: false, msg: "缺少邮箱或验证码" };
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consume_email_code`, {
+    method: "POST",
+    headers: {
+      "apikey": SERVICE_KEY,
+      "Authorization": `Bearer ${SERVICE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_email: email, p_code: code, p_purpose: "register" }),
+  });
+  const text = await r.text();
+  try {
+    const j = JSON.parse(text);
+    return { ok: !!j.ok, msg: j.msg || "" };
+  } catch (_e) {
+    return { ok: false, msg: "服务端返回异常" };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ ok: false, msg: "只接受 POST" }, 405);
 
-  let payload: { name?: string; pwd?: string; token?: string };
+  let payload: { name?: string; pwd?: string; token?: string; email?: string; ecode?: string };
   try { payload = await req.json(); } catch { return json({ ok: false, msg: "请求格式不对" }, 400); }
 
   const name = (payload.name ?? "").trim();
   const pwd = payload.pwd ?? "";
   const token = payload.token ?? "";
+  const email = (payload.email ?? "").trim().toLowerCase();
+  const ecode = (payload.ecode ?? "").trim();
 
   if (name.length < 2 || name.length > 12 || /\s/.test(name)) {
     return json({ ok: false, msg: "名字要 2 到 12 个字，不能带空格" }, 400);
@@ -74,6 +97,11 @@ Deno.serve(async (req) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
   if (!(await verifyCaptcha(token, ip))) {
     return json({ ok: false, msg: "人机验证没通过，再试一次" }, 403);
+  }
+
+  if (email || ecode) {
+    const cv = await consumeEmailCode(email, ecode);
+    if (!cv.ok) return json({ ok: false, msg: cv.msg || "邮箱验证码没通过" }, 403);
   }
 
   const result = await createPlayer(name, pwd);
