@@ -1693,7 +1693,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return;
     }
     if (!state.runId) {
-      line("这一局的局号没签上（开局时没连上服务器），按规矩先不上榜。", "day");
+      /* 数据库还没建 score_runs / start_run 时，局号签不上，降级走旧接口，至少成绩不丢 */
+      legacySubmit({
+        p_name: myName(),
+        p_client_id: myCid(),
+        p_mode: state.mode,
+        p_ending: String(endingId || "died").slice(0, 20),
+        p_days: Math.max(0, Math.min(20000, state.day || 0)),
+        p_stations: Math.max(0, Math.min(20000, (state.mode === "endless" ? (state.loop || 1) * 4 : (state.stage || 0)))),
+        p_money: Math.max(0, Math.min(1000000, state.money || 0))
+      });
       return;
     }
     postScore({
@@ -1738,6 +1747,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         return { __limited: w };
       }
       if (res.status >= 500) return { __err: res.status };
+      if (res.status === 404) return { __missing: true };
       return res.json().catch(function () { return null; });
     }).then(function (r) {
       if (r && typeof r.__limited === "number") {
@@ -1745,11 +1755,43 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         return;
       }
       if (r && r.__err) { line("榜单服务器出错（" + r.__err + "），这局先没上传。", "day"); return; }
+      if (r && (r.__missing || r.code === "PGRST202")) { legacySubmit(body); return; }
       if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "网络问题"), "day"); return; }
       if (r.updated) {
         line("上榜了：" + r.days + " 天 · " + r.stations + " 站（榜上只留你最好的一条）", "day");
         if (r.verified === false) line("（这局的数据超出正常范围，先标成待核，不进榜前。）", "day");
       }
+      else line("这局没超过你的最好成绩（" + r.days + " 天 · " + r.stations + " 站），榜上不变。", "day");
+    }).catch(function () { line("榜单连不上，这局先没上传。", "day"); });
+  }
+
+  /* 新版函数还没部署到数据库时，退回旧的 submit_score，别让成绩彻底跑丢 */
+  function legacySubmit(body) {
+    fetch(SB_URL.replace("/scores", "/rpc/submit_score"), {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_name: body.p_name,
+        p_client_id: body.p_client_id,
+        p_mode: body.p_mode,
+        p_ending: body.p_ending,
+        p_days: body.p_days,
+        p_stations: body.p_stations,
+        p_money: body.p_money
+      })
+    }).then(function (res) {
+      if (res.status === 404) return { __gone: true };
+      if (res.status === 429) {
+        var w = parseInt(res.headers.get("Retry-After"), 10);
+        if (!w || isNaN(w) || w < 0) w = 30;
+        return { __limited: Math.min(w, 900) };
+      }
+      return res.json().catch(function () { return null; });
+    }).then(function (r) {
+      if (r && r.__gone) { line("榜单函数还没切到新版，这局成绩没上传（数据库执行榜单防刷.sql 后恢复）。", "day"); return; }
+      if (r && typeof r.__limited === "number") { cooldownLine(r.__limited, null); return; }
+      if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "榜单接口未就绪"), "day"); return; }
+      if (r.updated) line("上榜了（旧接口）：" + r.days + " 天 · " + r.stations + " 站", "day");
       else line("这局没超过你的最好成绩（" + r.days + " 天 · " + r.stations + " 站），榜上不变。", "day");
     }).catch(function () { line("榜单连不上，这局先没上传。", "day"); });
   }
@@ -1791,12 +1833,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     loadBoard();
   }
 
+  /* 只读视图 scores_public 还没建时，退回直接读 scores（只取公开列，不碰 client_id） */
+  function lbFallbackUrl() {
+    var q = SB_URL + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
+    if (LB_FILTER) q += "&mode=eq." + LB_FILTER;
+    return q;
+  }
+
+  function lbFetch(url) {
+    return fetch(url, {
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json().catch(function () { return null; });
+    }).then(function (j) { return Array.isArray(j) ? j : null; })
+      .catch(function () { return null; });
+  }
+
   function loadBoard() {
     els.lbList.textContent = "正在拉榜单…";
-    fetch(lbUrl(), {
-      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
-    }).then(function (r) { return r.json(); }).then(function (rows) {
-      if (!Array.isArray(rows) || !rows.length) {
+    lbFetch(lbUrl()).then(function (rows) {
+      return rows || lbFetch(lbFallbackUrl());
+    }).then(function (rows) {
+      if (!Array.isArray(rows)) {
+        els.lbList.textContent = "榜单暂时拉不下来，等会儿再试。";
+        return;
+      }
+      if (!rows.length) {
         els.lbList.textContent = LB_FILTER ? "这个难度还没人上榜。" : "还没有人上榜，你上第一个吧。";
         return;
       }
