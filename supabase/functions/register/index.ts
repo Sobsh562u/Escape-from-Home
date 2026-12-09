@@ -1,10 +1,10 @@
 // Supabase Edge Function: register
-// 作用：收 name / pwd / captcha token → 先用 secret 向 Google 校验 → 通过了才调 register_player 建号
+// 作用：收 name / pwd / captcha token → 先用 secret 向 hCaptcha 校验 → 通过了才调 register_player 建号
 // 部署：supabase functions deploy register --project-ref spvouajdnckiyihhccux
-// 密钥：supabase secrets set RECAPTCHA_SECRET=<你的通讯密钥>
+// 密钥：supabase secrets set HCAPTCHA_SECRET=<你的密钥>
 // 注意：SUPABASE_URL 与 SUPABASE_SERVICE_ROLE_KEY 由平台自动注入，不用自己配
 
-const RECAPTCHA_SECRET = Deno.env.get("RECAPTCHA_SECRET") ?? "";
+const HCAPTCHA_SECRET = Deno.env.get("HCAPTCHA_SECRET") ?? "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
@@ -21,25 +21,18 @@ function json(body: unknown, status = 200) {
   });
 }
 
-/* 向 Google 校验 token。境外走 google.com，失败再退到 recaptcha.net 镜像 */
+/* 向 hCaptcha 校验 token */
 async function verifyCaptcha(token: string, ip: string): Promise<boolean> {
-  if (!RECAPTCHA_SECRET) return false;
-  const body = new URLSearchParams({ secret: RECAPTCHA_SECRET, response: token });
+  if (!HCAPTCHA_SECRET) return false;
+  const body = new URLSearchParams({ secret: HCAPTCHA_SECRET, response: token });
   if (ip) body.set("remoteip", ip);
-
-  const urls = [
-    "https://www.google.com/recaptcha/api/siteverify",
-    "https://recaptcha.net/recaptcha/api/siteverify",
-  ];
-  for (const url of urls) {
-    try {
-      const r = await fetch(url, { method: "POST", body });
-      const data = await r.json();
-      if (data && data.success === true) return true;
-      if (data && data.success === false) return false;   // 明确失败，别再试
-    } catch (_e) { /* 换下一个域名 */ }
+  try {
+    const r = await fetch("https://api.hcaptcha.com/siteverify", { method: "POST", body });
+    const data = await r.json();
+    return !!(data && data.success === true);
+  } catch (_e) {
+    return false;
   }
-  return false;
 }
 
 /* 调数据库里的建号函数，用 service_role 身份，客户端拿不到这个权限 */

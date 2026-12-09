@@ -137,18 +137,17 @@
 
   <div class="foot">
     <p>注册后服务器会给你一个 6 位玩家 ID，成绩在每局结束时自动上传；榜上每个名字只留最好的一条。</p>
-    <p>人机验证用 Google reCAPTCHA v2，脚本走 recaptcha.net 镜像（境内可达）。校验在 Supabase Edge Function 里做，secret 存在函数的环境变量里，页面不碰它。</p>
+    <p>人机验证用 hCaptcha。校验在 Supabase Edge Function 里做，secret 存在函数的环境变量里，页面不碰它。</p>
   </div>
 </main>
 
 <script>
 /* =====================================================================
-   人机验证：Google reCAPTCHA v2（复选框）
+   人机验证：hCaptcha（复选框）
    - 只有 site key 放在这里，它是公开的，随便看
    - secret 绝不能写进页面，只能放后端，由后端调 siteverify 校验
-   - 国内访问 google.com 的脚本常被墙，所以走 recaptcha.net 镜像
    ===================================================================== */
-var RECAPTCHA_SITE_KEY = '6LfqsjcuAAAAABDe9cG_ASFAusZxyBSBIRlA5gp5';
+var CAPTCHA_SITE_KEY = 'ec849c00-2cec-42e2-ac8a-1a22ec3602e2';
 
 /* 注册走的服务端（Supabase Edge Function）。函数没部署时这里会返回 404，页面会照实说 */
 var FUNC_URL = 'https://spvouajdnckiyihhccux.supabase.co/functions/v1/register';
@@ -166,14 +165,14 @@ function capFail(msg){
                       '<small>刷新页面重试</small></div>';
 }
 
-function buildRecaptcha(){
+function buildCaptcha(){
   capSlot.innerHTML = '<div class="rcWrap"><div id="rcBox"></div></div>';
-  window.onRecaptchaLoad = function(){
+  window.onCaptchaLoad = function(){
     try{
-      window.rcWidget = window.grecaptcha.render('rcBox', {
-        sitekey: RECAPTCHA_SITE_KEY,
+      window.capWidget = window.hcaptcha.render('rcBox', {
+        sitekey: CAPTCHA_SITE_KEY,
         theme: 'light',
-        size: 'normal',           /* 标准控件再整体放大 1.1 倍，复选框也随之变大 */
+        size: 'normal',
         hl: 'zh-CN',
         callback: function(token){ captchaDone = true; captchaToken = token; },
         'expired-callback': function(){ captchaDone = false; captchaToken = ''; },
@@ -182,13 +181,13 @@ function buildRecaptcha(){
     }catch(e){ /* 已渲染过就忽略 */ }
   };
   var s = document.createElement('script');
-  s.src = 'https://recaptcha.net/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit&hl=zh-CN';
+  s.src = 'https://js.hcaptcha.com/1/api.js?onload=onCaptchaLoad&render=explicit&hl=zh-CN';
   s.async = true; s.defer = true;
   s.onerror = function(){ capFail('验证服务没加载出来，检查下网络'); };
   document.head.appendChild(s);
 }
 
-if (RECAPTCHA_SITE_KEY) buildRecaptcha(); else capFail('验证没配置，先别提交');
+if (CAPTCHA_SITE_KEY) buildCaptcha(); else capFail('验证没配置，先别提交');
 
 
 /* ================= 模式切换 ================= */
@@ -287,7 +286,7 @@ function okWithLink(msg){
 }
 
 function resetCaptcha(){
-  try{ if (window.rcWidget !== undefined && window.grecaptcha) window.grecaptcha.reset(window.rcWidget); }catch(e){}
+  try{ if (window.capWidget !== undefined && window.hcaptcha) window.hcaptcha.reset(window.capWidget); }catch(e){}
   captchaDone = false; captchaToken = '';
 }
 function restoreBtn(){
