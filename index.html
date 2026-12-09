@@ -284,6 +284,7 @@
   .sbitems{font-size:13px;color:#5b5346;margin-top:10px}
   .sbfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
+<script src="https://js.hcaptcha.com/1/api.js" async defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -495,6 +496,7 @@
         <button id="lbPwdReset">重置密码</button>
       </div>
       <p class="lbauthmsg" id="lbMsg"></p>
+      <div class="hcap" id="hcapBox"><div class="h-captcha" data-sitekey="ec849c00-2cec-42e2-ac8a-1a22ec3602e2"></div></div>
       <div class="lbrec" id="lbRec">
         <div class="lbttop"><span>恢复码</span><span id="lbRecState">登录后生成</span></div>
         <p class="lbauthmsg" id="lbRecCode">—</p>
@@ -1706,9 +1708,25 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }, 0);
   }
 
+  /* hCaptcha：secret 在服务端 Edge Function 里，前端只放 sitekey；部署好函数后把 HCAP_EDGE 改 true */
+  var HCAP_EDGE = false;
+  var SB_EDGE = SB_URL.replace("/rest/v1/scores", "") + "/functions/v1/submit-score";
+  function hcapToken() {
+    try { var el = document.querySelector('[name="h-captcha-response"]'); if (el && el.value) return el.value; } catch (e) {}
+    try { if (window.hcaptcha && hcaptcha.getResponse) return hcaptcha.getResponse() || ""; } catch (e) {}
+    return "";
+  }
+
   /* 429 是被服务器限流：读 Retry-After 倒计时，本局成绩留住，到点自动重投一次 */
   function postScore(body, tries) {
-    fetch(SB_URL.replace("/scores", "/rpc/submit_score_v2"), {
+    var url = SB_URL.replace("/scores", "/rpc/submit_score_v2");
+    if (HCAP_EDGE) {
+      var tk = hcapToken();
+      if (!tk) { line("先去「排行榜」面板把上面的人机验证过一下，再提交这一局的成绩。", "day"); return; }
+      body.p_captcha = tk;
+      url = SB_EDGE;
+    }
+    fetch(url, {
       method: "POST",
       headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
       body: JSON.stringify(body)
