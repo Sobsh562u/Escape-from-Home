@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光阴 · 逃家游戏实验台</title>
+<meta name="description" content="逃家游戏的三个小机关：今日限定、全站合力、分享一帧。货币叫光阴，一寸光阴一寸金。">
+<style>
+  :root{
+    --ink:#1b1b1b;
+    --paper:#f7f4ee;
+    --paper2:#efe9dd;
+    --line:#d8cfbd;
+    --accent:#b7472a;
+    --accent2:#2f5d50;
+    --mute:#6d6455;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;
+    padding:0 0 48px;
+    background-image:radial-gradient(circle at 20% 0%, rgba(183,71,42,.06), transparent 55%),
+                      radial-gradient(circle at 100% 100%, rgba(47,93,80,.07), transparent 60%);
+    min-height:100vh;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px;}
+
+  /* ===== 顶栏 ===== */
+  .nav{
+    position:sticky;top:0;z-index:9;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 16px;
+    background:rgba(247,244,238,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-title{font-size:14px;font-weight:600;letter-spacing:.5px;display:flex;align-items:center;gap:8px;}
+  .seal{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+    background:var(--accent);color:#fff;font-size:12px;border-radius:3px;letter-spacing:0;}
+  .nav-note{font-size:12px;color:var(--mute);text-align:right;}
+
+  /* ===== 首屏 ===== */
+  .hero{padding:26px 0 6px;}
+  .hero h1{
+    font-size:46px;margin:0;letter-spacing:8px;line-height:1.1;
+    font-weight:700;
+  }
+  .hero .line{
+    font-size:13px;color:var(--mute);margin:10px 0 0;letter-spacing:1px;
+  }
+  .hero .tag{
+    display:inline-block;margin-top:14px;font-size:12px;color:var(--accent);
+    border:1px solid rgba(183,71,42,.35);border-radius:999px;padding:3px 10px;
+  }
+
+  /* ===== 卡片 ===== */
+  .card{
+    background:var(--paper2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin-top:16px;
+  }
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px;}
+  .card-head h2{font-size:16px;margin:0;letter-spacing:.5px;}
+  .kicker{font-size:11px;color:var(--mute);letter-spacing:1.5px;text-transform:uppercase;}
+  .desc{font-size:13px;color:var(--mute);margin:2px 0 0;}
+
+  /* ===== 账本 ===== */
+  .ledger{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+    padding:6px 0 10px;border-bottom:1px dashed var(--line);margin-bottom:12px;}
+  .ledger-num{font-size:26px;font-weight:700;letter-spacing:2px;color:var(--accent);}
+  .ledger-num small{font-size:12px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:6px;}
+  .ledger-side{font-size:12px;color:var(--mute);text-align:right;line-height:1.5;}
+
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{
+    flex:1 1 140px;min-height:46px;border-radius:10px;border:1px solid var(--ink);
+    background:var(--ink);color:#fff;font-size:14px;font-family:inherit;
+    cursor:pointer;transition:transform .08s ease,opacity .2s;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.ghost{background:transparent;color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .tips{font-size:12px;color:var(--mute);margin:10px 0 0;}
+
+  /* ===== 商店 ===== */
+  .shop{list-style:none;margin:6px 0 0;padding:0;}
+  .shop li{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:12px 0;border-bottom:1px dashed var(--line);
+  }
+  .shop li:last-child{border-bottom:none;padding-bottom:2px;}
+  .shop .info{flex:1;min-width:0;}
+  .shop .nm{display:block;font-size:14px;font-weight:600;letter-spacing:.5px;}
+  .shop .ds{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.6;}
+  .shop .act{flex:0 0 auto;text-align:right;}
+  .shop .price{display:block;font-size:12px;color:var(--accent);margin-bottom:6px;letter-spacing:.5px;}
+  .shop .buy{
+    min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--ink);
+    background:transparent;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;
+  }
+  .shop .buy:disabled{opacity:.4;cursor:not-allowed;}
+  .shop .buy.owned{border-color:var(--accent2);color:var(--accent2);background:rgba(47,93,80,.08);}
+  .shop .badge{display:inline-block;font-size:11px;color:var(--accent2);
+    border:1px solid rgba(47,93,80,.4);border-radius:999px;padding:1px 7px;margin-top:4px;}
+
+  /* ===== 今日限定 ===== */
+  .daily{
+    position:relative;margin-top:8px;border-radius:12px;overflow:hidden;
+    border:1px solid var(--line);background:
+      repeating-linear-gradient(0deg, #efeadf 0 27px, #e8e2d4 27px 28px);
+    min-height:132px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    padding:22px 18px;text-align:center;
+  }
+  .daily p{
+    margin:0;font-size:15px;line-height:1.9;filter:blur(6px);opacity:.55;
+    transition:filter .5s ease,opacity .5s ease;user-select:none;
+  }
+  .daily.open p{filter:none;opacity:1;user-select:text;}
+  .daily .mask{
+    position:absolute;left:0;right:0;bottom:10px;text-align:center;
+    font-size:12px;color:var(--mute);letter-spacing:2px;transition:opacity .3s;
+  }
+  .daily.open .mask{opacity:0;}
+  .countdown{font-size:12px;color:var(--mute);margin-top:10px;text-align:right;}
+
+  /* ===== 进度条 ===== */
+  .bar{height:14px;border-radius:999px;background:#e3dccc;overflow:hidden;margin:10px 0 8px;
+    border:1px solid var(--line);}
+  .bar span{display:block;height:100%;width:0;
+    background:linear-gradient(90deg,#2f5d50,#b7472a);transition:width .6s cubic-bezier(.22,1,.36,1);}
+  .pool-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);}
+  .unlock{
+    margin-top:12px;border-left:3px solid var(--accent);background:rgba(183,71,42,.06);
+    padding:10px 12px;border-radius:0 8px 8px 0;font-size:13px;display:none;
+  }
+  .unlock.show{display:block;}
+
+  /* ===== 分享卡 ===== */
+  .field{margin-top:10px;}
+  .field label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;}
+  .field input{
+    width:100%;min-height:42px;border-radius:9px;border:1px solid var(--line);
+    background:#fbf9f4;color:var(--ink);font-family:inherit;font-size:14px;padding:0 12px;
+  }
+  .field input:focus{outline:2px solid rgba(183,71,42,.25);border-color:var(--accent);}
+  #card{
+    display:block;width:100%;max-width:340px;margin:16px auto 0;border-radius:10px;
+    border:1px solid var(--line);box-shadow:0 8px 24px rgba(27,27,27,.1);
+  }
+
+  /* ===== 规则 ===== */
+  .rules{list-style:none;padding:0;margin:0;}
+  .rules li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;}
+  .rules li:last-child{border-bottom:none;}
+  .rules .n{flex:0 0 auto;color:var(--accent);font-weight:700;letter-spacing:1px;}
+
+  .foot{font-size:11px;color:var(--mute);text-align:center;margin-top:26px;letter-spacing:.5px;}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+    background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;
+    opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:20;max-width:88vw;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-title"><span class="seal"><span>家</span></span><span>逃家游戏 · 光阴实验台</span></div>
+  <div class="nav-note" id="visitNote"></div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 首屏 ===== -->
+  <section class="hero">
+    <h1>光阴</h1>
+    <p class="line">一寸光阴一寸金，寸金难买寸光阴</p>
+    <span class="tag">十进四档：分 · 寸 · 尺 · 丈</span>
+  </section>
+
+  <!-- ===== 账本 ===== -->
+  <section class="card">
+    <div class="card-head">
+      <div><div class="kicker">ledger</div><h2>我的账本</h2></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-num" id="balance">零寸</div>
+      <div class="ledger-side">
+        <span id="cashLine">已兑出 0.00 元</span><br>
+        <span id="dayLine">今日已挣 0 分 · 今天还能兑 零寸</span>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="earnBtn">挣一分</button>
+      <button class="btn ghost" id="cashBtn">让出去</button>
+    </div>
+    <p class="tips" id="ruleHint">有冷却、有递减、有每日上限。手上的节奏太整齐，收益会掉。</p>
+  </section>
+
+  <!-- ===== 门缝 ===== -->
+  <section class="card">
+    <div class="card-head">
+      <div><div class="kicker">door gap</div><h2>门缝</h2></div>
+      <div class="kicker" id="pickMeta">今天 0 / 3</div>
+    </div>
+    <p class="desc" id="gapDesc">有人把光阴从门缝里塞进来，没有署名。一天最多三次。</p>
+    <div class="daily" id="gapBox" style="cursor:default">
+      <p id="gapText" style="filter:none;opacity:1">门缝里现在什么都没有。</p>
+    </div>
+    <div class="btnrow" style="margin-top:12px">
+      <button class="btn" id="gapBtn">凑近看看</button>
+    </div>
+  </section>
+
+  <!-- ===== 商店 ===== -->
+  <section class="card">
+    <div class="card-head">
+      <div><div class="kicker">shop</div><h2>光阴商店</h2></div>
+      <div class="kicker" id="shopBal"></div>
+    </div>
+    <p class="desc">只收光阴，不收钱。买了只在本机生效，这是实验台。</p>
+    <ul class="shop" id="shopList"></ul>
+  </section>
+
+  <!-- ===== 今日限定 ===== -->
+  <section class="card">
+    <div class="card-head">
+      <div><div class="kicker">daily</div><h2>今日限定</h2></div>
+      <div class="kicker" id="dailyDate"></div>
+    </div>
+    <p class="desc">每天只有一句，零点换下一句。点开算你运气。</p>
+    <div class="daily" id="dailyBox">
+      <p id="dailyText">正在从门缝里取字……</p>
+      <span class="mask">点这里掀开</span>
+    </div>
+    <div class="countdown" id="cdLine"></div>
+  </section>
+
+  <!-- ===== 合力 ===== -->
+  <section class="card">
+    <div class="card-head">
+      <div><div class="kicker">together</div><h2>全站合力</h2></div>
+    </div>
+    <p class="desc">所有人一起推同一个进度。推满了，这一页会多出一段只有现在能看到的东西。</p>
+    <div class="bar"><span id="poolBar"></span></div>
+    <div class="pool-meta"><span id="poolNow">0 / 1000 分</span><span id="poolPct">0%</span></div>
+    <div class="btnrow" style="margin-top:12px">
+      <button class="btn" id="poolBtn">我也推一把（+5 分）</button>
+    </div>
+    <div class="unlock" id="unlock">
+      <strong>推满了。</strong>这一段只在今天有效：<span id="unlockText"></span>
+    </div>
+  </section>
+
+  <!-- ===== 分享一帧 ===== -->
+  <section class="card">
+    <div class="card-head">
+      <div><div class="kicker">one frame</div><h2>分享一帧</h2></div>
+    </div>
+    <p class="desc">填两格字，生成一张能直接发出去的图。转发成本越低，越容易有人来。</p>
+    <div class="field">
+      <label for="fDay">天数</label>
+      <input id="fDay" type="number" min="0" max="9999" value="37">
+    </div>
+    <div class="field">
+      <label for="fLine">一句话（可留空）</label>
+      <input id="fLine" type="text" maxlength="22" value="今天没考试，这很可疑。">
+    </div>
+    <canvas id="card" width="1080" height="1350"></canvas>
+    <div class="btnrow" style="margin-top:14px">
+      <button class="btn" id="saveBtn">保存图片</button>
+      <button class="btn ghost" id="copyBtn">复制文案</button>
+    </div>
+  </section>
+
+  <!-- ===== 规则 ===== -->
+  <section class="card">
+    <div class="card-head">
+      <div><div class="kicker">rules</div><h2>三条规则</h2></div>
+    </div>
+    <ul class="rules">
+      <li><span class="n">一</span><span>光阴只能挣，不能买。钱换不到时间，这是它的分量所在。</span></li>
+      <li><span class="n">二</span><span>可以让出去，给下一个来的人。换不来钱，但换得下一次有人愿意让。</span></li>
+      <li><span class="n">三</span><span>十进位：十分一寸，十寸一尺，十尺一丈。攒着不舍得花，是正常的。</span></li>
+      <li><span class="n">四</span><span>点击不设上限，点多久都行；闸门在兑出：一天最多兑 0.8 元。余额留到明天，不会清零。</span></li>
+    </ul>
+  </section>
+
+  <p class="foot">v3.4　页面里的数字都在本地模拟，没有接任何结算接口。每天可兑出约 0.8 元，其余留到明天。</p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 基础工具 ================= */
+var CN = ['零','一','二','三','四','五','六','七','八','九'];
+function cnDigit(n){ return CN[n] || '零'; }
+function fmtFen(total){
+  // 10 分 = 1 寸，10 寸 = 1 尺，10 尺 = 1 丈
+  if (total <= 0) return '零寸';
+  var zhang = Math.floor(total / 10000); total %= 10000;
+  var chi   = Math.floor(total / 1000);  total %= 1000;
+  var cun   = Math.floor(total / 100);   total %= 100;
+  var fen   = total;
+  var out = '';
+  if (zhang) out += cnDigit(zhang) + '丈';
+  if (chi || (zhang && (cun || fen))) out += cnDigit(chi) + '尺';
+  if (cun || (zhang && fen) || (!zhang && !chi)) out += cnDigit(cun) + '寸';
+  if (fen) out += cnDigit(fen) + '分';
+  return out;
+}
+function todayKey(){
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+function hash(str){
+  var h = 2166136261;
+  for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function getNum(key, def){
+  var v = localStorage.getItem(key);
+  return v === null ? def : Number(v);
+}
+function setNum(key, v){ localStorage.setItem(key, String(v)); }
+
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+}
+
+/* ================= 记住你 ================= */
+var visits = getNum('gy_visits', 0) + 1;
+setNum('gy_visits', visits);
+(function(){
+  var note = document.getElementById('visitNote');
+  if (visits === 1) note.textContent = '第一次来';
+  else if (visits < 5) note.textContent = '你回来过 ' + visits + ' 次';
+  else note.textContent = '第 ' + visits + ' 次，这里记得你';
+})();
+
+/* ================= 账本（带防线） ================= */
+var RATE       = 0.0015; // 1 分 = 0.0015 元（示例，接后端后作废）
+var EX_MIN     = 100;    // 一次兑出至少一寸
+var EX_DAY_MAX = 520;    // 每天能兑出的上限（分，约 0.8 元）
+var SALT       = 'guangyin-7c4e';
+
+function signOf(o){
+  return hash([o.bal,o.cash,o.pend,o.day,o.today,o.clicks,o.exToday,o.giveTotal,o.giveCount,o.pickDay,o.pickN,JSON.stringify(o.items||{}),o.priorityUntil||0,o.memberUntil||0,SALT].join('|'));
+}
+function blankState(){
+  return {bal:0, cash:0, pend:0, day:todayKey(), today:0, clicks:0, exToday:0, giveTotal:0, giveCount:0, pickDay:'', pickN:0, items:{}, priorityUntil:0, memberUntil:0, sign:0};
+}
+var st, dirty = false;
+(function(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem('gy_v4') || 'null'); } catch(e){ raw = null; }
+  if (raw && raw.sign === signOf(raw)) {
+    st = raw;
+    if (!st.items) st.items = {};
+    if (typeof st.priorityUntil !== 'number') st.priorityUntil = 0;
+    if (typeof st.memberUntil !== 'number') st.memberUntil = 0;
+    if (st.day !== todayKey()) {           // 跨天：力气与让出额度回满
+      st.today = 0; st.clicks = 0; st.exToday = 0; st.day = todayKey();
+      st.pickDay = ''; st.pickN = 0;
+    }
+  } else {
+    dirty = (raw !== null);
+    st = blankState();
+  }
+})();
+function save(){ st.sign = signOf(st); localStorage.setItem('gy_v4', JSON.stringify(st)); }
+if (dirty) setTimeout(function(){ toast('账本对不上，重开了一本。'); }, 800);
+
+function refreshLedger(){
+  document.getElementById('balance').innerHTML =
+    fmtFen(st.bal) + '<small>够让 ' + Math.floor(st.bal / EX_MIN) + ' 次</small>';
+  document.getElementById('cashLine').textContent =
+    '已让出 ' + fmtFen(st.giveTotal) + ' · ' + st.giveCount + ' 次';
+  if (window.shopRefresh) shopRefresh();
+  var left = Math.max(0, EX_DAY_MAX - st.exToday);
+  document.getElementById('dayLine').textContent =
+    '今日已挣 ' + st.today + ' 分 · 今天还能让 ' + fmtFen(left);
+}
+refreshLedger();
+save();
+
+/* 冷却与递减 */
+var lastTs = 0, gaps = [], nextFree = 0, cdTimer = null;
+function rewardFor(n){
+  if (n <= 20) return 10;
+  if (n <= 60) return 5;
+  return 2;
+}
+function cooldownFor(){ return 800; }    // 固定一拍；不靠拖时间控量，靠兑出闸门
+function tooRegular(){
+  if (gaps.length < 6) return false;
+  var m = gaps.reduce(function(a,b){return a+b;},0) / gaps.length;
+  var v = gaps.reduce(function(a,b){return a+(b-m)*(b-m);},0) / gaps.length;
+  return Math.sqrt(v) < 0.02 && m < 1.4;     // 间隔几乎恒定，像脚本
+}
+function startCd(){
+  clearInterval(cdTimer);
+  var btn = document.getElementById('earnBtn');
+  cdTimer = setInterval(function(){
+    var left = nextFree - Date.now();
+    if (left <= 0){
+      clearInterval(cdTimer); btn.disabled = false; btn.textContent = '挣一分'; return;
+    }
+    btn.disabled = true;
+    btn.textContent = '缓一缓 ' + (left/1000).toFixed(1) + 's';
+  }, 100);
+}
+
+document.getElementById('earnBtn').addEventListener('click', function(){
+  var now = Date.now();
+  if (now < nextFree) return;                                  // 冷却中，静默丢弃
+
+  if (lastTs){ gaps.push((now - lastTs)/1000); if (gaps.length > 8) gaps.shift(); }
+  lastTs = now;
+
+  var gain = rewardFor(st.clicks);
+  var sus = tooRegular();
+  if (sus) gain = Math.max(1, Math.floor(gain/2));
+
+  st.bal += gain; st.today += gain; st.clicks += 1;
+  save(); refreshLedger();
+  toast(sus ? ('这个节奏太整齐了，只给 ' + gain + ' 分。') : ('又多了 ' + gain + ' 分。'));
+  nextFree = now + cooldownFor(st.clicks);
+  startCd();
+});
+
+document.getElementById('cashBtn').addEventListener('click', function(){
+  if (st.bal < EX_MIN){ toast('不足一寸，不能空手让。'); return; }
+  if (st.exToday >= EX_DAY_MAX){ toast('今天已经让够了，明天再让。'); return; }
+
+  var give = Math.min(st.bal, EX_DAY_MAX - st.exToday);
+  st.bal -= give; st.exToday += give;
+  st.giveTotal += give; st.giveCount += 1;
+  save(); refreshLedger();
+  toast('你把 ' + fmtFen(give) + ' 留在了门缝里，没有署名。');
+});
+
+/* ================= 门缝 ================= */
+
+var GAP_WORDS = ['被一张旧试卷压着', '塞在门垫底下', '给风推到了门槛边', '一小把，像谁攥了很久', '还带着体温', '用粉笔头压着'];
+function gapReset(){
+  if (st.pickDay !== todayKey()){ st.pickDay = todayKey(); st.pickN = 0; }
+}
+function gapRefresh(){
+  gapReset();
+  var max = gapMax();
+  document.getElementById('pickMeta').textContent = '今天 ' + st.pickN + ' / ' + max + (isMember() ? ' · 会员' : '');
+  document.getElementById('gapDesc').textContent = '有人把光阴从门缝里塞进来，没有署名。一天最多' + (isMember() ? '五' : '三') + '次。';
+  var btn = document.getElementById('gapBtn');
+  if (st.pickN >= max){ btn.disabled = true; btn.textContent = '今天看干了'; }
+  else { btn.disabled = false; btn.textContent = '凑近看看'; }
+}
+gapRefresh();
+
+document.getElementById('gapBtn').addEventListener('click', function(){
+  gapReset();
+  if (st.pickN >= gapMax()){ toast('门缝今天看干了，明天再来。'); return; }
+  var amt = 1 + (hash(todayKey() + '#' + st.pickN) % 5);
+  st.bal += amt; st.today += amt; st.pickN += 1;
+  save(); refreshLedger(); gapRefresh();
+  var w = GAP_WORDS[hash(todayKey() + '@' + st.pickN) % GAP_WORDS.length];
+  document.getElementById('gapText').textContent =
+    '有人留下 ' + cnDigit(amt) + ' 分，' + w + '。签名的位置是空的。';
+  toast('捡到 ' + amt + ' 分。不知道是谁留下的。');
+});
+
+/* ================= 光阴商店 ================= */
+var SHOP = [
+  {id:'t1',    name:'称号「一寸」',  price:800,  tag:'称号',  desc:'挂在你名字后面。榜上四个字，比名字长，显眼。'},
+  {id:'t2',    name:'称号「八尺」',  price:5000, tag:'称号',  desc:'攒得够久才配得上。八尺，是这个游戏里很重的分量。'},
+  {id:'prio',  name:'优先上榜',      price:3000, tag:'排序',  desc:'不管榜上多挤，你的记录排在最前面。当天有效。'},
+  {id:'vip',   name:'会员「有光的屋子」', price:8000, tag:'会员', desc:'七天。门缝每天多看两次；优先上榜自动生效；分享卡换金边。'}
+];
+var TITLES = {t1:'「一寸」', t2:'「八尺」'};
+function isMember(){ return (st.memberUntil || 0) > Date.now(); }
+function gapMax(){ return isMember() ? 5 : 3; }
+
+function shopRefresh(){
+  if (typeof SHOP === 'undefined') return;
+  var list = document.getElementById('shopList');
+  document.getElementById('shopBal').textContent = '余额 ' + fmtFen(st.bal);
+  list.innerHTML = '';
+  SHOP.forEach(function(item){
+    var member = isMember();
+    var owned = item.id === 'vip' ? member
+              : item.id === 'prio' ? (st.priorityUntil > Date.now() || member)
+              : !!(st.items && st.items[item.id]);
+    var li = document.createElement('li');
+
+    var info = document.createElement('div');
+    info.className = 'info';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = item.name;
+    var ds = document.createElement('span'); ds.className = 'ds'; ds.textContent = item.desc;
+    info.appendChild(nm); info.appendChild(ds);
+    if (owned){
+      var badge = document.createElement('span'); badge.className = 'badge';
+      badge.textContent = (item.id === 'prio' && member && !(st.priorityUntil > Date.now()))
+        ? '会员含' : (item.id === 'vip' ? '生效中' : '已拥有');
+      info.appendChild(badge);
+    }
+
+    var act = document.createElement('div');
+    act.className = 'act';
+    var price = document.createElement('span'); price.className = 'price';
+    price.textContent = owned ? '' : fmtFen(item.price);
+    var buy = document.createElement('button');
+    buy.className = 'buy' + (owned ? ' owned' : '');
+    buy.type = 'button';
+    buy.textContent = owned ? '已买' : '买下';
+    buy.disabled = owned || st.bal < item.price;
+    buy.addEventListener('click', function(){ buyItem(item); });
+
+    act.appendChild(price); act.appendChild(buy);
+    li.appendChild(info); li.appendChild(act);
+    list.appendChild(li);
+  });
+}
+
+function buyItem(item){
+  if (st.bal < item.price){ toast('还差 ' + fmtFen(item.price - st.bal) + '。'); return; }
+  st.bal -= item.price;
+  if (item.id === 'vip'){
+    st.memberUntil = Date.now() + 7 * 24 * 3600 * 1000;
+  } else if (item.id === 'prio'){
+    var end = new Date(); end.setHours(23, 59, 59, 999);
+    st.priorityUntil = end.getTime();
+  } else {
+    if (!st.items) st.items = {};
+    st.items[item.id] = true;
+  }
+  save(); refreshLedger(); shopRefresh(); drawCard();
+  toast('买下了：' + item.name + '。' + (item.id === 'prio' ? '今天你的记录排在最前。' : '') +
+        (item.id === 'vip' ? '门缝现在每天能看五次。' : ''));
+  gapRefresh();
+}
+
+/* ================= 今日限定 ================= */
+var LINES = [
+  '今天没有考试。这很可能是个陷阱。',
+  '你把窗帘掀开一条缝，外面的风没有名字。',
+  '妈妈以为你在写作业。你在数天花板上的裂缝，一共十七条。',
+  '冰箱里最后一盒牛奶过期了，但你喝掉了，像在销毁证据。',
+  '楼下的孩子在外面喊。你贴着门听了一会儿，然后什么也没做。',
+  '今天试卷的作文题是《我的家》。你写了八百字，全是天气。',
+  '桌子抽屉最深处有一张旧车票，站名被磨掉了。',
+  '你算了一下，距离十八岁还有两千一百九十天。',
+  '半夜有人开门，是爸爸回来。你把手机屏幕扣在床上。',
+  '今天什么都没发生。这已经是最好的一天。',
+  '你把门锁转了半圈，又转回去。声音很轻。',
+  '窗台上那盆花死了。你不敢扔，怕被问为什么死。',
+  '你听见他们在客厅商量你的事，句子只能听清一半。',
+  '你梦见自己已经出去了，醒过来还在这个房间。',
+  '今天多考了一门。你说不出是哪一门。',
+  '你开始记日子，在本子背面，用铅笔。'
+];
+(function(){
+  var h = hash(todayKey());
+  var idx = h % LINES.length;
+  document.getElementById('dailyText').textContent = LINES[idx];
+  var d = new Date();
+  document.getElementById('dailyDate').textContent = (d.getMonth()+1) + ' / ' + d.getDate();
+  var seen = localStorage.getItem('gy_daily_' + todayKey());
+  var box = document.getElementById('dailyBox');
+  if (seen === '1') box.classList.add('open');
+  box.addEventListener('click', function(){
+    box.classList.add('open');
+    localStorage.setItem('gy_daily_' + todayKey(), '1');
+  });
+})();
+
+(function countdown(){
+  var el = document.getElementById('cdLine');
+  function tick(){
+    var now = new Date();
+    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0, 0);
+    var ms = next - now;
+    var hh = Math.floor(ms/3600000);
+    var mm = Math.floor(ms%3600000/60000);
+    el.textContent = '下一句还有 ' + hh + ' 小时 ' + mm + ' 分';
+  }
+  tick(); setInterval(tick, 30000);
+})();
+
+/* ================= 全站合力 ================= */
+var POOL_TARGET = 1600;
+var basePool = 420 + (hash(todayKey()) % 100);   // 模拟的全站基础量
+var myPool = getNum('gy_pool', 0);
+function poolTotal(){ return basePool + myPool; }
+function refreshPool(){
+  var t = poolTotal();
+  var pct = Math.min(100, Math.round(t / POOL_TARGET * 100));
+  document.getElementById('poolBar').style.width = pct + '%';
+  document.getElementById('poolNow').textContent = t + ' / ' + POOL_TARGET + ' 分';
+  document.getElementById('poolPct').textContent = pct + '%';
+  if (t >= POOL_TARGET) {
+    document.getElementById('unlock').classList.add('show');
+    document.getElementById('unlockText').textContent =
+      '今天所有人都还在这间屋子里，没有一个人出去。';
+  }
+}
+refreshPool();
+document.getElementById('poolBtn').addEventListener('click', function(){
+  myPool += 5; setNum('gy_pool', myPool);
+  refreshPool();
+  if (poolTotal() >= POOL_TARGET) toast('推满了。这一页记住了今天。');
+  else toast('你的五分记在墙上了。');
+});
+
+/* ================= 分享一帧 ================= */
+var card = document.getElementById('card');
+var ctx = card.getContext('2d');
+var W = card.width, H = card.height;
+
+function roundRect(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x+r, y);
+  c.arcTo(x+w, y, x+w, y+h, r);
+  c.arcTo(x+w, y+h, x, y+h, r);
+  c.arcTo(x, y+h, x, y, r);
+  c.arcTo(x, y, x+w, y, r);
+  c.closePath();
+}
+
+function wrapText(c, text, x, y, maxW, lh){
+  var line = '', lines = [];
+  for (var i=0;i<text.length;i++){
+    var test = line + text[i];
+    if (c.measureText(test).width > maxW && line) { lines.push(line); line = text[i]; }
+    else line = test;
+  }
+  lines.push(line);
+  for (var j=0;j<lines.length;j++) c.fillText(lines[j], x, y + j*lh);
+  return y + (lines.length-1)*lh;
+}
+
+function drawCard(){
+  var day  = document.getElementById('fDay').value || '0';
+  var line = document.getElementById('fLine').value || '';
+
+  // 纸底
+  ctx.fillStyle = '#f7f4ee'; ctx.fillRect(0,0,W,H);
+  var rg = ctx.createLinearGradient(0,0,W,H);
+  rg.addColorStop(0,'rgba(183,71,42,.05)');
+  rg.addColorStop(1,'rgba(47,93,80,.06)');
+  ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
+
+  // 外框
+  var vipNow = isMember();
+  ctx.strokeStyle = vipNow ? '#c9b98a' : '#d8cfbd'; ctx.lineWidth = vipNow ? 7 : 3;
+  roundRect(ctx, 48, 48, W-96, H-96, 24); ctx.stroke();
+
+  // 顶部标签
+  ctx.fillStyle = '#6d6455';
+  ctx.font = '500 34px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('逃 家 游 戏', 96, 160);
+  ctx.font = '400 26px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = '#b7472a';
+  ctx.fillText('光 阴 · ESCAPE FROM HOME', 96, 212);
+  var titleTxt = '';
+  if (st.items && st.items.t2) titleTxt = TITLES.t2;
+  else if (st.items && st.items.t1) titleTxt = TITLES.t1;
+  if (titleTxt){
+    ctx.fillStyle = '#2f5d50';
+    ctx.font = '600 30px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('称号 ' + titleTxt, 96, 268);
+  }
+  if (vipNow){
+    ctx.fillStyle = '#c9b98a';
+    ctx.font = '600 26px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('会员 · 有光的屋子', 96, 312);
+  }
+
+  // 大红章
+  ctx.save();
+  ctx.translate(W-190, 190); ctx.rotate(-0.06);
+  ctx.fillStyle = '#b7472a';
+  roundRect(ctx, -56, -56, 112, 112, 8); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 62px "STKaiti","KaiTi","PingFang SC",serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('家', 0, 24);
+  ctx.textAlign = 'left';
+  ctx.restore();
+
+  // 主数字
+  ctx.fillStyle = '#1b1b1b';
+  ctx.textAlign = 'left';
+  ctx.font = '700 250px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  var dayStr = String(day);
+  var dayW = ctx.measureText(dayStr).width;
+  ctx.fillText(dayStr, 96, 720);
+  ctx.font = '400 44px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = '#6d6455';
+  ctx.fillText('天', 96 + dayW + 22, 720);
+
+  // 小标题
+  ctx.fillStyle = '#2f5d50';
+  ctx.font = '600 40px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('我在这间屋子里撑到了', 96, 640);
+
+  // 一句话
+  if (line){
+    ctx.fillStyle = '#1b1b1b';
+    ctx.font = '400 38px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    wrapText(ctx, line, 96, 830, W-192, 62);
+  }
+
+  // 账本行
+  ctx.strokeStyle = '#d8cfbd'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(96, 1010); ctx.lineTo(W-96, 1010); ctx.stroke();
+  ctx.fillStyle = '#6d6455';
+  ctx.font = '400 32px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('账上还有 ' + fmtFen(st.bal), 96, 1074);
+
+  // 尾句
+  ctx.fillStyle = '#b7472a';
+  ctx.font = '500 34px "STKaiti","KaiTi","PingFang SC",serif';
+  ctx.fillText('一寸光阴一寸金，寸金难买寸光阴', 96, 1180);
+  ctx.fillStyle = '#6d6455';
+  ctx.font = '400 24px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  var d = new Date();
+  ctx.fillText(d.getFullYear() + ' / ' + (d.getMonth()+1) + ' / ' + d.getDate(), 96, 1250);
+}
+drawCard();
+shopRefresh();
+
+document.getElementById('fDay').addEventListener('input', function(){
+  if (this.value.length > 4) this.value = this.value.slice(0,4);
+  drawCard();
+});
+document.getElementById('fLine').addEventListener('input', drawCard);
+
+document.getElementById('saveBtn').addEventListener('click', function(){
+  drawCard();
+  card.toBlob(function(blob){
+    if (!blob) { toast('浏览器不给导出，长按图片保存吧。'); return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '逃家游戏-' + document.getElementById('fDay').value + '天.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+    toast('存好了，一张图就是一条广告。');
+  }, 'image/png');
+});
+
+document.getElementById('copyBtn').addEventListener('click', function(){
+  var day = document.getElementById('fDay').value;
+  var txt = '我在《逃家游戏》里撑到了第 ' + day + ' 天，账上还剩 ' + fmtFen(st.bal) + '光阴。';
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('文案复制好了。'); }
+    catch(e){ toast(txt); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('文案复制好了。'); }, fallback);
+  } else fallback();
+});
+</script>
+</body>
+</html>

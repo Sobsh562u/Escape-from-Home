@@ -1493,7 +1493,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var cfg = MODES[mode];
     state = { mode: mode, cfg: cfg, hp: cfg.hp, day: 0, over: false, log: [], money: 0, stage: 0, loop: 1,
               items: {}, lampUses: 0, coinPaid: false, phoneUse: 0, phoneBurned: false, pbankSec: 0, fireActive: false, fireDay: 0,
-              stormOut: false, torch: false, satTry: 0, nfcDay: -1 };
+              stormOut: false, torch: false, satTry: 0, nfcDay: -1, runId: "" };
+    openRun(mode);
     els.log.innerHTML = "";
     els.jump.classList.remove("show");
     els.note.textContent = cfg.note;
@@ -1664,6 +1665,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
   }
 
+  /* 开局向服务端签一个一次性局号：成绩提交必须带它，客户端伪造成绩直接打接口也过不了 */
+  function openRun(mode) {
+    if (!isReg()) return;
+    fetch(SB_URL.replace("/scores", "/rpc/start_run"), {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_client_id: myCid(), p_mode: state.mode })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.run_id && state && state.mode === mode) state.runId = r.run_id;
+    }).catch(function () {});
+  }
+
   function submitScore(endingId) {
     if (state.cheat) {
       line("这局用过作者模式，按规矩不上榜。", "day");
@@ -1677,7 +1690,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       line("还没登录，这局成绩不上榜。点「排行榜」注册一个玩家 ID 就能上榜。", "day");
       return;
     }
+    if (!state.runId) {
+      line("这一局的局号没签上（开局时没连上服务器），按规矩先不上榜。", "day");
+      return;
+    }
     postScore({
+      p_run_id: state.runId,
       p_name: myName(),
       p_client_id: myCid(),
       p_mode: state.mode,
@@ -1690,7 +1708,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* 429 是被服务器限流：读 Retry-After 倒计时，本局成绩留住，到点自动重投一次 */
   function postScore(body, tries) {
-    fetch(SB_URL.replace("/scores", "/rpc/submit_score"), {
+    fetch(SB_URL.replace("/scores", "/rpc/submit_score_v2"), {
       method: "POST",
       headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -1710,7 +1728,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
       if (r && r.__err) { line("榜单服务器出错（" + r.__err + "），这局先没上传。", "day"); return; }
       if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "网络问题"), "day"); return; }
-      if (r.updated) line("上榜了：" + r.days + " 天 · " + r.stations + " 站（榜上只留你最好的一条）", "day");
+      if (r.updated) {
+        line("上榜了：" + r.days + " 天 · " + r.stations + " 站（榜上只留你最好的一条）", "day");
+        if (r.verified === false) line("（这局的数据超出正常范围，先标成待核，不进榜前。）", "day");
+      }
       else line("这局没超过你的最好成绩（" + r.days + " 天 · " + r.stations + " 站），榜上不变。", "day");
     }).catch(function () { line("榜单连不上，这局先没上传。", "day"); });
   }
@@ -1740,7 +1761,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽" };
 
   function lbUrl() {
-    var q = SB_URL + "?select=name,player_id,mode,days,stations,money&deleted_at=is.null&order=days.desc,stations.desc&limit=20";
+    var q = SB_URL.replace("/scores", "/scores_public") + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
     if (LB_FILTER) q += "&mode=eq." + LB_FILTER;
     return q;
   }
