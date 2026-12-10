@@ -2,9 +2,9 @@
 // 作用：生成邮箱验证码（走数据库 RPC 的频控）→ 用 Resend 发信
 // 部署：supabase functions deploy send-code --no-verify-jwt
 // 密钥：supabase secrets set RESEND_API_KEY=re_xxx
-//      可选 supabase secrets set MAIL_FROM="逃家游戏 <noreply@taojia.icu>"
+//      可选 supabase secrets set MAIL_FROM="逃家游戏 <code@mail.taojia.icu>"
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
-const MAIL_FROM = Deno.env.get("MAIL_FROM") ?? "逃家游戏 <noreply@taojia.icu>";
+const MAIL_FROM = Deno.env.get("MAIL_FROM") ?? "逃家游戏 <code@mail.taojia.icu>";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
