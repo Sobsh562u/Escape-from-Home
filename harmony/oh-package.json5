@@ -1,0 +1,10 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "escapefromhome",
+  "version": "1.0.0",
+  "description": "逃家游戏 鸿蒙原生版",
+  "main": "",
+  "author": "Sobsh562u",
+  "license": "MIT",
+  "dependencies": {}
+}
