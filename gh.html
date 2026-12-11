@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub 登录 · 逃家游戏</title>
+<style>
+  :root{--ink:#141414;--paper:#f6f1e6;--line:#ddd6c6;--mute:#8b8578;--good:#1e8449;--bad:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+  a.back{font-size:13px;color:var(--mute);text-decoration:none}
+  h1{font-size:23px;margin:14px 0 4px}
+  .sub{font-size:13px;color:var(--mute);line-height:1.7;margin-bottom:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 4px}
+  .hint{font-size:12px;color:var(--mute);line-height:1.7;margin-bottom:12px}
+  label{display:block;font-size:13px;color:#4a453c;margin:10px 0 5px}
+  input{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fffdf8;outline:none}
+  input:focus{border-color:#b9ad92;box-shadow:0 0 0 3px #efe8d8}
+  button{font:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:10px;
+    border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+  button.gh{background:#24292f;border-color:#24292f;display:flex;align-items:center;justify-content:center;gap:9px}
+  button.gh svg{width:18px;height:18px;fill:#fff}
+  button.ghost{background:#fff;color:var(--ink)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .msg{font-size:13px;line-height:1.7;margin-top:12px;padding:10px 12px;border-radius:10px;display:none}
+  .msg.ok{display:block;background:#eaf6ee;color:var(--good);border:1px solid #c9e6d3}
+  .msg.bad{display:block;background:#fdeceb;color:var(--bad);border:1px solid #f3ccc9}
+  .msg.plain{display:block;background:#f5f2ea;color:#5b564c;border:1px solid var(--line)}
+  .kv{font-size:13px;line-height:2;color:#4a453c}
+  .kv b{color:var(--ink)}
+  .foot{font-size:12px;color:var(--mute);margin-top:22px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← 回到游戏</a>
+  <h1>用 GitHub 登录</h1>
+  <div class="sub">这条道不花一分钱、也不用备案：GitHub 认人，邮箱验证码证明邮箱是你的，游戏名你自己起。</div>
+
+  <!-- 第一步：去 GitHub 授权 -->
+  <div class="card" id="cardStart">
+    <h2>第一步：授权</h2>
+    <div class="hint">点下面按钮跳到 GitHub，确认后自动回到这里。只读你的公开资料和邮箱，不碰代码。</div>
+    <button class="gh" id="btnGh">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      继续用 GitHub
+    </button>
+    <div class="msg" id="mStart"></div>
+  </div>
+
+  <!-- 第二步：已绑过 → 直接进 -->
+  <div class="card" id="cardBound" hidden>
+    <h2>认出你了</h2>
+    <div class="kv" id="kvBound"></div>
+    <div style="margin-top:14px"><button id="btnGo">进游戏</button></div>
+    <div class="msg" id="mBound"></div>
+  </div>
+
+  <!-- 第二步：没绑过 → 起名 + 验证码 -->
+  <div class="card" id="cardNew" hidden>
+    <h2>第一次来，起个游戏名</h2>
+    <div class="hint">验证码已经发到你这个 GitHub 的邮箱，填进来才算数。游戏名 1–4 个字，不能带空格，不能跟别人重名。</div>
+    <div class="kv" id="kvGh"></div>
+    <label>游戏名（1–4 个字）</label>
+    <input id="gName" maxlength="4" placeholder="比如：小林">
+    <label>邮箱验证码（6 位）</label>
+    <input id="gCode" maxlength="6" inputmode="numeric" placeholder="6 位数字">
+    <div style="margin-top:14px"><button id="btnBind">绑定并进游戏</button></div>
+    <div class="msg" id="mNew"></div>
+  </div>
+
+  <div class="foot">
+    这一步用到的服务端函数：<b>gh-login</b>（换 GitHub 令牌、读邮箱、发验证码）、<b>account_gh_lookup</b>（查是否已绑）、<b>account_gh_bind</b>（校验验证码后建号）。密码明文和 GitHub 密钥都不会出现在页面上。
+  </div>
+</div>
+
+<script>
+var SB = "https://spvouajdnckiyihhccux.supabase.co";
+var KEY = "sb_publishable_gOcJXjEu8wVL7tDFNCL5yw_7Y7Zy7ET";
+/* 填 GitHub OAuth App 的 client id；留空时按钮会提示还没配好 */
+var GH_CLIENT_ID = "";
+var REDIRECT = location.origin + location.pathname;
+
+var $ = function (id) { return document.getElementById(id); };
+function show(el, kind, text) { el.className = "msg " + kind; el.textContent = text; }
+
+function rpc(fn, body) {
+  return fetch(SB + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.json(); });
+}
+
+function saveMe(name, pid) {
+  try {
+    localStorage.setItem("ehq_name", name);
+    localStorage.setItem("ehq_pid", pid || "");
+    localStorage.setItem("ehq_reg", "1");
+  } catch (e) {}
+}
+
+function startOAuth() {
+  if (!GH_CLIENT_ID) {
+    show($("mStart"), "bad", "GitHub 登录还没接好（缺 client id），先给助手这一段就通");
+    return;
+  }
+  location.href = "https://github.com/login/oauth/authorize?client_id=" + encodeURIComponent(GH_CLIENT_ID) +
+    "&scope=" + encodeURIComponent("read:user user:email") +
+    "&redirect_uri=" + encodeURIComponent(REDIRECT) +
+    "&allow_signup=true";
+}
+
+var state = { uid: "", login: "" };
+
+function afterCode(code) {
+  show($("mStart"), "plain", "正在跟 GitHub 核对……");
+  fetch(SB + "/functions/v1/gh-login", {
+    method: "POST",
+    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ code: code })
+  }).then(function (r) { return r.json(); }).then(function (res) {
+    if (!res || !res.ok) { show($("mStart"), "bad", (res && res.msg) || "GitHub 核对失败"); return; }
+
+    if (res.bound) {
+      saveMe(res.name, res.player_id);
+      $("cardStart").hidden = true;
+      $("cardBound").hidden = false;
+      $("kvBound").innerHTML = "账号：<b>" + esc(res.name) + "</b><br>GitHub：" + esc(res.github_login || "");
+      show($("mBound"), "ok", "已经登录，正在回到游戏");
+      setTimeout(function () { location.href = "index.html"; }, 1200);
+      return;
+    }
+
+    state.uid = res.uid; state.login = res.github_login;
+    window.__ghMail = res.email || "";
+    $("cardStart").hidden = true;
+    $("cardNew").hidden = false;
+    $("kvGh").innerHTML = "GitHub 账号：<b>" + esc(res.github_login || "") +
+      "</b><br>验证码发到：" + esc(res.email_mask || "");
+    show($("mNew"), "plain", res.msg || "验证码已发送");
+  }).catch(function () { show($("mStart"), "bad", "连不上服务端"); });
+}
+
+function bindAndGo() {
+  var n = $("gName").value.trim(), c = $("gCode").value.trim();
+  if (!n) { show($("mNew"), "bad", "先填游戏名"); return; }
+  if (!/^\d{6}$/.test(c)) { show($("mNew"), "bad", "验证码是 6 位数字"); return; }
+  /* 邮箱来自 gh-login 现场读到的 GitHub 主邮箱，不是用户手填，改不了 */
+  $("btnBind").disabled = true;
+  rpc("account_gh_bind", { p_uid: state.uid, p_login: state.login, p_name: n, p_email: window.__ghMail || "", p_code: c })
+    .then(function (res) {
+      $("btnBind").disabled = false;
+      if (res && res.ok) {
+        saveMe(res.name, res.player_id);
+        show($("mNew"), "ok", "绑定好了，正在进游戏");
+        setTimeout(function () { location.href = "index.html"; }, 1200);
+      } else {
+        show($("mNew"), "bad", (res && res.msg) || "绑定失败");
+      }
+    }).catch(function () { $("btnBind").disabled = false; show($("mNew"), "bad", "连不上服务端"); });
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+}
+
+$("btnGh").addEventListener("click", startOAuth);
+$("btnBind").addEventListener("click", bindAndGo);
+$("btnGo").addEventListener("click", function () { location.href = "index.html"; });
+
+var q = {};
+location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
+  if (!kv) return;
+  var p = kv.split("=");
+  q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "");
+});
+if (q.code) afterCode(q.code);
+else if (q.error) show($("mStart"), "bad", "GitHub 拒绝了授权：" + (q.error_description || q.error));
+</script>
+</body>
+</html>
