@@ -197,6 +197,7 @@
 .lbrow b{width:22px;color:#8a7b5e}
 .lbrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbrow i{font-style:normal;color:#777;font-size:13px}
+.lbrow.lbme{background:#fff6e5;border-radius:6px;padding-left:4px;padding-right:4px}
   .lbfilter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
   .lbfilter button{font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #d8d2c4;background:#fbf9f4;color:#5b5346;cursor:pointer;min-height:32px}
   .lbfilter button.on{background:#e8dfcb;border-color:#b9a575;color:#3f3729;font-weight:600}
@@ -1864,12 +1865,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         return;
       }
       els.lbList.innerHTML = "";
+      var myid = myPid();
       rows.forEach(function (it, i) {
         var d = document.createElement("div");
         d.className = "lbrow";
         var b = document.createElement("b"); b.textContent = (i + 1);
         var sp = document.createElement("span");
         sp.textContent = (it.player_id ? it.player_id + " " : "") + (it.name || "匿名");
+        if (myid && it.player_id === myid) {
+          d.className = "lbrow lbme";
+          var mine = document.createElement("em");
+          mine.className = "lbmode";
+          mine.textContent = "你";
+          sp.appendChild(mine);
+        }
         if (it.mode && LB_MODENAME[it.mode]) {
           var tag = document.createElement("em");
           tag.className = "lbmode";
