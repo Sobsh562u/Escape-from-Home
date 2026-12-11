@@ -73,6 +73,19 @@
     <div class="msg" id="mNew"></div>
   </div>
 
+  <!-- 绑定到已有账号 -->
+  <div class="card" id="cardLink" hidden>
+    <h2>把这个 GitHub 绑到你已有的账号</h2>
+    <div class="hint">GitHub 已经核对完了，下面只要填你原来那个账号的密码，绑上以后就能一键登录。</div>
+    <div class="kv" id="kvLink"></div>
+    <label>已有账号的游戏名</label>
+    <input id="lkName" maxlength="4" placeholder="1–4 个字">
+    <label>那个账号的密码</label>
+    <input id="lkPwd" type="password" maxlength="32">
+    <div style="margin-top:14px"><button id="btnLink">绑上去</button></div>
+    <div class="msg" id="mLink"></div>
+  </div>
+
   <div class="foot">
     这一步用到的服务端函数：<b>gh-login</b>（换 GitHub 令牌、读邮箱、发验证码）、<b>account_gh_lookup</b>（查是否已绑）、<b>account_gh_bind</b>（校验验证码后建号）。密码明文和 GitHub 密钥都不会出现在页面上。
   </div>
@@ -109,22 +122,48 @@ function startOAuth() {
     show($("mStart"), "bad", "GitHub 登录还没接好（缺 client id），先给助手这一段就通");
     return;
   }
+  state.linkMode = !!readLinkCred();
   location.href = "https://github.com/login/oauth/authorize?client_id=" + encodeURIComponent(GH_CLIENT_ID) +
     "&scope=" + encodeURIComponent("read:user user:email") +
     "&redirect_uri=" + encodeURIComponent(REDIRECT) +
     "&allow_signup=true";
 }
 
-var state = { uid: "", login: "" };
+var state = { uid: "", login: "", linkMode: false };
+
+/* 从账号中心点「绑定 GitHub」过来时，凭据放在 sessionStorage（不进 URL、不进历史记录） */
+function readLinkCred() {
+  try { return JSON.parse(sessionStorage.getItem("gh_link_cred") || "null"); } catch (e) { return null; }
+}
+function clearLinkCred() { try { sessionStorage.removeItem("gh_link_cred"); } catch (e) {} }
 
 function afterCode(code) {
   show($("mStart"), "plain", "正在跟 GitHub 核对……");
   fetch(SB + "/functions/v1/gh-login", {
     method: "POST",
     headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ code: code })
+    body: JSON.stringify({ code: code, mode: state.linkMode ? "link" : "signup" })
   }).then(function (r) { return r.json(); }).then(function (res) {
     if (!res || !res.ok) { show($("mStart"), "bad", (res && res.msg) || "GitHub 核对失败"); return; }
+
+    if (state.linkMode) {
+      state.uid = res.uid; state.login = res.github_login;
+      $("cardStart").hidden = true;
+      $("cardLink").hidden = false;
+      if (res.bound) {
+        $("kvLink").innerHTML = "GitHub：<b>" + esc(res.github_login || "") +
+          "</b><br><b style='color:#c0392b'>这个 GitHub 已经绑了账号「" + esc(res.name) + "」</b>";
+        show($("mLink"), "bad", "换一个 GitHub，或先去那个账号解绑");
+        $("btnLink").disabled = true;
+      } else {
+        $("kvLink").innerHTML = "GitHub：<b>" + esc(res.github_login || "") + "</b>";
+        $("btnLink").disabled = false;
+        var c = readLinkCred();
+        if (c && c.name) { $("lkName").value = c.name; $("lkPwd").value = c.pass || ""; }
+        show($("mLink"), "plain", "填密码就能绑");
+      }
+      return;
+    }
 
     if (res.bound) {
       saveMe(res.name, res.player_id);
@@ -171,7 +210,24 @@ function esc(s) {
   });
 }
 
+function doLink() {
+  var n = $("lkName").value.trim(), pw = $("lkPwd").value;
+  if (!n) { show($("mLink"), "bad", "填一下你原来那个账号的名字"); return; }
+  if (!pw) { show($("mLink"), "bad", "要填密码"); return; }
+  $("btnLink").disabled = true;
+  rpc("account_gh_link", { p_name: n, p_password: pw, p_uid: state.uid, p_login: state.login })
+    .then(function (res) {
+      $("btnLink").disabled = false;
+      if (res && res.ok) {
+        clearLinkCred();
+        show($("mLink"), "ok", "绑好了，回账号中心刷新一下就能看到「已绑 GitHub」");
+        setTimeout(function () { location.href = "账号中心.html?name=" + encodeURIComponent(n); }, 1200);
+      } else show($("mLink"), "bad", (res && res.msg) || "绑不上");
+    }).catch(function () { $("btnLink").disabled = false; show($("mLink"), "bad", "连不上服务端"); });
+}
+
 $("btnGh").addEventListener("click", startOAuth);
+$("btnLink").addEventListener("click", doLink);
 $("btnBind").addEventListener("click", bindAndGo);
 $("btnGo").addEventListener("click", function () { location.href = "index.html"; });
 

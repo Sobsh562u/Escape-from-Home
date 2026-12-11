@@ -65,9 +65,10 @@ Deno.serve(async (req) => {
     return json({ ok: false, reason: "no_config", msg: "GitHub 登录还没配置好（缺 client id / secret）" }, 500);
   }
 
-  let body: { code?: string };
+  let body: { code?: string; mode?: string };
   try { body = await req.json(); } catch { return json({ ok: false, msg: "请求格式不对" }, 400); }
   const code = (body.code ?? "").trim();
+  const isLink = (body.mode ?? "") === "link";
   if (!code) return json({ ok: false, msg: "缺少授权码" }, 400);
 
   // ① 用 code 换 token
@@ -110,6 +111,11 @@ Deno.serve(async (req) => {
   }
   if (!res || !res.ok) return json({ ok: false, msg: (res && res.msg) || "查询绑定状态失败" }, 500);
 
+  // 已有账号要绑 GitHub：不需要邮箱和验证码，直接把这个 GitHub 身份交回去
+  if (isLink) {
+    return json({ ok: true, bound: false, link_mode: true, uid, github_login: login });
+  }
+
   // ④ 没绑定：取主邮箱（必须 verified）
   let email = "";
   const er = await gh("/user/emails");
@@ -136,7 +142,7 @@ Deno.serve(async (req) => {
       ok: false,
       reason: "email_used",
       msg: "这个邮箱已经绑在账号「" + rows[0].name + "」上，用那个账号登录就能绑 GitHub",
-      email_mask: mask(email),
+      uid, github_login: login, email_mask: mask(email),
     });
   }
 
