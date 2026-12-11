@@ -36,6 +36,13 @@
   .kv{font-size:13px;line-height:2;color:#4a453c}
   .kv b{color:var(--ink)}
   .foot{font-size:12px;color:var(--mute);margin-top:22px;line-height:1.8}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat .k{font-size:11px;color:var(--mute);margin-bottom:4px}
+  .stat .v{font-size:19px;font-weight:800}
+  .stat .v small{font-size:12px;font-weight:500;color:#6b6455}
+  .danger{border-color:#f0c9c5;background:#fffafa}
+  .danger h2{color:#c0392b}
   .warn{font-size:12px;color:#8a6d3b;background:#fdf6e3;border:1px solid #ecdfb8;border-radius:10px;padding:10px 12px;line-height:1.7}
 </style>
 </head>
@@ -118,6 +125,38 @@
     <div class="msg" id="mBind"></div>
   </div>
 
+  <!-- 成绩 -->
+  <div class="card" id="cardStats" hidden>
+    <h2>我的成绩</h2>
+    <div class="hint">数据来自线上榜单，只统计你自己那条最高分。</div>
+    <div class="grid" id="statGrid"></div>
+    <div class="msg" id="mStats"></div>
+  </div>
+
+  <!-- 改名 -->
+  <div class="card" id="cardRename" hidden>
+    <h2>改名字</h2>
+    <div class="hint">改名会同步改掉榜单上显示的名字，成绩本身不变。名字 2–12 个字，不能带空格。</div>
+    <label>新名字</label>
+    <input id="rName" maxlength="12" placeholder="2–12 个字">
+    <label>账号密码</label>
+    <input id="rPwd" type="password" maxlength="32">
+    <div style="margin-top:14px"><button id="btnRename">确认改名</button></div>
+    <div class="msg" id="mRename"></div>
+  </div>
+
+  <!-- 注销 -->
+  <div class="card danger" id="cardDanger" hidden>
+    <h2>注销账号</h2>
+    <div class="hint">会把账号和全部上榜成绩一起删掉，删了就恢复不了。要删就填密码，再原样打一遍「注销」。</div>
+    <label>确认词（输入：注销）</label>
+    <input id="dConfirm" maxlength="4" placeholder="注销">
+    <label>账号密码</label>
+    <input id="dPwd" type="password" maxlength="32">
+    <div style="margin-top:14px"><button id="btnDelete" style="background:#c0392b;border-color:#c0392b">永久注销</button></div>
+    <div class="msg" id="mDanger"></div>
+  </div>
+
   <div class="warn">改完密码后，当前页面不会自动登出，但下一次登录必须用新密码。如果密码被改掉，旧的「密码重置申请」也就作废了。</div>
 
   <div class="foot">
@@ -161,10 +200,14 @@ function login(){
     try { localStorage.setItem(NAME_KEY, current); } catch(e){}
     show($("mLogin"), "ok", "登录成功，可以改密码了");
     $("cardAccount").hidden = false;
+    $("cardStats").hidden = false;
     $("cardPwd").hidden = false;
     $("cardMail").hidden = false;
+    $("cardRename").hidden = false;
+    $("cardDanger").hidden = false;
     renderInfo(r);
     refreshInfo();
+    refreshStats();
   }).catch(function(){ $("btnLogin").disabled = false; show($("mLogin"), "bad", "连不上服务端"); });
 }
 
@@ -187,6 +230,69 @@ function refreshInfo(){
       show($("mInfo"), "bad", (r && r.msg) || "读取失败");
     }
   });
+}
+
+function refreshStats(){
+  if (!current) return;
+  rpc("account_stats", {p_name: current}).then(function(r){
+    if (!r || !r.ok) { show($("mStats"), "bad", (r && r.msg) || "读不到成绩"); return; }
+    var best = r.best_days == null ? "—" : (r.best_days + " 天");
+    var rank = r.rank == null ? "未上榜" : ("第 " + r.rank + " 名");
+    var board = r.board_players == null ? 0 : r.board_players;
+    var rows = [
+      ["最好成绩", best, r.best_days == null ? "" : ("站 " + (r.best_stations||0) + " · 钱 " + (r.best_money||0))],
+      ["榜上排名", rank, "共 " + board + " 人上榜"],
+      ["上榜记录", (r.my_rows||0) + " 条", (r.my_modes||0) + " 个难度"]
+    ];
+    $("statGrid").innerHTML = rows.map(function(x){
+      return '<div class="stat"><div class="k">' + x[0] + '</div><div class="v">' + esc(x[1]) +
+        (x[2] ? '<br><small>' + esc(x[2]) + '</small>' : '') + '</div></div>';
+    }).join("");
+    show($("mStats"), "plain",
+      "注册于 " + fmt(r.created_at) + (r.last_login_at ? "　·　最近登录 " + fmt(r.last_login_at) : ""));
+  });
+}
+
+function fmt(iso){
+  if (!iso) return "—";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "—";
+  function p(n){ return n < 10 ? "0" + n : "" + n; }
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+function renameAccount(){
+  var n = $("rName").value.trim(), p = $("rPwd").value;
+  if (!n) { show($("mRename"), "bad", "先填新名字"); return; }
+  if (!p) { show($("mRename"), "bad", "要填密码"); return; }
+  $("btnRename").disabled = true;
+  rpc("account_rename", {p_name: current, p_password: p, p_new_name: n}).then(function(r){
+    $("btnRename").disabled = false;
+    if (r && r.ok) {
+      current = r.name;
+      try { localStorage.setItem(NAME_KEY, current); } catch(e){}
+      $("lName").value = current; $("rName").value = ""; $("rPwd").value = "";
+      show($("mRename"), "ok", r.msg + "，以后用新名字登录");
+      refreshInfo(); refreshStats();
+    } else show($("mRename"), "bad", (r && r.msg) || "改不了");
+  }).catch(function(){ $("btnRename").disabled = false; show($("mRename"), "bad", "连不上服务端"); });
+}
+
+function deleteAccount(){
+  var c = $("dConfirm").value.trim(), p = $("dPwd").value;
+  if (c !== "注销") { show($("mDanger"), "bad", "确认词要原样打「注销」"); return; }
+  if (!p) { show($("mDanger"), "bad", "要填密码"); return; }
+  if (!window.confirm("真要删掉账号和全部成绩？删了恢复不了。")) return;
+  $("btnDelete").disabled = true;
+  rpc("account_delete", {p_name: current, p_password: p, p_confirm: c}).then(function(r){
+    $("btnDelete").disabled = false;
+    if (r && r.ok) {
+      current = "";
+      try { localStorage.removeItem(NAME_KEY); localStorage.removeItem("ehq_name"); localStorage.removeItem("ehq_pid"); localStorage.removeItem("ehq_cid"); localStorage.removeItem("ehq_reg"); } catch(e){}
+      ["cardAccount","cardStats","cardPwd","cardMail","cardRename","cardDanger"].forEach(function(id){ $(id).hidden = true; });
+      show($("mLogin"), "plain", r.msg + "，本机登录记录也清掉了");
+    } else show($("mDanger"), "bad", (r && r.msg) || "删不掉");
+  }).catch(function(){ $("btnDelete").disabled = false; show($("mDanger"), "bad", "连不上服务端"); });
 }
 
 function esc(s){
@@ -295,7 +401,8 @@ $("btnReload").addEventListener("click", refreshInfo);
 $("btnLogout").addEventListener("click", function(){
   current = "";
   try { localStorage.removeItem(NAME_KEY); } catch(e){}
-  $("cardAccount").hidden = true; $("cardPwd").hidden = true; $("cardMail").hidden = true;
+  $("cardAccount").hidden = true; $("cardStats").hidden = true; $("cardPwd").hidden = true;
+  $("cardMail").hidden = true; $("cardRename").hidden = true; $("cardDanger").hidden = true;
   $("lPwd").value = "";
   show($("mLogin"), "plain", "已退出");
 });
@@ -306,6 +413,8 @@ $("btnSendPwdCode").addEventListener("click", sendCodeForPwd);
 $("btnPwdMail").addEventListener("click", changeByMail);
 $("btnSendBindCode").addEventListener("click", sendCodeForBind);
 $("btnBind").addEventListener("click", bindEmail);
+$("btnRename").addEventListener("click", renameAccount);
+$("btnDelete").addEventListener("click", deleteAccount);
 
 /* 上次登录过就自动带名字 */
 try {
