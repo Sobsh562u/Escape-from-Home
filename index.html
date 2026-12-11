@@ -1766,6 +1766,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return "";
   }
 
+  /* 统一把 HTTP 状态码翻译成人话；410 = 曾经存在、现在被永久删除 */
+  function httpErrText(code) {
+    var map = {
+      400: "请求参数不对",
+      401: "没有权限（未通过校验）",
+      403: "被拒绝（校验没通过）",
+      404: "接口不存在",
+      410: "已被永久删除",
+      429: "太频繁了，被限流",
+      500: "服务器内部出错",
+      502: "网关异常",
+      503: "服务暂时不可用"
+    };
+    return (map[code] || "未知错误") + "（" + code + "）";
+  }
+
   /* 429 是被服务器限流：读 Retry-After 倒计时，本局成绩留住，到点自动重投一次 */
   function postScore(body, tries) {
     var url = SB_URL.replace("/scores", "/rpc/submit_score_v2");
@@ -1787,6 +1803,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         return { __limited: w };
       }
       if (res.status >= 500) return { __err: res.status };
+      if (res.status === 410) return { __gone: true };
+      if (res.status === 401 || res.status === 403) return { __denied: res.status };
       if (res.status === 404) return { __missing: true };
       return res.json().catch(function () { return null; });
     }).then(function (r) {
@@ -1794,7 +1812,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         cooldownLine(r.__limited, tries < 1 ? function () { postScore(body, tries + 1); } : null);
         return;
       }
-      if (r && r.__err) { line("榜单服务器出错（" + r.__err + "），这局先没上传。", "day"); return; }
+      if (r && r.__err) { line("榜单服务器出错：" + httpErrText(r.__err) + "，这局先没上传。", "day"); return; }
+      if (r && r.__gone) { line("榜单提交接口已被永久停用（410），这局没上传。", "day"); return; }
+      if (r && r.__denied) { line("提交被拒：" + httpErrText(r.__denied) + "，这局没上传。", "day"); return; }
       if (r && (r.__missing || r.code === "PGRST202")) { legacySubmit(body); return; }
       if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "网络问题"), "day"); return; }
       if (r.updated) {
@@ -1820,7 +1840,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         p_money: body.p_money
       })
     }).then(function (res) {
-      if (res.status === 404) return { __gone: true };
+      if (res.status === 404 || res.status === 410) return { __gone: res.status };
+      if (res.status === 401 || res.status === 403) return { __goneDenied: res.status };
       if (res.status === 429) {
         var w = parseInt(res.headers.get("Retry-After"), 10);
         if (!w || isNaN(w) || w < 0) w = 30;
@@ -1828,7 +1849,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
       return res.json().catch(function () { return null; });
     }).then(function (r) {
-      if (r && r.__gone) { line("榜单函数还没切到新版，这局成绩没上传（数据库执行榜单防刷.sql 后恢复）。", "day"); return; }
+      if (r && r.__gone) { line("旧版提交接口已不可用（" + r.__gone + "），这局成绩没上传。", "day"); return; }
+      if (r && r.__goneDenied) { line("旧版提交接口已被停用（" + httpErrText(r.__goneDenied) + "），这局成绩没上传。", "day"); return; }
       if (r && typeof r.__limited === "number") { cooldownLine(r.__limited, null); return; }
       if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "榜单接口未就绪"), "day"); return; }
       if (r.updated) line("上榜了（旧接口）：" + r.days + " 天 · " + r.stations + " 站", "day");
