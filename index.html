@@ -3644,6 +3644,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* ===== 公告：每天更新了什么 =====
      新的一天在最前面加一条就行，格式 {d:"日期", tag:"今日"(可选), items:["条目", ...]} */
+  /* 已读指纹：日期 + 当天条目数。同一天又加了新条目，红点也会重新亮 */
+  function newsKey() {
+    var first = NEWS[0] || { d: "", items: [] };
+    return first.d + "|" + ((first.items && first.items.length) || 0);
+  }
+
   var NEWS = [
     {
       d: "2026-12-11", tag: "今日",
@@ -3704,13 +3710,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   els.btnNews.addEventListener("click", function () {
     renderNews();
     els.newsMask.hidden = false;
-    try { lsSet("ehq_news_seen", NEWS[0].d); } catch (e) {}
+    try { lsSet("ehq_news_seen", newsKey()); } catch (e) {}
     els.btnNews.removeAttribute("data-dot");
   });
 
   /* 有没看过的新条目时，公告按钮右上角点个红点 */
   try {
-    if (lsGet("ehq_news_seen") !== NEWS[0].d) els.btnNews.setAttribute("data-dot", "1");
+    if (lsGet("ehq_news_seen") !== newsKey()) els.btnNews.setAttribute("data-dot", "1");
   } catch (e) {}
   els.newsClose.addEventListener("click", function () { els.newsMask.hidden = true; });
   els.newsMask.addEventListener("click", function (e) { if (e.target === els.newsMask) els.newsMask.hidden = true; });
