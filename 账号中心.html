@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>账号中心 · 逃家游戏</title>
+<style>
+  :root{--ink:#141414;--paper:#f6f1e6;--line:#ddd6c6;--mute:#8b8578;--good:#1e8449;--bad:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+  a.back{font-size:13px;color:var(--mute);text-decoration:none}
+  h1{font-size:24px;margin:14px 0 4px}
+  .sub{font-size:13px;color:var(--mute);line-height:1.7;margin-bottom:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 4px}
+  .hint{font-size:12px;color:var(--mute);line-height:1.7;margin-bottom:14px}
+  label{display:block;font-size:13px;color:#4a453c;margin:10px 0 5px}
+  input{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fffdf8;outline:none}
+  input:focus{border-color:#b9ad92;box-shadow:0 0 0 3px #efe8d8}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+  button{font:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:10px;
+    border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+  button.ghost{background:#fff;color:var(--ink)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .msg{font-size:13px;line-height:1.7;margin-top:12px;padding:10px 12px;border-radius:10px;display:none}
+  .msg.ok{display:block;background:#eaf6ee;color:var(--good);border:1px solid #c9e6d3}
+  .msg.bad{display:block;background:#fdeceb;color:var(--bad);border:1px solid #f3ccc9}
+  .msg.plain{display:block;background:#f5f2ea;color:#5b564c;border:1px solid var(--line)}
+  .tabs{display:flex;gap:8px;margin-bottom:6px}
+  .tabs button{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:13px}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .kv{font-size:13px;line-height:2;color:#4a453c}
+  .kv b{color:var(--ink)}
+  .foot{font-size:12px;color:var(--mute);margin-top:22px;line-height:1.8}
+  .warn{font-size:12px;color:#8a6d3b;background:#fdf6e3;border:1px solid #ecdfb8;border-radius:10px;padding:10px 12px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← 回到游戏</a>
+  <h1>账号中心</h1>
+  <div class="sub">改密码、绑定邮箱都在这一页。所有校验在服务端做，页面上没有能跳过的步骤。</div>
+
+  <!-- 登录 -->
+  <div class="card" id="cardLogin">
+    <h2>先确认是你本人</h2>
+    <div class="hint">输入账号名和密码，登录后才能改东西。</div>
+    <label>账号名</label>
+    <input id="lName" maxlength="12" placeholder="2–12 个字，不带空格">
+    <label>密码</label>
+    <input id="lPwd" type="password" maxlength="32" placeholder="8–32 位">
+    <div style="margin-top:14px"><button id="btnLogin">登录</button></div>
+    <div class="msg" id="mLogin"></div>
+  </div>
+
+  <!-- 已登录 -->
+  <div class="card" id="cardAccount" hidden>
+    <h2>账号信息</h2>
+    <div class="kv" id="accInfo"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="ghost" id="btnReload">刷新</button>
+      <button class="ghost" id="btnLogout">退出</button>
+    </div>
+    <div class="msg" id="mInfo"></div>
+  </div>
+
+  <!-- 改密码 -->
+  <div class="card" id="cardPwd" hidden>
+    <h2>改密码</h2>
+    <div class="hint">两种方式任选：验证原密码，或者收一封邮件验证码。两条路都必须通过服务端校验，跳不过去。</div>
+    <div class="tabs">
+      <button id="tabPwd" class="on">用原密码</button>
+      <button id="tabMail">用邮箱验证码</button>
+    </div>
+
+    <div id="panePwd">
+      <label>原密码</label>
+      <input id="pOld" type="password" maxlength="32">
+      <label>新密码</label>
+      <input id="pNew" type="password" maxlength="32" placeholder="8–32 位">
+      <label>再输一次新密码</label>
+      <input id="pNew2" type="password" maxlength="32">
+      <div style="margin-top:14px"><button id="btnPwd">确认修改</button></div>
+    </div>
+
+    <div id="paneMail" hidden>
+      <div class="row" style="margin-top:10px">
+        <input id="mCode" placeholder="6 位验证码" maxlength="6" inputmode="numeric">
+        <button class="ghost" id="btnSendPwdCode" style="flex:0 0 130px">发送验证码</button>
+      </div>
+      <label>新密码</label>
+      <input id="pNewM" type="password" maxlength="32" placeholder="8–32 位">
+      <label>再输一次新密码</label>
+      <input id="pNewM2" type="password" maxlength="32">
+      <div style="margin-top:14px"><button id="btnPwdMail">确认修改</button></div>
+    </div>
+    <div class="msg" id="mPwd"></div>
+  </div>
+
+  <!-- 绑定邮箱 -->
+  <div class="card" id="cardMail" hidden>
+    <h2>绑定 / 更换邮箱</h2>
+    <div class="hint">绑上以后，忘记密码可以直接用邮箱验证码改。绑定需要密码 + 新邮箱收到的验证码，两样都齐才生效。</div>
+    <label>新邮箱</label>
+    <input id="bEmail" type="email" placeholder="you@example.com">
+    <label>账号密码</label>
+    <input id="bPwd" type="password" maxlength="32">
+    <label>验证码</label>
+    <div class="row">
+      <input id="bCode" placeholder="6 位验证码" maxlength="6" inputmode="numeric">
+      <button class="ghost" id="btnSendBindCode" style="flex:0 0 130px">发送验证码</button>
+    </div>
+    <div style="margin-top:14px"><button id="btnBind">绑定</button></div>
+    <div class="msg" id="mBind"></div>
+  </div>
+
+  <div class="warn">改完密码后，当前页面不会自动登出，但下一次登录必须用新密码。如果密码被改掉，旧的「密码重置申请」也就作废了。</div>
+
+  <div class="foot">
+    接口全部走服务端函数：账号信息、改密码、绑定邮箱、发验证码，前端拿不到密码哈希，也没有任何可以直接改数据库的入口。
+  </div>
+</div>
+
+<script>
+var SB = "https://spvouajdnckiyihhccux.supabase.co";
+var KEY = "sb_publishable_gOcJXjEu8wVL7tDFNCL5yw_7Y7Zy7ET";
+var NAME_KEY = "ehq_name";
+var current = "";
+
+function $(id){ return document.getElementById(id); }
+function show(el, kind, text){ el.className = "msg " + kind; el.textContent = text; }
+function hide(el){ el.className = "msg"; el.textContent = ""; }
+
+function rpc(fn, body){
+  return fetch(SB + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j = {};
+      try { j = JSON.parse(t); } catch(e) { j = {ok:false, msg:"服务端返回异常（HTTP " + r.status + "）"}; }
+      if (!r.ok && !j.msg) j.ok = false, j.msg = "HTTP " + r.status;
+      return j;
+    });
+  });
+}
+
+function login(){
+  var n = $("lName").value.trim(), p = $("lPwd").value;
+  if (!n || !p) { show($("mLogin"), "bad", "名字和密码都要填"); return; }
+  $("btnLogin").disabled = true;
+  rpc("login_player", {p_name:n, p_password:p}).then(function(r){
+    $("btnLogin").disabled = false;
+    if (!r || !r.ok) { show($("mLogin"), "bad", (r && r.msg) || "登录失败"); return; }
+    current = r.name;
+    try { localStorage.setItem(NAME_KEY, current); } catch(e){}
+    show($("mLogin"), "ok", "登录成功，可以改密码了");
+    $("cardAccount").hidden = false;
+    $("cardPwd").hidden = false;
+    $("cardMail").hidden = false;
+    renderInfo(r);
+    refreshInfo();
+  }).catch(function(){ $("btnLogin").disabled = false; show($("mLogin"), "bad", "连不上服务端"); });
+}
+
+function renderInfo(r){
+  $("accInfo").innerHTML =
+    "账号名：<b>" + esc(r.name) + "</b><br>" +
+    "玩家 ID：<b>" + esc(r.player_id || "") + "</b>" +
+    (r.email_masked ? "<br>已绑邮箱：<b>" + esc(r.email_masked) + "</b>" : "");
+}
+
+function refreshInfo(){
+  if (!current) return;
+  rpc("account_info", {p_name: current}).then(function(r){
+    if (r && r.ok) {
+      renderInfo({name:r.name, player_id:r.player_id, email_masked:r.email_masked});
+      show($("mInfo"), "plain", r.has_email
+        ? "邮箱已绑定。忘记密码时可以选择「用邮箱验证码」改。"
+        : "还没有绑定邮箱。想以后用邮件验证码改密码，先绑一个。");
+    } else {
+      show($("mInfo"), "bad", (r && r.msg) || "读取失败");
+    }
+  });
+}
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+/* 改密码：原密码 */
+function changeByPwd(){
+  var o = $("pOld").value, n = $("pNew").value, n2 = $("pNew2").value;
+  if (!o) { show($("mPwd"), "bad", "先填原密码"); return; }
+  if (n.length < 8 || n.length > 32) { show($("mPwd"), "bad", "新密码要 8 到 32 位"); return; }
+  if (n !== n2) { show($("mPwd"), "bad", "两次输入的新密码不一样"); return; }
+  $("btnPwd").disabled = true;
+  rpc("account_change_password", {p_name:current, p_mode:"password", p_secret:o, p_new_password:n})
+    .then(function(r){
+      $("btnPwd").disabled = false;
+      if (r && r.ok) { show($("mPwd"), "ok", r.msg); $("lPwd").value = n; $("pOld").value = ""; $("pNew").value = ""; $("pNew2").value = ""; }
+      else show($("mPwd"), "bad", (r && r.msg) || "改失败");
+    }).catch(function(){ $("btnPwd").disabled = false; show($("mPwd"), "bad", "连不上服务端"); });
+}
+
+/* 发验证码（改密码用） */
+function sendCodeForPwd(){
+  $("btnSendPwdCode").disabled = true;
+  fetch(SB + "/functions/v1/account-code", {
+    method:"POST",
+    headers:{"apikey":KEY, "Authorization":"Bearer " + KEY, "Content-Type":"application/json"},
+    body: JSON.stringify({name: current})
+  }).then(function(r){ return r.json(); }).then(function(j){
+    $("btnSendPwdCode").disabled = false;
+    if (j && j.ok) { show($("mPwd"), "ok", j.msg); countDown($("btnSendPwdCode"), 60); }
+    else show($("mPwd"), "bad", (j && j.msg) || "发不出去");
+  }).catch(function(){ $("btnSendPwdCode").disabled = false; show($("mPwd"), "bad", "连不上服务端"); });
+}
+
+/* 改密码：邮箱验证码 */
+function changeByMail(){
+  var c = $("mCode").value.trim(), n = $("pNewM").value, n2 = $("pNewM2").value;
+  if (!/^\d{6}$/.test(c)) { show($("mPwd"), "bad", "验证码是 6 位数字"); return; }
+  if (n.length < 8 || n.length > 32) { show($("mPwd"), "bad", "新密码要 8 到 32 位"); return; }
+  if (n !== n2) { show($("mPwd"), "bad", "两次输入的新密码不一样"); return; }
+  $("btnPwdMail").disabled = true;
+  rpc("account_change_password", {p_name:current, p_mode:"email_code", p_secret:c, p_new_password:n})
+    .then(function(r){
+      $("btnPwdMail").disabled = false;
+      if (r && r.ok) { show($("mPwd"), "ok", r.msg); $("lPwd").value = n; $("mCode").value=""; $("pNewM").value=""; $("pNewM2").value=""; }
+      else show($("mPwd"), "bad", (r && r.msg) || "改失败");
+    }).catch(function(){ $("btnPwdMail").disabled = false; show($("mPwd"), "bad", "连不上服务端"); });
+}
+
+/* 发验证码（绑定邮箱用） */
+function sendCodeForBind(){
+  var e = $("bEmail").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { show($("mBind"), "bad", "先填一个正确的邮箱"); return; }
+  $("btnSendBindCode").disabled = true;
+  fetch(SB + "/functions/v1/account-code", {
+    method:"POST",
+    headers:{"apikey":KEY, "Authorization":"Bearer " + KEY, "Content-Type":"application/json"},
+    body: JSON.stringify({name: current, new_email: e, purpose: "bind"})
+  }).then(function(r){ return r.json(); }).then(function(j){
+    $("btnSendBindCode").disabled = false;
+    if (j && j.ok) { show($("mBind"), "ok", j.msg); countDown($("btnSendBindCode"), 60); }
+    else show($("mBind"), "bad", (j && j.msg) || "发不出去");
+  }).catch(function(){ $("btnSendBindCode").disabled = false; show($("mBind"), "bad", "连不上服务端"); });
+}
+
+/* 绑定 */
+function bindEmail(){
+  var e = $("bEmail").value.trim().toLowerCase();
+  var p = $("bPwd").value, c = $("bCode").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { show($("mBind"), "bad", "邮箱格式不对"); return; }
+  if (!p) { show($("mBind"), "bad", "要填账号密码"); return; }
+  if (!/^\d{6}$/.test(c)) { show($("mBind"), "bad", "验证码是 6 位数字"); return; }
+  $("btnBind").disabled = true;
+  rpc("account_bind_email", {p_name:current, p_password:p, p_new_email:e, p_code:c})
+    .then(function(r){
+      $("btnBind").disabled = false;
+      if (r && r.ok) { show($("mBind"), "ok", r.msg); $("bCode").value=""; $("bPwd").value=""; refreshInfo(); }
+      else show($("mBind"), "bad", (r && r.msg) || "绑定失败");
+    }).catch(function(){ $("btnBind").disabled = false; show($("mBind"), "bad", "连不上服务端"); });
+}
+
+function countDown(btn, sec){
+  var left = sec, text = btn.textContent;
+  btn.disabled = true;
+  var t = setInterval(function(){
+    btn.textContent = left + "s 后重发";
+    if (--left <= 0) { clearInterval(t); btn.disabled = false; btn.textContent = text; }
+  }, 1000);
+}
+
+function setTab(which){
+  var pw = which === "pwd";
+  $("tabPwd").classList.toggle("on", pw);
+  $("tabMail").classList.toggle("on", !pw);
+  $("panePwd").hidden = !pw;
+  $("paneMail").hidden = pw;
+  hide($("mPwd"));
+}
+
+$("btnLogin").addEventListener("click", login);
+$("lPwd").addEventListener("keydown", function(e){ if (e.key === "Enter") login(); });
+$("btnReload").addEventListener("click", refreshInfo);
+$("btnLogout").addEventListener("click", function(){
+  current = "";
+  try { localStorage.removeItem(NAME_KEY); } catch(e){}
+  $("cardAccount").hidden = true; $("cardPwd").hidden = true; $("cardMail").hidden = true;
+  $("lPwd").value = "";
+  show($("mLogin"), "plain", "已退出");
+});
+$("tabPwd").addEventListener("click", function(){ setTab("pwd"); });
+$("tabMail").addEventListener("click", function(){ setTab("mail"); });
+$("btnPwd").addEventListener("click", changeByPwd);
+$("btnSendPwdCode").addEventListener("click", sendCodeForPwd);
+$("btnPwdMail").addEventListener("click", changeByMail);
+$("btnSendBindCode").addEventListener("click", sendCodeForBind);
+$("btnBind").addEventListener("click", bindEmail);
+
+/* 上次登录过就自动带名字 */
+try {
+  var last = localStorage.getItem(NAME_KEY);
+  if (last) $("lName").value = last;
+} catch(e){}
+</script>
+</body>
+</html>

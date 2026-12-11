@@ -765,7 +765,7 @@
     网页版 v1.2.0 · 十四难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），带在线总榜、账号（名字+密码+6 位玩家ID）· 由 <a href="https://github.com/Sobsh562u/Escape-from-Home" target="_blank" rel="noopener">Escape-from-Home</a> 提供 ·
     MIT License · Copyright (c) 2026 Sobsh562u<br>
     你现在玩的就是网页版，存档在浏览器里。想离线玩，点右上角「装离线版」，拿手机/电脑安装包。<br>
-    <a href="about.html">游戏说明</a> · <a href="新手入门.html">入门</a> · <a href="玩法与难度.html">规则</a> · <a href="结局图鉴.html">结局图鉴</a> · <a href="存档与账号.html">存档</a> · <a href="常见问题.html">常见问题</a> · <a href="模组工坊.html">模组工坊</a> · <button id="btnFeedback" class="fbtn">反馈 / 建议</button>
+    <a href="about.html">游戏说明</a> · <a href="新手入门.html">入门</a> · <a href="玩法与难度.html">规则</a> · <a href="结局图鉴.html">结局图鉴</a> · <a href="存档与账号.html">存档</a> · <a href="账号中心.html">账号中心</a> · <a href="常见问题.html">常见问题</a> · <a href="模组工坊.html">模组工坊</a> · <button id="btnFeedback" class="fbtn">反馈 / 建议</button>
   </footer>
 </div>
 
@@ -3653,7 +3653,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         "排行榜改成必须登录才能上榜，没账号的这局成绩不上传，不会再把乱写的名字刷进榜里。",
         "做了一轮安全排查，补了四个口子：验证码函数被匿名调用、榜单泄露客户端凭据、凭据泄露后可冒充提交成绩、重置申请能被随便读。现在这些接口只留给服务端。",
         "提交成绩失败时会说清楚是哪一种错：没有权限 401、被拒绝 403、接口不存在 404、已被永久删除 410、限流 429、服务器出错 5xx，不再一律显示「网络问题」。",
-        "新增成绩状态接口：已下架的成绩返回 410 Gone（曾经在榜，被作者永久删除），从没上过榜返回 404，两种情况能分清了。"
+        "新增成绩状态接口：已下架的成绩返回 410 Gone（曾经在榜，被作者永久删除），从没上过榜返回 404，两种情况能分清了。",
+        "账号中心上线：改密码可以验证原密码，也可以收邮箱验证码；绑定邮箱要密码 + 新邮箱验证码两样都齐。所有校验都在服务端，页面跳不过去。"
       ]
     },
     {
