@@ -198,6 +198,15 @@
 .lbrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbrow i{font-style:normal;color:#777;font-size:13px}
 .lbrow.lbme{background:#fff6e5;border-radius:6px;padding-left:4px;padding-right:4px}
+.newsauthor{margin-bottom:8px}
+.newslist{max-height:56vh;overflow:auto;margin-top:2px;padding-right:4px}
+.newsitem{border-bottom:1px dashed #eee;padding:9px 0}
+.newsitem:last-child{border-bottom:0}
+.newsitem h4{margin:0 0 5px;font-size:14px;color:#6b5d43;font-weight:600}
+.newsitem h4 span{font-weight:400;font-size:12px;color:#a4967b;margin-left:8px}
+.newsitem ul{margin:0;padding-left:17px}
+.newsitem li{font-size:13px;line-height:1.65;color:#5b5347}
+.newsnew{display:inline-block;font-size:11px;color:#8a7b5e;background:#f7f3e9;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
   .lbfilter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
   .lbfilter button{font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #d8d2c4;background:#fbf9f4;color:#5b5346;cursor:pointer;min-height:32px}
   .lbfilter button.on{background:#e8dfcb;border-color:#b9a575;color:#3f3729;font-weight:600}
@@ -434,6 +443,7 @@
       <button id="btnExport">导出存档包</button>
       <button id="btnImport">导入存档</button>
       <button id="btnBoard">排行榜</button>
+      <button id="btnNews">公告</button>
       <input type="file" id="fileInput" accept=".zip,.json,.txt" hidden>
     </div>
     <p class="saveHint">本局进度会自动保存，关掉网页也还在。导出的是压缩包，里面记着你的天数、难度和经历。</p>
@@ -472,6 +482,29 @@
       <div class="inboxtop"><span>投诉中心 · 最近 30 条</span><button class="lbx" id="inboxClose" aria-label="关闭">×</button></div>
       <p class="lbtip">只有作者能看。回复会存在数据库里，不对外公开。</p>
       <div id="inboxList">加载中…</div>
+    </div>
+  </div>
+
+  <div class="lbmask" id="newsMask" hidden>
+    <div class="lbcard" role="dialog" aria-modal="true" aria-label="公告与更新">
+      <div class="lbtop">
+        <span>公告 · 每天更新了什么</span>
+        <button class="lbx" id="newsClose" aria-label="关闭">×</button>
+      </div>
+      <p class="lbtip">游戏开发人员：<b class="newsauthor">作者</b><span class="newstag" id="newsVer">v1.0.3</span></p>
+      <p class="lbtip">每次改动都记在这里，最新的排在最上面。</p>
+      <div class="newslist" id="newsList"></div>
+    </div>
+  </div>
+
+  <div class="lbmask" id="newsMask" hidden>
+    <div class="lbcard" role="dialog" aria-modal="true" aria-label="公告与更新">
+      <div class="lbtop">
+        <span>公告 · 每天更新了什么</span>
+        <button class="lbx" id="newsClose" aria-label="关闭">×</button>
+      </div>
+      <p class="lbtip newsauthor">游戏开发人员：<b>作者</b>　·　版本 <b id="newsVer">v1.1.0</b>　·　最新的记在最上面</p>
+      <div class="newslist" id="newsList"></div>
     </div>
   </div>
 
@@ -1340,6 +1373,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     gCount: document.getElementById("gCount"),
     bestList: document.getElementById("bestList"),
     btnBoard: document.getElementById("btnBoard"),
+    btnNews: document.getElementById("btnNews"),
+    newsMask: document.getElementById("newsMask"),
+    newsClose: document.getElementById("newsClose"),
+    newsList: document.getElementById("newsList"),
     btnFeedback: document.getElementById("btnFeedback"),
     fbMask: document.getElementById("fbMask"),
     fbName: document.getElementById("fbName"),
@@ -3592,6 +3629,68 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     loadBoard();
   });
   els.btnBoard.addEventListener("click", openBoard);
+
+  /* ===== 公告：每天更新了什么 =====
+     新的一天在最前面加一条就行，格式 {d:"日期", tag:"今日"(可选), items:["条目", ...]} */
+  var NEWS = [
+    {
+      d: "2026-12-11", tag: "今日",
+      items: [
+        "排行榜里你自己那一行会变成米黄色，并标一个「你」，再也不用在二十行名字里数自己是第几行。",
+        "换了新域名 https://taojia.icu，并且强制走 HTTPS，用 http 打开会被自动跳到 https。",
+        "排行榜改成必须登录才能上榜，没账号的这局成绩不上传，不会再把乱写的名字刷进榜里。"
+      ]
+    },
+    {
+      d: "2026-12-10",
+      items: [
+        "验证码邮件的发件人改成「逃家游戏」，主题带【逃家游戏】字样，一眼能认出不是骗子。",
+        "成绩提交加了服务端局号校验：每局开局时向服务器签一个一次性号码，伪造的分数打不进榜单。",
+        "每局成绩加了次数限制，刷榜会被服务器挡下来并倒计时，到点才放行。"
+      ]
+    },
+    {
+      d: "更早",
+      items: [
+        "结局图鉴：打出来的结局会亮，右上角显示收集进度。",
+        "模组工坊：能自己做剧本包加载进来，加载模组的对局不上榜。",
+        "离线版下载：断网也能玩，进度存在本机浏览器里。"
+      ]
+    }
+  ];
+
+  function renderNews() {
+    var box = els.newsList;
+    box.innerHTML = "";
+    NEWS.forEach(function (n) {
+      var item = document.createElement("div");
+      item.className = "newsitem";
+      var h = document.createElement("h4");
+      h.textContent = n.d;
+      if (n.tag) {
+        var tag = document.createElement("span");
+        tag.className = "newsnew";
+        tag.textContent = n.tag;
+        h.appendChild(tag);
+      }
+      item.appendChild(h);
+      var ul = document.createElement("ul");
+      (n.items || []).forEach(function (t) {
+        var li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+      item.appendChild(ul);
+      box.appendChild(item);
+    });
+  }
+
+  els.btnNews.addEventListener("click", function () {
+    renderNews();
+    els.newsMask.hidden = false;
+  });
+  els.newsClose.addEventListener("click", function () { els.newsMask.hidden = true; });
+  els.newsMask.addEventListener("click", function (e) { if (e.target === els.newsMask) els.newsMask.hidden = true; });
 
   els.btnFeedback.addEventListener("click", function () { els.fbMask.hidden = false; });
   els.fbClose.addEventListener("click", function () { els.fbMask.hidden = true; });
