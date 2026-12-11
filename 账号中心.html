@@ -125,18 +125,6 @@
     <div class="msg" id="mBind"></div>
   </div>
 
-  <!-- GitHub 登录 -->
-  <div class="card" id="cardGitHub" hidden>
-    <h2>GitHub 一键登录</h2>
-    <div class="hint">绑上以后，就算忘了密码也能用 GitHub 进来。绑的时候要填一次密码证明是你。</div>
-    <div class="kv" id="ghState"></div>
-    <div style="margin-top:14px"><button id="btnGhBind">绑定 GitHub</button></div>
-    <label>账号密码（解绑时要）</label>
-    <input id="ghPwd" type="password" maxlength="32">
-    <div style="margin-top:10px"><button class="ghost" id="btnGhUnlink">解除绑定</button></div>
-    <div class="msg" id="mGh"></div>
-  </div>
-
   <!-- 成绩 -->
   <div class="card" id="cardStats" hidden>
     <h2>我的成绩</h2>
@@ -215,41 +203,12 @@ function login(){
     $("cardStats").hidden = false;
     $("cardPwd").hidden = false;
     $("cardMail").hidden = false;
-    $("cardGitHub").hidden = false;
     $("cardRename").hidden = false;
     $("cardDanger").hidden = false;
     renderInfo(r);
     refreshInfo();
     refreshStats();
   }).catch(function(){ $("btnLogin").disabled = false; show($("mLogin"), "bad", "连不上服务端"); });
-}
-
-function renderGitHub(r){
-  if (r && r.has_github) {
-    $("ghState").innerHTML = "已绑：<b>" + esc(r.github_login || "GitHub") + "</b>";
-    $("btnGhBind").textContent = "换一个 GitHub";
-    $("btnGhUnlink").hidden = false;
-  } else {
-    $("ghState").innerHTML = "还没绑，忘了密码时就没法用这条道";
-    $("btnGhBind").textContent = "绑定 GitHub";
-    $("btnGhUnlink").hidden = true;
-  }
-}
-
-function goBindGitHub(){
-  try { sessionStorage.setItem("gh_link_cred", JSON.stringify({ name: current })); } catch(e){}
-  location.href = "gh.html";
-}
-
-function unlinkGitHub(){
-  var pw = $("ghPwd").value;
-  if (!pw) { show($("mGh"), "bad", "解绑要填密码"); return; }
-  $("btnGhUnlink").disabled = true;
-  rpc("account_gh_unlink", { p_name: current, p_password: pw }).then(function(r){
-    $("btnGhUnlink").disabled = false;
-    if (r && r.ok) { $("ghPwd").value = ""; show($("mGh"), "ok", r.msg); refreshInfo(); }
-    else show($("mGh"), "bad", (r && r.msg) || "解不了");
-  }).catch(function(){ $("btnGhUnlink").disabled = false; show($("mGh"), "bad", "连不上服务端"); });
 }
 
 function renderInfo(r){
@@ -264,7 +223,6 @@ function refreshInfo(){
   rpc("account_info", {p_name: current}).then(function(r){
     if (r && r.ok) {
       renderInfo({name:r.name, player_id:r.player_id, email_masked:r.email_masked});
-      renderGitHub(r);
       show($("mInfo"), "plain", r.has_email
         ? "邮箱已绑定。忘记密码时可以选择「用邮箱验证码」改。"
         : "还没有绑定邮箱。想以后用邮件验证码改密码，先绑一个。");
@@ -444,7 +402,7 @@ $("btnLogout").addEventListener("click", function(){
   current = "";
   try { localStorage.removeItem(NAME_KEY); } catch(e){}
   $("cardAccount").hidden = true; $("cardStats").hidden = true; $("cardPwd").hidden = true;
-  $("cardMail").hidden = true; $("cardGitHub").hidden = true;
+  $("cardMail").hidden = true;
   $("cardRename").hidden = true; $("cardDanger").hidden = true;
   $("lPwd").value = "";
   show($("mLogin"), "plain", "已退出");
@@ -456,8 +414,6 @@ $("btnSendPwdCode").addEventListener("click", sendCodeForPwd);
 $("btnPwdMail").addEventListener("click", changeByMail);
 $("btnSendBindCode").addEventListener("click", sendCodeForBind);
 $("btnBind").addEventListener("click", bindEmail);
-$("btnGhBind").addEventListener("click", goBindGitHub);
-$("btnGhUnlink").addEventListener("click", unlinkGitHub);
 $("btnRename").addEventListener("click", renameAccount);
 $("btnDelete").addEventListener("click", deleteAccount);
 

@@ -134,14 +134,25 @@ Deno.serve(async (req) => {
     });
   }
 
-  // ⑤ 这个邮箱要是已经被别的游戏账号占着，直接告诉他用那个账号
+  // ⑤ 这个邮箱已经绑在某个游戏账号上：说明就是同一个人，直接把 GitHub 挂上去并登录
   const q = await db(`/rest/v1/players?email=eq.${encodeURIComponent(email)}&select=name&limit=1`, { method: "GET" });
   const rows: Array<{ name: string }> = q.ok ? await q.json() : [];
   if (Array.isArray(rows) && rows.length > 0) {
+    const cr2 = await db("/rest/v1/rpc/account_gh_claim", {
+      method: "POST",
+      body: JSON.stringify({ p_email: email, p_uid: uid, p_login: login }),
+    });
+    const cj2 = await cr2.json().catch(() => ({ ok: false, msg: "服务端返回异常" }));
+    if (cj2 && cj2.ok) {
+      return json({
+        ok: true, bound: true, via: "email",
+        name: cj2.name, player_id: cj2.player_id, github_login: login,
+      });
+    }
     return json({
       ok: false,
-      reason: "email_used",
-      msg: "这个邮箱已经绑在账号「" + rows[0].name + "」上，用那个账号登录就能绑 GitHub",
+      reason: cj2.reason || "claim_failed",
+      msg: (cj2 && cj2.msg) || "邮箱对上了，但这张 GitHub 挂不上去",
       uid, github_login: login, email_mask: mask(email),
     });
   }
