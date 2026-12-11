@@ -94,8 +94,8 @@ as $$
 declare r record; v_new text;
 begin
   v_new := btrim(coalesce(p_new_name,''));
-  if char_length(v_new) < 2 or char_length(v_new) > 12 or v_new <> regexp_replace(v_new, '\s', '', 'g') then
-    return jsonb_build_object('ok', false, 'msg', '新名字要 2 到 12 个字，不能带空格');
+  if char_length(v_new) < 1 or char_length(v_new) > 4 or v_new <> regexp_replace(v_new, '\s', '', 'g') then
+    return jsonb_build_object('ok', false, 'msg', '新名字要 1 到 4 个字，不能带空格');
   end if;
 
   select name, player_id, pass_hash into r
