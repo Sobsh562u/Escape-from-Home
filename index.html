@@ -8,18 +8,18 @@
 <meta name="description" content="逃家游戏（Escape from Home）网页版：中文文字游戏，十四个难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），撑到 18 岁逃出这个家。免下载、手机可玩、带在线总榜。">
 <meta name="keywords" content="逃家游戏,文字游戏,中文文字游戏,网页小游戏,免下载游戏,文字冒险,独立游戏,开源游戏,Python小游戏,HTML游戏,考试题材">
 <meta name="author" content="Sobsh562u">
-<link rel="canonical" href="https://sobsh562u.github.io/Escape-from-Home/">
+<link rel="canonical" href="https://taojia.icu/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="逃家游戏（Escape from Home）">
 <meta property="og:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
 <meta property="og:description" content="中文文字游戏，十四个难度，网页版免下载，带在线总榜。">
-<meta property="og:url" content="https://sobsh562u.github.io/Escape-from-Home/">
+<meta property="og:url" content="https://taojia.icu/">
 <meta property="og:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
 <meta name="twitter:description" content="中文文字游戏，十四个难度，网页版免下载，带在线总榜。">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://sobsh562u.github.io/Escape-from-Home/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。十四个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://taojia.icu/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。十四个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b2b2b'/%3E%3Cpath d='M8 20 L20 8 M14 8 h6 v6' stroke='%23ffd166' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -206,6 +206,8 @@
 .newsitem h4 span{font-weight:400;font-size:12px;color:#a4967b;margin-left:8px}
 .newsitem ul{margin:0;padding-left:17px}
 .newsitem li{font-size:13px;line-height:1.65;color:#5b5347}
+#btnNews{position:relative}
+#btnNews[data-dot="1"]::after{content:"";position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:#e05252}
 .newsnew{display:inline-block;font-size:11px;color:#8a7b5e;background:#f7f3e9;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
   .lbfilter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
   .lbfilter button{font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #d8d2c4;background:#fbf9f4;color:#5b5346;cursor:pointer;min-height:32px}
@@ -1856,7 +1858,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 
   var LB_FILTER = "";
-  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽" };
+  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会" };
 
   function lbUrl() {
     var q = SB_URL.replace("/scores", "/scores_public") + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
@@ -3688,7 +3690,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   els.btnNews.addEventListener("click", function () {
     renderNews();
     els.newsMask.hidden = false;
+    try { lsSet("ehq_news_seen", NEWS[0].d); } catch (e) {}
+    els.btnNews.removeAttribute("data-dot");
   });
+
+  /* 有没看过的新条目时，公告按钮右上角点个红点 */
+  try {
+    if (lsGet("ehq_news_seen") !== NEWS[0].d) els.btnNews.setAttribute("data-dot", "1");
+  } catch (e) {}
   els.newsClose.addEventListener("click", function () { els.newsMask.hidden = true; });
   els.newsMask.addEventListener("click", function (e) { if (e.target === els.newsMask) els.newsMask.hidden = true; });
 
