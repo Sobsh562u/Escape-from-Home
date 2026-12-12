@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'tools/bump-version.py'
+      - 'tools/patch-signup.py'
       - '.github/workflows/bump-version.yml'
 permissions:
   contents: write
@@ -14,14 +15,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Bump version
         run: python3 tools/bump-version.py
+      - name: Patch signup captcha fallback
+        run: |
+          if [ -f tools/patch-signup.py ]; then
+            python3 tools/patch-signup.py
+          else
+            echo "patch-signup not committed yet"
+          fi
       - name: Commit and push
         run: |
           git config user.name "beach-bot"
           git config user.email "beach-bot@users.noreply.github.com"
-          git add index.html 网页版/index.html 安卓/assets/index.html CHANGELOG.md
+          git add index.html 网页版/index.html 安卓/assets/index.html CHANGELOG.md 注册登录.html
           if git diff --cached --quiet; then
             echo "nothing to change"
           else
-            git commit -m "版本号统一升到 1.29.0 [skip ci]"
+            git commit -m "注册页：验证码双通道 + 版本号 1.29.0 [skip ci]"
             git push
           fi
