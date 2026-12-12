@@ -277,6 +277,9 @@
   .sblocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:10px}
   .sbloc{font:inherit;font-size:14px;padding:9px 6px;border-radius:10px;border:1px solid #d8d2c4;background:#fffdf6;color:#3f3729;cursor:pointer}
   .sbloc.on{background:#e8dfc6;border-color:#b9a877}
+.sbchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sbchip{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid #d8d2c4;background:#fffdf6;color:#3f3729;cursor:pointer}
+.sbchip.on{background:#e8dfc6;border-color:#b9a877}
   .sblog{background:#fffdf6;border:1px solid #e3dccb;border-radius:10px;padding:10px;height:190px;overflow-y:auto;font-size:14px;line-height:1.7}
   .sblog .sl{display:block}
   .sblog .sl.good{color:#1f6b3a}
@@ -389,6 +392,13 @@
     </div>
     <div class="sblocs" id="sbLocs"></div>
     <div class="sblog" id="sbLog"></div>
+    <div id="sbBeach" hidden>
+      <p class="sbitems" style="margin:0 0 8px">沙滩 · 12 个格子。格子里的东西可能是别人埋的，也可能是系统半夜放的。</p>
+      <div class="sbchips" id="bcCells"></div>
+      <button class="sbbtn" id="bcDig" type="button" style="margin-left:0">挖一格</button>
+      <button class="sbbtn" id="bcBury" type="button">把身上的东西埋进去</button>
+      <p class="sbitems" id="bcMsg" style="margin-top:6px">选一个格子，或者直接下铲。</p>
+    </div>
     <div class="sbfoot">
       <button class="sbbtn" id="sbClass" type="button" style="margin-left:0">坐下上课（30 秒 = 一天）</button>
       <span class="sbitems" id="sbItems">身上没东西</span>
@@ -4237,6 +4247,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     { id: "market", name: "菜市场", risk: 0.25, danger: true },
     { id: "conv", name: "便利店", risk: 0.2, danger: true },
     { id: "river", name: "河边", risk: 0.3, danger: true },
+    { id: "beach", name: "沙滩", risk: 0.2, danger: true },
     { id: "bridge", name: "桥洞", risk: 0.4, danger: true },
     { id: "arcade", name: "游戏厅", risk: 0.55, danger: true },
     { id: "abandon", name: "废弃楼", risk: 0.7, danger: true },
@@ -4265,6 +4276,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     market: [["菜市场地上湿滑，鱼摊的水顺着沟流走。", 0], ["卖菜的大爷塞给你一根黄瓜：「拿着吃。」", "item:黄瓜"]],
     conv: [["便利店的关东煮在冒热气，你在窗边站着。", "calm"], ["店员在补货，你顺手拿了一包纸巾。", "item:纸巾"]],
     river: [["河边的风把水面吹出一层皱，你捡了块扁石头打水漂。", "calm"], ["你在河堤上走了很远，鞋底沾了泥。", 0]],
+    beach: [["海风把沙子吹进鞋里，你脱了鞋走在边上。", "calm"], ["你在湿沙上踩出一串脚印，回头看又被人踩平了。", 0]],
     bridge: [["桥洞里堆着纸箱，有人在这搭过窝。", 0], ["你在桥洞里捡到一张公交卡。", "item:公交卡"]],
     arcade: [["游戏厅的灯闪得眼睛疼，你把剩下的币全投了。", 0], ["老板在柜台后面看电视，没管你。", 0]],
     abandon: [["废弃楼里全是灰，脚步声撞在空墙上又弹回来。", 0], ["你在破墙的缝里翻到一本旧作业本。", "item:旧作业本"]],
@@ -4272,6 +4284,107 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     bench: [["长椅的木板被太阳晒得有点暖，你坐了很久。", "calm"], ["长椅边有人在遛狗，狗凑过来闻你的鞋。", "calm"], ["长椅上落了一片叶子，你把它夹进书里。", 0]]
   };
   var schTimer = null, schClassLeft = 0;
+  /* ===== 沙滩挖宝 ===== */
+  var BC = { cell: 0, leftDig: 3, leftBury: 2, busy: false };
+  var BC_BASE = "https://spvouajdnckiyihhccux.supabase.co/rest/v1/rpc/";
+  function bcClientId() {
+    var g = "";
+    try { g = localStorage.getItem("ehq_guest") || ""; } catch (e) {}
+    return g || "ehq-beach-local-0001";
+  }
+  function bcApi(fn, body) {
+    return fetch(BC_BASE + fn, {
+      method: "POST",
+      headers: { apikey: SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+  function bcMsg(t, tone) {
+    var el = document.getElementById("bcMsg");
+    if (el) { el.textContent = t; el.style.color = tone === "bad" ? "#a33" : (tone === "good" ? "#2b6" : ""); }
+  }
+  function bcRender() {
+    var wrap = document.getElementById("bcCells");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    for (var i = 1; i <= 12; i++) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sbchip" + (BC.cell === i ? " on" : "");
+      b.textContent = i;
+      b.addEventListener("click", (function (n) {
+        return function () { BC.cell = n; bcRender(); bcMsg("选了第 " + n + " 格，下铲吧。"); };
+      })(i));
+      wrap.appendChild(b);
+    }
+    var d = document.getElementById("bcDig"), u = document.getElementById("bcBury");
+    if (d) d.textContent = "挖一格（今天还剩 " + BC.leftDig + " 次）";
+    if (u) u.textContent = "埋东西（今天还剩 " + BC.leftBury + " 次）";
+  }
+  function bcStatus() {
+    bcApi("beach_status", { p_client_id: bcClientId() }).then(function (r) {
+      if (r && r.ok) {
+        BC.leftDig = r.dig_left; BC.leftBury = r.bury_left;
+        bcRender();
+        bcMsg("沙滩上现在埋着 " + r.buried_count + " 件东西。");
+      }
+    }).catch(function () {});
+  }
+  function bcDig() {
+    if (BC.busy) return;
+    if (BC.leftDig <= 0) { bcMsg("铲子今天挖不动了，明天再来。", "bad"); return; }
+    BC.busy = true;
+    var cell = BC.cell || (1 + Math.floor(Math.random() * 12));
+    bcMsg("下铲…… 第 " + cell + " 格");
+    bcApi("beach_dig", { p_client_id: bcClientId(), p_cell: cell }).then(function (r) {
+      BC.busy = false;
+      if (!r || !r.ok) {
+        if (r && r.reason === "no_digs_left") { BC.leftDig = 0; bcRender(); }
+        bcMsg("这一铲没挖成：" + ((r && r.reason) || "网络不对"), "bad");
+        return;
+      }
+      BC.leftDig = r.left; BC.cell = 0; bcRender();
+      if (!r.found) { bcMsg("第 " + cell + " 格只有湿沙子。", ""); return; }
+      if (r.kind === "hp") {
+        SCH.hp = Math.min(100, SCH.hp + (r.reward || 15));
+        bcMsg("挖到一张饭卡，吃了顿免费的，体力 +" + (r.reward || 15) + "。", "good");
+      } else if (r.kind === "coin") {
+        SCH.money = (SCH.money || 0) + (r.reward || 3);
+        bcMsg("挖到 " + r.item + "，钱 +" + (r.reward || 3) + "。", "good");
+      } else {
+        schGive(r.item);
+        bcMsg("挖到：" + r.item + "。", "good");
+        schLine("你在沙滩第 " + cell + " 格挖到" + r.item + "。", "good");
+      }
+      schSave();
+    }).catch(function () { BC.busy = false; bcMsg("网络没连上，等会儿再试。", "bad"); });
+  }
+  var BC_OK_ITEMS = ["学生证", "饭卡", "校园卡", "一枚硬币", "旧拖鞋", "半块橡皮", "贝壳", "玻璃瓶里的纸条", "公交卡", "零钱"];
+  function bcBury() {
+    if (BC.busy) return;
+    if (BC.leftBury <= 0) { bcMsg("今天埋的次数用完了。", "bad"); return; }
+    var cell = BC.cell;
+    if (!cell) { bcMsg("先选一个格子再埋。", "bad"); return; }
+    var pick = null;
+    for (var i = 0; i < SCH.items.length; i++) {
+      if (BC_OK_ITEMS.indexOf(SCH.items[i]) >= 0) { pick = SCH.items[i]; break; }
+    }
+    if (!pick) { bcMsg("身上的东西都不能埋在这里。", "bad"); return; }
+    BC.busy = true;
+    bcApi("beach_bury", { p_client_id: bcClientId(), p_cell: cell, p_item: pick }).then(function (r) {
+      BC.busy = false;
+      if (!r || !r.ok) {
+        if (r && r.reason === "no_burys_left") { BC.leftBury = 0; bcRender(); }
+        bcMsg("没埋进去：" + ((r && r.reason) || "网络不对"), "bad");
+        return;
+      }
+      SCH.items = SCH.items.filter(function (x) { return x !== pick; });
+      BC.leftBury = r.left; BC.cell = 0; bcRender();
+      schLine("你把" + pick + "埋进了沙滩第 " + cell + " 格，等有缘人来挖。", "");
+      bcMsg("埋好了：第 " + cell + " 格，" + pick + "。", "good");
+      schSave(); schRender();
+    }).catch(function () { BC.busy = false; bcMsg("网络没连上，等会儿再试。", "bad"); });
+  }
+
 
   function schLine(t, tone) {
     SCH.log.push({ t: t, c: tone || "" });
@@ -4286,6 +4399,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     PLACES.forEach(function (x) { if (x.id === id) p = x; });
     if (!p) return;
     if (SCH.at === id) { schLine("你已经在" + p.name + "了。", ""); return; }
+    if (id === "beach") bcStatus();
     var wasClass = SCH.at === "class";
     SCH.at = id;
     if (wasClass && schClassLeft > 0) {
@@ -4384,6 +4498,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
     log.scrollTop = log.scrollHeight;
     document.getElementById("sbItems").textContent = SCH.items.length ? ("身上：" + SCH.items.join("、")) : "身上没东西";
+    var bcb = document.getElementById("sbBeach");
+    if (bcb) bcb.hidden = SCH.at !== "beach";
+    if (SCH.at === "beach" && bcb && !bcb.hidden) bcRender();
     var cb = document.getElementById("sbClass");
     cb.textContent = schClassLeft > 0 ? ("上课中… 还剩 " + schClassLeft + " 秒") : "坐下上课（30 秒 = 一天）";
   }
@@ -4395,6 +4512,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       schLine("你家住在老小区 5 号楼。楼下是小区院子，出门左拐两百米就是学校，右拐是公园。", "");
       schLine("想去哪就点哪；去的地方越偏，被妈妈抓到的概率越大。", "");
     }
+    if (SCH.at === "beach") bcStatus();
     schRender();
     box.scrollIntoView({ behavior: "smooth", block: "start" });
   });
@@ -4403,6 +4521,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (schTimer) { clearInterval(schTimer); schTimer = null; schClassLeft = 0; }
   });
   document.getElementById("sbClass").addEventListener("click", schClassStart);
+  var bcd = document.getElementById("bcDig"), bcb2 = document.getElementById("bcBury");
+  if (bcd) bcd.addEventListener("click", bcDig);
+  if (bcb2) bcb2.addEventListener("click", bcBury);
 
   /* ===== 模组加载：?mod=001（编号）或 ?mod=数字（编号 id），只改文字 ===== */
   var MOD_ACTIVE = false, MOD_INFO = null;
