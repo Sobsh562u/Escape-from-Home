@@ -398,6 +398,12 @@
       <button class="sbbtn" id="bcBury" type="button">把身上的东西埋进去</button>
       <p class="sbitems" id="bcMsg" style="margin-top:6px">选一个格子，或者直接下铲。</p>
     </div>
+    <div id="sbArcade" hidden>
+      <p class="sbitems" style="margin:0 0 8px">游戏厅 · 扭蛋机。投 1 个零钱（身上没零钱就扣 4 点体力），一天抽 3 次。</p>
+      <div class="sbchips" id="acPool"></div>
+      <button class="sbbtn" id="acDraw" type="button" style="margin-left:0">投币抽一发</button>
+      <p class="sbitems" id="acMsg" style="margin-top:6px">机器里亮着灯，玻璃球一个叠一个。</p>
+    </div>
     <div class="sbfoot">
       <button class="sbbtn" id="sbClass" type="button" style="margin-left:0">坐下上课（30 秒 = 一天）</button>
       <span class="sbitems" id="sbItems">身上没东西</span>
@@ -4425,6 +4431,69 @@
     schSave(); schRender();
   }
 
+  /* ===== 游戏厅扭蛋机 ===== */
+  var ARC = { day: 0, used: 0 };
+  (function () {
+    try { var s = localStorage.getItem("ehq_arcade"); if (s) ARC = JSON.parse(s) || ARC; } catch (e) {}
+  })();
+  function arcSave() { try { localStorage.setItem("ehq_arcade", JSON.stringify(ARC)); } catch (e) {} }
+  var ARC_POOL = [
+    ["谢谢惠顾，滚出来一颗玻璃珠。", "none", 30],
+    ["抽到一张饭卡，背面写着「充过 20」。", "hp12", 11],
+    ["抽到一小瓶冰水，喝完舒服点。", "hp6", 12],
+    ["抽到半块橡皮，跟学校抽屉里那块一模一样。", "item:半块橡皮", 10],
+    ["抽到一包纸巾，老板说这个不算奖。", "item:纸巾", 10],
+    ["机器吐出来 3 个零钱。", "coin", 10],
+    ["抽到一枚游戏币，老板说可以再抽一次。", "again", 9],
+    ["抽到一只旧拖鞋，另一只不知道在哪。", "item:旧拖鞋", 6],
+    ["金色奖券！老板看了一眼，给你换了 8 点体力。", "hp8", 2]
+  ];
+  function arcLeft() { return ARC.day === SCH.day ? Math.max(0, 3 - ARC.used) : 3; }
+  function arcMsg(t) { var m = document.getElementById("acMsg"); if (m) m.textContent = t; }
+  function arcRender() {
+    var pool = document.getElementById("acPool");
+    if (pool && !pool.innerHTML) {
+      ["饭卡", "小瓶水", "橡皮", "纸巾", "零钱", "游戏币", "金券"].forEach(function (n) {
+        var c = document.createElement("span"); c.className = "sbchip"; c.textContent = n; pool.appendChild(c);
+      });
+    }
+    var left = arcLeft();
+    var btn = document.getElementById("acDraw");
+    if (btn) {
+      btn.textContent = left > 0 ? ("投币抽一发（剩 " + left + " 次）") : "今天抽完了";
+      btn.disabled = left <= 0;
+    }
+  }
+  function arcDraw() {
+    var box = document.getElementById("sbArcade");
+    if (!box || box.hidden) return;
+    if (arcLeft() <= 0) { arcMsg("老板把帘子拉上了：「今天抽完了，明天再来。」"); return; }
+    var hasCoin = schHas("零钱");
+    if (!hasCoin && SCH.hp < 6) { arcMsg("身上连零钱都没有，体力也撑不住了。"); return; }
+    if (hasCoin) { SCH.items.splice(SCH.items.indexOf("零钱"), 1); }
+    else { SCH.hp -= 4; }
+    if (ARC.day !== SCH.day) { ARC.day = SCH.day; ARC.used = 0; }
+    ARC.used += 1; arcSave();
+    var total = 0; ARC_POOL.forEach(function (x) { total += x[2]; });
+    var r = Math.random() * total, pick = ARC_POOL[0];
+    for (var i = 0; i < ARC_POOL.length; i++) { if (r < ARC_POOL[i][2]) { pick = ARC_POOL[i]; break; } r -= ARC_POOL[i][2]; }
+    schLine(pick[0], "good");
+    var kind = pick[1];
+    if (kind === "again") {
+      ARC.used = Math.max(0, ARC.used - 1); arcSave();
+      schLine("（这一发不算数，再来）", "");
+    } else if (kind === "coin") {
+      schGive("零钱"); schLine("（零钱进了口袋）", "good");
+    } else if (kind.indexOf("hp") === 0) {
+      SCH.hp = Math.min(100, SCH.hp + parseInt(kind.slice(2), 10));
+      schLine("（体力 +" + kind.slice(2) + "）", "good");
+    } else if (kind.indexOf("item:") === 0) {
+      schGive(kind.slice(5)); schLine("（拿到：" + kind.slice(5) + "）", "good");
+    }
+    if (SCH.hp <= 0) { SCH.hp = 60; schLine("你在机器前站太久，眼前一黑，回家躺了半天。", "bad"); }
+    schSave(); arcRender(); schRender();
+  }
+
   function schRender() {
     var box = document.getElementById("schoolBox");
     if (!box || box.hidden) return;
@@ -4455,6 +4524,9 @@
     var bcb = document.getElementById("sbBeach");
     if (bcb) bcb.hidden = SCH.at !== "beach";
     if (SCH.at === "beach" && bcb && !bcb.hidden) bcRender();
+    var acb = document.getElementById("sbArcade");
+    if (acb) acb.hidden = SCH.at !== "arcade";
+    if (SCH.at === "arcade" && acb && !acb.hidden) arcRender();
     var cb = document.getElementById("sbClass");
     cb.textContent = schClassLeft > 0 ? ("上课中… 还剩 " + schClassLeft + " 秒") : "坐下上课（30 秒 = 一天）";
   }
@@ -4478,6 +4550,8 @@
   var bcd = document.getElementById("bcDig"), bcb2 = document.getElementById("bcBury");
   if (bcd) bcd.addEventListener("click", bcDig);
   if (bcb2) bcb2.addEventListener("click", bcBury);
+  var acbtn = document.getElementById("acDraw");
+  if (acbtn) acbtn.addEventListener("click", arcDraw);
 
   /* ===== 模组加载：?mod=001（编号）或 ?mod=数字（编号 id），只改文字 ===== */
   var MOD_ACTIVE = false, MOD_INFO = null;
