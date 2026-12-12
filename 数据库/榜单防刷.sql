@@ -1,11 +1,14 @@
 -- 逃家游戏 · 榜单防刷（在 Supabase 控制台 → SQL Editor 里执行）
--- 版本：2026-12-03
+-- 版本：2026-12-12
 --
 -- 解决什么：token 只能证明"这个请求带着谁的钥匙"，证明不了背后是人还是脚本。
 -- 所以防线不放在"识别 AI"，放在"人类做不到的行为"上：
 --   1) 开局发一次性局号，结算必须带，且只能用一次
 --   2) 局号 30 分钟过期，串号、重放、伪造一律硬拒
 --   3) 提交太快、数值离谱不进黑名单，只降级为"待核"，前端标灰
+--
+-- 2026-12-12 调整金币上限：原来统一 1000000，实际游戏内单局金币只有几十到几百，
+-- 100 万等于没有限制。现改为 普通模式 2000 / 无尽 5000，贴近真实可达范围。
 -- 旁路实现，不动现有 submit_score；先在测试库跑通再决定切换。
 
 -- ───────── 1) scores 补两个标记列 ─────────
@@ -43,20 +46,22 @@ create table if not exists public.score_caps (
 );
 
 insert into public.score_caps (mode, max_days, max_stations, max_money) values
-  ('endless', 20000, 20000, 1000000),
-  ('original', 400,  400,   1000000),
-  ('reverse',  400,  400,   1000000),
-  ('hard',     400,  400,   1000000),
-  ('extreme',  400,  400,   1000000),
-  ('escape',   400,  400,   1000000),
-  ('school',   400,  400,   1000000),
-  ('phone',    400,  400,   1000000),
-  ('blackout', 400,  400,   1000000),
-  ('summer',   400,  400,   1000000),
-  ('newyear',  400,  400,   1000000),
-  ('winter',   400,  400,   1000000),
-  ('checkup',  400,  400,   1000000)
-on conflict (mode) do nothing;
+  ('endless', 20000, 20000, 5000),
+  ('original', 400,  400,   2000),
+  ('reverse',  400,  400,   2000),
+  ('hard',     400,  400,   2000),
+  ('extreme',  400,  400,   2000),
+  ('escape',   400,  400,   2000),
+  ('school',   400,  400,   2000),
+  ('phone',    400,  400,   2000),
+  ('blackout', 400,  400,   2000),
+  ('summer',   400,  400,   2000),
+  ('newyear',  400,  400,   2000),
+  ('winter',   400,  400,   2000),
+  ('checkup',  400,  400,   2000)
+on conflict (mode) do update set max_days = excluded.max_days,
+                                max_stations = excluded.max_stations,
+                                max_money = excluded.max_money;
 
 -- ───────── 4) 开局 ─────────
 create or replace function public.start_run(p_client_id text, p_mode text default 'endless')
@@ -152,7 +157,7 @@ begin
   select * into v_cap from public.score_caps where mode = p_mode;
   if not found then
     -- 难度名对不上就不做上限判定，交给最后一次 clamp；宁可放过也不 500
-    v_cap.max_days := 20000; v_cap.max_stations := 20000; v_cap.max_money := 1000000;
+    v_cap.max_days := 20000; v_cap.max_stations := 20000; v_cap.max_money := 2000;
   end if;
   if v_raw_days is null or v_raw_days < 0 or v_raw_days > v_cap.max_days then
     v_ok := false; v_reasons := array_append(v_reasons, 'days_out_of_range');
@@ -166,7 +171,7 @@ begin
 
   p_days     := greatest(0, least(coalesce(p_days, 0), 20000));
   p_stations := greatest(0, least(coalesce(p_stations, 0), 20000));
-  p_money    := greatest(0, least(coalesce(p_money, 0), 1000000));
+  p_money    := greatest(0, least(coalesce(p_money, 0), v_cap.max_money));
 
   -- 提交节奏用 score_submit_log 判断（scores 会被"只留最好"删行，时间戳不可靠）
   delete from public.score_submit_log where created_at < now() - interval '2 days';
