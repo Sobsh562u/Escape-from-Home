@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/bump-version.py'
       - 'tools/patch-signup.py'
+      - 'tools/patch-arcade.py'
       - '.github/workflows/bump-version.yml'
 permissions:
   contents: write
@@ -22,6 +23,13 @@ jobs:
           else
             echo "patch-signup not committed yet"
           fi
+      - name: Patch arcade minigame
+        run: |
+          if [ -f tools/patch-arcade.py ]; then
+            python3 tools/patch-arcade.py
+          else
+            echo "patch-arcade not committed yet"
+          fi
       - name: Commit and push
         run: |
           git config user.name "beach-bot"
@@ -30,6 +38,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing to change"
           else
-            git commit -m "注册页：验证码双通道 + 版本号 1.29.0 [skip ci]"
+            git commit -m "游戏厅扭蛋机上线 [skip ci]"
             git push
           fi
