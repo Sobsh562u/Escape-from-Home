@@ -7,10 +7,11 @@ import re
 
 NEW = "1.29.0"
 PAGES = ["index.html", "网页版/index.html", "安卓/assets/index.html"]
+FIXES = [("金币上限收隶", "金币上限收敛"), ("扣 10 体力、柯回家", "扣 10 体力、拎回家")]
 
-ENTRY = """## 网页版 v1.29.0 沙滩挖宝 + 金币上限收钞
+ENTRY = """## 网页版 v1.29.0 沙滩挖宝 + 金币上限收敛
 
-- 地图新增「沙滩」：12 个格子，可挖可埋。每天挖 3 次、埋 2 次；去沙滩有 20% 概率被妈妈抓到（扣 10 体力、柯回家）
+- 地图新增「沙滩」：12 个格子，可挖可埋。每天挖 3 次、埋 2 次；去沙滩有 20% 概率被妈妈抓到（扣 10 体力、拎回家）
 - 沙滩里的东西分两种：系统每天（当天第一次有人来）自动放 3~4 件（学生证、饭卡、校园卡、硬币、拖鞋、贝壳、纸条）；玩家埋进去的 3 天没人挖就失效
 - 饭卡回血：挖到饭卡直接 +15 或 +20 体力；硬币直接加钱
 - 格子按服务端判定，客户端只传自己随机到的格号，改前端改不出东西
@@ -41,13 +42,21 @@ def main():
         ch = io.open("CHANGELOG.md", encoding="utf-8").read()
     except FileNotFoundError:
         ch = ""
+
+    for bad, good in FIXES:
+        if bad in ch:
+            ch = ch.replace(bad, good)
+            changed += 1
+            print("fixed typo:", bad, "->", good)
+
     if f"v{NEW}" not in ch:
-        io.open("CHANGELOG.md", "w", encoding="utf-8").write(ENTRY + ch)
+        ch = ENTRY + ch
         changed += 1
         print("changelog updated")
     else:
         print("changelog already has", NEW)
 
+    io.open("CHANGELOG.md", "w", encoding="utf-8").write(ch)
     print("total changed:", changed)
     return 0
 
