@@ -167,7 +167,7 @@
 
   <div class="foot">
     <p>注册后服务器会给你一个 6 位玩家 ID，成绩在每局结束时自动上传；榜上每个名字只留最好的一条。</p>
-    <p>人机验证用 hCaptcha。校验在 Supabase Edge Function 里做，secret 存在函数的环境变量里，页面不碰它。</p>
+    <p>人机验证有两种：验证控件（hCaptcha）或者邮箱验证码，过其中一种就行。校验在 Supabase Edge Function 里做，密钥存在函数的环境变量里，页面不碰它。</p>
   </div>
 </main>
 
@@ -192,7 +192,7 @@ var capSlot  = document.getElementById('capSlot');
 
 function capFail(msg){
   capSlot.innerHTML = '<div class="cap-txt"><span>' + msg + '</span>' +
-                      '<small>刷新页面重试</small></div>';
+                      '<small>可以直接用下面的邮箱验证码提交，不用等它</small></div>';
 }
 
 function buildCaptcha(){
@@ -378,9 +378,15 @@ document.getElementById('form').addEventListener('submit', function(e){
     }
   }
 
-  if (!captchaDone){
-    notice('bad', '先过一下人机验证。这一步是为了挡住在后台批量建号的脚本。');
-    return;
+  /* 人机验证不是唯一门槛：注册还认邮箱验证码，登录根本不需要验证码。
+     内嵌浏览器（豆包、微信之类）经常加载不出验证控件，不能因此把人挡在门外。 */
+  if (mode === 'reg' && !captchaDone){
+    var emOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailInput.value.trim());
+    var codeOk = /^\d{6}$/.test(ecodeInput.value.trim());
+    if (!(emOk && codeOk)){
+      notice('bad', '验证控件没过，那就把邮箱和 6 位验证码填上，一样能注册。');
+      return;
+    }
   }
 
   submitBtn.disabled = true;
