@@ -195,11 +195,14 @@ end $$;
 
 -- ------------------------------------------------------------
 -- 7. 管理员口令已经裸奔过（admin_keys 可读），换一个新的
---    新口令：EHQ-562u-7Xn4Qm9T
---    （旧口令 EHQ-562u-V9k2L 的哈希已经泄露，必须作废）
+--    注意：这里只写哈希，不写明文。
+--    明文口令只保存在你自己的本机（不进仓库、不发链接、不发网盘）。
+--    哈希 = sha256(新口令)，小写十六进制；本机可这样算（PowerShell）：
+--      $n='你的新口令'; $h=[Security.Cryptography.SHA256]::Create()
+--      ([BitConverter]::ToString($h.ComputeHash([Text.Encoding]::UTF8.GetBytes($n))) -replace '-','').ToLower()
 -- ------------------------------------------------------------
 update public.admin_keys
-   set pw_hash = 'bd00afd294728f717f553b1094f11526415dab4180cccadb7acb242a236a9b11'
+   set pw_hash = 'a2340c71e525cb51c733bbf219b98cf4f7b1e5e71f8766fb9a7afb7db772fd54'
  where name in ('admin', 'inbox');
 
 -- ------------------------------------------------------------
