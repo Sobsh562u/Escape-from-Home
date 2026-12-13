@@ -6,7 +6,8 @@
 
 ![逃家游戏](assets/social-preview.png)
 
-**[▶ 在线试玩](https://sobsh562u.github.io/Escape-from-Home/)** —— 手机电脑打开就能玩，不用下载。
+**[▶ 在线试玩](https://sobsh562u.github.io/Escape-from-Home/)**
+**[▶ 2D 等距版](https://taojia.icu/2D%E7%89%88/)** —— 45° 视角的 Q 版院子，带小地图、任务栏和 NPC。 —— 手机电脑打开就能玩，不用下载。
 
 **交流反馈**：[群公告](群公告.md) · [逃家游戏 · 电报反馈群](https://t.me/+oX1UR67QEeRhOTFl) —— 提 bug、聊剧情、说玩法都在这儿，群消息不自动销毁，记录会一直留着。全部渠道见 [即时通讯.md](即时通讯.md)。
 
