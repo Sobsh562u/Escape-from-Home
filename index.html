@@ -3427,18 +3427,185 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     line("———— 第 " + state.day + " 天 ————", "day");
   }
 
+  // ===== 考试答题：10 题 / 60 秒，题目按圈数分级现生成 =====
+  var QUIZ = { active: false, cb: null, idx: 0, right: 0, left: 60, timer: null, qs: [], root: null, lock: false };
+  var QLVL_NAME = ["幼儿园", "小学", "初中", "高中"];
+
+  function quizLevel() {
+    if (state.mode === "endless") return Math.min(3, Math.max(0, (state.loop || 1) - 1));
+    var d = state.day || 0;
+    if (d < 365) return 0;
+    if (d < 2190) return 1;
+    if (d < 4380) return 2;
+    return 3;
+  }
+
+  function qGen(lv) {
+    var a, b, c, k, t, ans, q;
+    if (lv === 0) {
+      a = 1 + rand(9); b = 1 + rand(9);
+      if (rand(2)) { ans = a + b; q = a + " + " + b + " = ?"; }
+      else { if (a < b) { t = a; a = b; b = t; } ans = a - b; q = a + " - " + b + " = ?"; }
+      return { q: q, a: ans };
+    }
+    if (lv === 1) {
+      k = rand(4);
+      if (k === 0) { a = 10 + rand(90); b = 10 + rand(90); ans = a + b; q = a + " + " + b + " = ?"; }
+      else if (k === 1) { a = 10 + rand(90); b = 1 + rand(60); if (a < b) { t = a; a = b; b = t; } ans = a - b; q = a + " - " + b + " = ?"; }
+      else if (k === 2) { a = 2 + rand(8); b = 2 + rand(8); ans = a * b; q = a + " × " + b + " = ?"; }
+      else { b = 2 + rand(8); ans = 2 + rand(9); a = b * ans; q = a + " ÷ " + b + " = ?"; }
+      return { q: q, a: ans };
+    }
+    if (lv === 2) {
+      k = rand(3);
+      if (k === 0) { a = -(1 + rand(9)); b = 5 + rand(15); ans = a + b; q = "(" + a + ") + " + b + " = ?"; }
+      else if (k === 1) { a = 2 + rand(8); b = 2 + rand(9); c = 1 + rand(9); ans = a * b - c; q = a + " × " + b + " - " + c + " = ?"; }
+      else { a = 1 + rand(9); b = 10 + rand(20); ans = b - a; q = "x + " + a + " = " + b + "，x = ?"; }
+      return { q: q, a: ans };
+    }
+    k = rand(4);
+    if (k === 0) { a = 2 + rand(9); ans = a; q = "√" + (a * a) + " = ?"; }
+    else if (k === 1) { a = 2 + rand(4); b = 2 + rand(3); ans = Math.pow(a, b); q = a + " 的 " + b + " 次方 = ?"; }
+    else if (k === 2) { a = 2 + rand(8); b = 3 + rand(12); ans = b + 1; q = a + "x + " + b + " = " + (a * (b + 1) + b) + "，x = ?"; }
+    else { a = 1 + rand(9); b = 1 + rand(9); ans = Number((a / 10 + b / 10).toFixed(1)); q = "0." + a + " + 0." + b + " = ?"; }
+    return { q: q, a: ans };
+  }
+
+  function qOpts(ans) {
+    var set = [ans], guard = 0, i, j, t, d, v;
+    while (set.length < 4 && guard++ < 80) {
+      d = (1 + rand(9)) * (rand(2) ? 1 : -1);
+      v = Math.round((Number(ans) + d) * 10) / 10;
+      if (set.indexOf(v) < 0) set.push(v);
+    }
+    while (set.length < 4) set.push(Number(ans) + set.length);
+    for (i = set.length - 1; i > 0; i--) { j = rand(i + 1); t = set[i]; set[i] = set[j]; set[j] = t; }
+    return set;
+  }
+
+  function startQuiz(cb) {
+    if (QUIZ.active) return;
+    QUIZ.active = true; QUIZ.cb = cb; QUIZ.idx = 0; QUIZ.right = 0; QUIZ.left = 60; QUIZ.lock = false;
+    var lv = quizLevel(), i, it;
+    QUIZ.qs = [];
+    for (i = 0; i < 10; i++) { it = qGen(lv); QUIZ.qs.push({ q: it.q, a: it.a, opts: qOpts(it.a) }); }
+
+    var mask = document.createElement("div");
+    mask.style.cssText = "position:fixed;inset:0;background:rgba(16,14,10,.86);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;";
+    var card = document.createElement("div");
+    card.style.cssText = "width:min(430px,96vw);max-height:94vh;overflow:auto;background:#fbf6ea;border-radius:16px;padding:16px;color:#3a3428;box-shadow:0 24px 70px rgba(0,0,0,.55);";
+    mask.appendChild(card);
+
+    var head = document.createElement("div");
+    head.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6b6455;";
+    var hl = document.createElement("span"); hl.textContent = "第 " + (state.day + 1) + " 天 · " + QLVL_NAME[lv] + "卷";
+    var hr = document.createElement("span"); hr.style.cssText = "font-weight:700;color:#b0483a";
+    head.appendChild(hl); head.appendChild(hr); card.appendChild(head);
+
+    var bar = document.createElement("div");
+    bar.style.cssText = "height:6px;background:#e6dfcd;border-radius:3px;margin:8px 0 14px;overflow:hidden";
+    var fill = document.createElement("div");
+    fill.style.cssText = "height:100%;width:100%;background:#c4614f";
+    bar.appendChild(fill); card.appendChild(bar);
+
+    var idxEl = document.createElement("div");
+    idxEl.style.cssText = "font-size:12px;color:#8a7f68";
+    card.appendChild(idxEl);
+
+    var qEl = document.createElement("div");
+    qEl.style.cssText = "font-size:23px;font-weight:700;line-height:1.5;margin:10px 0 16px;min-height:68px;";
+    card.appendChild(qEl);
+
+    var optsEl = document.createElement("div");
+    optsEl.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;";
+    card.appendChild(optsEl);
+
+    var foot = document.createElement("div");
+    foot.style.cssText = "margin-top:14px;font-size:12px;color:#8a7f68;";
+    card.appendChild(foot);
+
+    document.body.appendChild(mask);
+    QUIZ.root = { mask: mask, hr: hr, fill: fill, idx: idxEl, q: qEl, opts: optsEl, foot: foot };
+
+    var start = Date.now();
+    QUIZ.timer = setInterval(function () {
+      QUIZ.left = Math.max(0, 60 - (Date.now() - start) / 1000);
+      hr.textContent = Math.ceil(QUIZ.left) + " 秒";
+      fill.style.width = (QUIZ.left / 60 * 100) + "%";
+      if (QUIZ.left <= 0) quizFinish();
+    }, 120);
+
+    quizRender();
+  }
+
+  function quizRender() {
+    var r = QUIZ.root;
+    if (!r || !QUIZ.active) return;
+    if (QUIZ.idx >= QUIZ.qs.length) { quizFinish(); return; }
+    var it = QUIZ.qs[QUIZ.idx];
+    r.idx.textContent = "第 " + (QUIZ.idx + 1) + " / 10 题";
+    r.q.textContent = it.q;
+    r.opts.innerHTML = "";
+    it.opts.forEach(function (v) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String(v);
+      b.style.cssText = "padding:15px 8px;font-size:19px;font-weight:600;border:2px solid #d8cdb4;border-radius:12px;background:#fffdf6;color:#3a3428;cursor:pointer;";
+      b.addEventListener("click", function () { quizPick(v); });
+      r.opts.appendChild(b);
+    });
+    r.foot.textContent = "已答对 " + QUIZ.right + " 题 · 答完 10 题或时间到自动交卷";
+  }
+
+  function quizPick(v) {
+    if (QUIZ.lock || !QUIZ.active) return;
+    QUIZ.lock = true;
+    var it = QUIZ.qs[QUIZ.idx];
+    if (Math.abs(Number(v) - Number(it.a)) < 1e-6) QUIZ.right += 1;
+    QUIZ.idx += 1;
+    setTimeout(function () { QUIZ.lock = false; quizRender(); }, 110);
+  }
+
+  function quizFinish() {
+    if (!QUIZ.active) return;
+    QUIZ.active = false;
+    if (QUIZ.timer) { clearInterval(QUIZ.timer); QUIZ.timer = null; }
+    var score = QUIZ.right * 10;
+    var cb = QUIZ.cb; QUIZ.cb = null;
+    var r = QUIZ.root;
+    if (r) {
+      r.opts.innerHTML = "";
+      r.idx.textContent = "答对 " + QUIZ.right + " / 10 题";
+      r.q.textContent = "交卷";
+      r.foot.style.fontSize = "20px"; r.foot.style.fontWeight = "700"; r.foot.style.color = "#3a3428";
+      r.foot.textContent = "考了 " + score + " 分";
+      setTimeout(function () {
+        if (r.mask && r.mask.parentNode) r.mask.parentNode.removeChild(r.mask);
+        QUIZ.root = null;
+        if (cb) cb(score);
+      }, 1500);
+    } else if (cb) {
+      cb(score);
+    }
+  }
+
   function doExam() {
     if (state.over) return;
-    var score = rand(101);
-    if (hasItem("review") && state.mode !== "revert") score = Math.min(100, score + 10);
-    if (hasItem("lucky") && state.mode !== "revert" && score < 65) score = 65;
-    if (!state.cfg.noScore) line("你考了 " + score + " 分。", "day");
+    if (QUIZ.active) return;
     if (state.fireActive) {
       line("家里还冒着烟，妈妈一边泼水一边骂插座，根本没问分数。", "day");
       if (maybeEvent()) return;
       nextDay();
       return;
     }
+    startQuiz(finishExam);
+  }
+
+  function finishExam(rawScore) {
+    var score = rawScore;
+    if (hasItem("review") && state.mode !== "revert") score = Math.min(100, score + 10);
+    if (hasItem("lucky") && state.mode !== "revert" && score < 65) score = 65;
+    if (!state.cfg.noScore) line("你考了 " + score + " 分。", "day");
     if (phone.examAns) {
       phone.examAns = false; savePhone();
       if (score < 65) { score = 65; line("密瑶发来的答案对上了，硬是把分数顶到 65。", "good"); }
@@ -3900,6 +4067,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       mode: state.mode,
       modeLabel: state.cfg.label,
       day: state.day,
+      loop: state.loop || 1,
       hp: state.hp,
       max: state.cfg.max,
       savedAt: new Date().toLocaleString("zh-CN"),
@@ -4083,7 +4251,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!pack || !MODES[pack.mode]) return false;
     if (typeof pack.day !== "number" || typeof pack.hp !== "number") return false;
     var mode = pack.mode;
-    state = { mode: mode, cfg: MODES[mode], hp: pack.hp, day: pack.day, over: false, log: [] };
+    state = { mode: mode, cfg: MODES[mode], hp: pack.hp, day: pack.day, over: false, log: [],
+              money: 0, stage: 0, loop: 1, items: {}, lampUses: 0, coinPaid: false, phoneUse: 0,
+              phoneBurned: false, pbankSec: 0, fireActive: false, fireDay: 0, fireDays: 0,
+              stormOut: false, torch: false, satTry: 0, nfcDay: -1, runId: "" };
+    state.loop = (typeof pack.loop === "number" && pack.loop > 0) ? pack.loop : 1;
+    state.items = pack.items || {};
+    state.lampUses = typeof pack.lampUses === "number" ? pack.lampUses : 0;
+    state.pbankSec = typeof pack.pbankSec === "number" ? pack.pbankSec : 0;
+    state.fireActive = !!pack.fire;
+    state.paperUsed = false;
+    state.shield = false;
     state.hp = Math.max(0, Math.min(state.cfg.max, state.hp));
     if (state.hp <= 0) state.hp = 1;
     state.money = (typeof pack.money === "number") ? pack.money : 0;
