@@ -146,9 +146,9 @@ function house(gx,gy,w,d,h){
       // 窗（左墙）
       pane(o.D,o.C,h,0.25,0.62,0.55,0.86,"#FFF3D4","rgba(60,44,30,.4)",2);
       // 屋顶小烟囱
-      ctx.fillStyle="#9C4639";
-      ctx.fillRect(o.A.x-8,o.A.y-h-30,16,30);
-      ctx.fillStyle="#7E3A2F";ctx.fillRect(o.A.x+4,o.A.y-h-30,4,30);
+      ctx.fillStyle="#96604A";
+      ctx.fillRect(o.A.x-7,o.A.y-h-22,14,22);
+      ctx.fillStyle="#6E4234";ctx.fillRect(o.A.x-9,o.A.y-h-26,18,6);
     }
   });
 }
@@ -254,13 +254,13 @@ function bench(gx,gy){
       poly([{x:s.x-wd/2,y:s.y},{x:s.x,y:s.y+TH/2},{x:s.x+wd/2,y:s.y},{x:s.x,y:s.y-TH/2}],C.woodL,"rgba(60,40,24,.3)",1.5);
       poly([{x:s.x-wd/2,y:s.y},{x:s.x,y:s.y+TH/2},{x:s.x,y:s.y+TH/2-8},{x:s.x-wd/2,y:s.y-8}],C.wood);
       poly([{x:s.x,y:s.y+TH/2},{x:s.x+wd/2,y:s.y},{x:s.x+wd/2,y:s.y-8},{x:s.x,y:s.y+TH/2-8}],"#B0855A");
-      // 靠背
-      ctx.strokeStyle=C.woodD;ctx.lineWidth=4;
-      ctx.beginPath();ctx.moveTo(s.x-wd/2,s.y-4);ctx.lineTo(s.x-wd/2,s.y-h-4);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(s.x+wd/2,s.y-4);ctx.lineTo(s.x+wd/2,s.y-h-4);ctx.stroke();
-      ctx.strokeStyle=C.wood;ctx.lineWidth=6;
-      ctx.beginPath();ctx.moveTo(s.x-wd/2,s.y-h-4);ctx.lineTo(s.x+wd/2,s.y-h-4);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(s.x-wd/2,s.y-h+6);ctx.lineTo(s.x+wd/2,s.y-h+6);ctx.stroke();
+      // 凳腿
+      ctx.fillStyle=C.woodD;
+      ctx.fillRect(s.x-wd/2+6,s.y-10,5,16);
+      ctx.fillRect(s.x+wd/2-11,s.y-10,5,16);
+      ctx.fillRect(s.x-3,s.y+TH/2-12,5,16);
+      ctx.fillStyle="rgba(60,40,24,.25)";
+      ctx.fillRect(s.x-wd/2,s.y-2,wd,4);
     }
   });
 }
@@ -298,6 +298,27 @@ function flower(gx,gy,tone){
         ctx.fillStyle=cols[i%2];
         ctx.beginPath();ctx.arc(s.x+dx,s.y+dy-3,3.4,0,Math.PI*2);ctx.fill();
       }
+    }
+  });
+}
+
+/* 小水塘 */
+function pond(gx,gy,r){
+  props.push({
+    gx,gy,depth:gx+gy+0.15,
+    draw(){
+      const s=P(gx,gy);
+      const rx=r*TW/2, ry=r*TH/2;
+      ell(s.x,s.y,rx+11,ry+6,"#B9AB8C");
+      ell(s.x,s.y,rx+5,ry+2,"#A89A7C");
+      const g=ctx.createRadialGradient(s.x,s.y-3,2,s.x,s.y,rx);
+      g.addColorStop(0,"#93C7CB");g.addColorStop(1,"#5F97A2");
+      ctx.save();ctx.translate(s.x,s.y);ctx.scale(1,ry/rx);
+      ctx.beginPath();ctx.arc(0,0,rx,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.restore();
+      ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(s.x-7,s.y-4,rx*0.42,ry*0.34,0.25,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(s.x+6,s.y+4,rx*0.28,ry*0.2,-0.2,0,Math.PI*2);ctx.stroke();
     }
   });
 }
@@ -412,6 +433,7 @@ tree(12.9,12.1,1.08);
 tree(4.4,12.8,0.95);
 tree(3.4,6.6,1.0);
 bench(6,7);
+pond(6.4,12.1,1.35);
 lamp(6.4,4.4);
 lamp(9.8,6.4);
 flower(5.0,7.1,0);flower(5.6,7.6,1);flower(3.1,10.2,2);
@@ -425,7 +447,7 @@ props.push({
   draw(){
     const s=P(npc.x,npc.y);
     drawChar(s.x,s.y,npc.dir,0,false,{shirt:"#7FA58A",hair:"#3B2C22"});
-    nameTag(s.x,s.y-78,npc.name);
+    nameTag(s.x,s.y-92,npc.name);
   }
 });
 
