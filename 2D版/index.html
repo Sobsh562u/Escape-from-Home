@@ -1017,7 +1017,8 @@ function update(dt){
   if(!S.modal){
     S.clock+=dt*2; // 现实 1 秒 = 游戏 2 分钟
     if(S.clock>=24*60)S.clock-=24*60;
-    if(S.scene==="yard"&&!S.momCalled&&S.clock>=22*60&&S.clock<23.5*60){
+    // 前六天夜里妈妈会出来抓人；第七天她早早睡了，给翻墙留窗口
+    if(S.scene==="yard"&&!S.momCalled&&S.clock>=22*60&&S.clock<23.5*60&&S.day<7){
       S.momCalled=true;caughtByMom();
     }
   }
