@@ -316,6 +316,7 @@ Windows 上双击 `.py` 文件也行。不需要装任何第三方库。
 ```
 Escape-from-Home/
 ├── index.html                 网页版（单文件，线上主页面）
+├── 2D版/index.html            45° 等距 2D 版（canvas 单文件，线上 /2D版/）
 ├── about.html                 静态说明页（给搜索引擎的可读正文）
 ├── sitemap.xml / robots.txt    站点地图与抓取规则
 ├── 17f928c18695128e5a98944d06c0252a.txt  IndexNow 站点密钥
