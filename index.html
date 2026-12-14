@@ -331,6 +331,7 @@
     <button class="tab" data-mode="limit" aria-pressed="false">极限版</button>
     <button class="tab" data-mode="run" aria-pressed="false">跑路版</button>
     <button class="tab" data-mode="endless" aria-pressed="false">无尽版</button>
+    <button class="tab" data-mode="computer" aria-pressed="false">计算机版</button>
     <button class="tab" data-mode="school" aria-pressed="false">校园版</button>
     <button class="tab" data-mode="phone" aria-pressed="false">手机版</button>
     <button class="tab" data-mode="storm" aria-pressed="false">停电版</button>
@@ -346,7 +347,7 @@
       <div class="stat">血条<b id="hpNum">100</b></div>
       <div class="hpbar"><div class="hpfill" id="hpFill"></div></div>
       <div class="stat">第<b id="dayNum">0</b>天</div>
-      <div class="stat" id="moneyWrap" hidden>钱<b id="moneyNum">0</b>块</div>
+      <div class="stat" id="moneyWrap" hidden><span id="moneyLabel">钱</span><b id="moneyNum">0</b><span id="moneyUnit">块</span></div>
       <div class="stat" id="loopWrap" hidden>圈<b id="loopNum">1</b></div>
       <div class="stat" id="coinWrap">金币<b id="coinNum">0</b></div>
     </div>
@@ -1238,6 +1239,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   MODES.endless.exam = MODES.run.exam;
   MODES.endless.call = MODES.run.call;
 
+  MODES.computer = {
+    label: "计算机版",
+    hp: 100, max: 100, goal: 30, money: true,
+    intro: "【计算机版】30 天，做出一个能上线的游戏。每天提交一次代码，分数就是代码质量。",
+    note: "计算机版：每天提交代码，答对编程题才加行数；编译报错扣血，第 30 天发布你的游戏。电脑默认带在身上，走哪都能写。",
+    run: function (s) {
+      if (Math.random() < 0.4) return { hp: -8, text: "你把电脑一合就跑，跑到网吧才发现没带充电器，回家路上又冷又饿——扣 8 血。", tone: "bad" };
+      return { hp: -3, text: "你在外面躲了一天，代码一行没写，回来被爸爸骂了几句——扣 3 血。", tone: "bad" };
+    },
+    call: function () {
+      return { end: true, ending: "computer_call", lines: [
+        "你拨通了 110，说「我爸妈不让我写代码」。",
+        "警察沉默了三秒：小朋友，这个我们真管不了。",
+        "结局达成：代码还得自己写。"
+      ]};
+    },
+    exam: function (s, score) {
+      var lines = Math.round(score / 10) * 12;
+      if (score === 0) return { hp: -25, text: "编译报错，一整个模块没通过，把昨天能跑的部分也带崩了。", tone: "bad" };
+      if (score < 60) return { hp: -12, text: "跑起来了，但满屏 bug，测试全红。", tone: "bad" };
+      if (score < 90) return { money: lines, text: "提交通过，测试全绿。", tone: "good" };
+      var bonus = Math.round(lines * 1.5);
+      return { money: bonus, text: "一次跑通，还顺手重构了一遍。", tone: "good" };
+    },
+    win: "第 30 天，你的游戏通过审核，挂上商店第一天下载 3 个人。结局达成：上线。"
+  };
+
   // ===== 结局图鉴 =====
   var ENDING_KEY = "escapeHome_endings_v1";
   var BEST_KEY = "escapeHome_best_v1";
@@ -1282,7 +1310,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     run_rich:      { name: "攒够了也不走", desc: "跑路版 · 钱够 60 还留在家里" },
     endless_die:   { name: "倒在站台上", desc: "无尽版 · 血条归零" },
     run_hot:       { name: "坐过站", desc: "跑路版 · 终点站不下车，一路坐进很热的地方" },
-    run_call:      { name: "报警了，但没人送你走", desc: "跑路版 · 报警，警察来了也没人管" }
+    run_call:      { name: "报警了，但没人送你走", desc: "跑路版 · 报警，警察来了也没人管" },
+    computer_win:  { name: "上线了", desc: "计算机版 · 30 天做完游戏" },
+    computer_call: { name: "110 管不了", desc: "计算机版 · 报警说爸妈不让写代码" }
   };
 
   function getEndings() {
@@ -1464,10 +1494,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (els.coinNum) els.coinNum.textContent = coins();
     if (state.cfg.money) {
       els.moneyWrap.hidden = false;
-      els.moneyNum.textContent = state.money || 0;
+      var mv = state.money || 0;
+      els.moneyNum.textContent = (state.mode === "computer" && mv >= 1000) ? (mv / 1000).toFixed(1) + "k" : mv;
+      var ml = document.getElementById("moneyLabel"), mu = document.getElementById("moneyUnit");
+      if (ml) ml.textContent = state.mode === "computer" ? "代码" : "钱";
+      if (mu) mu.textContent = state.mode === "computer" ? "行" : "块";
     } else {
       els.moneyWrap.hidden = true;
     }
+    if (els.btnExam) els.btnExam.textContent = state.mode === "computer" ? "提交代码" : "考试";
     var rideMode = state.mode === "run" || state.mode === "endless";
     var inStation = rideMode && (state.stage || 0) >= 1 && (state.stage || 0) <= 4 && !state.over;
     var terminal = rideMode && state.stage === 4 && !state.over;
@@ -1541,6 +1576,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
               items: {}, lampUses: 0, coinPaid: false, phoneUse: 0, phoneBurned: false, pbankSec: 0, fireActive: false, fireDay: 0,
               stormOut: false, torch: false, satTry: 0, nfcDay: -1, runId: "" };
     openRun(mode);
+    if (mode === "computer") {
+      pc.owned = true; pcSave();
+      var pcB = document.getElementById("btnPc");
+      if (pcB) pcB.hidden = false;
+    }
     els.log.innerHTML = "";
     els.jump.classList.remove("show");
     els.note.textContent = cfg.note;
@@ -1884,7 +1924,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 
   var LB_FILTER = "";
-  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会" };
+  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会", computer: "计算机" };
 
   function lbUrl() {
     var q = SB_URL.replace("/scores", "/scores_public") + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
@@ -2050,6 +2090,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!body) return;
     body.innerHTML = "";
     if (!pc.owned) { body.textContent = "还没买电脑。去道具店看看。"; return; }
+
+    if (state && state.mode === "computer" && !state.over) {
+      var sec0 = document.createElement("div");
+      sec0.style.cssText = "background:#16202f;color:#eef2f8;border-radius:10px;padding:10px;margin-bottom:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.7";
+      var l0 = document.createElement("div");
+      l0.textContent = "~/escape-home $ status";
+      var l1 = document.createElement("div");
+      l1.textContent = "project : 逃家小游戏 v0." + (state.money || 0);
+      var l2 = document.createElement("div");
+      l2.textContent = "lines   : " + (state.money || 0);
+      var l3 = document.createElement("div");
+      l3.textContent = "day     : " + (state.day + 1) + " / 30";
+      l3.style.color = "#8fd3a0";
+      sec0.appendChild(l0); sec0.appendChild(l1); sec0.appendChild(l2); sec0.appendChild(l3);
+      body.appendChild(sec0);
+      body.appendChild(pcBtn("写代码 / 提交（" + (state.day + 1) + "）", function () { doExam(); }));
+    }
     var h = document.createElement("div");
     h.style.cssText = "font-size:13px;color:#6b6455;line-height:1.7;margin-bottom:8px";
     h.textContent = "Android 15 · 15.6 寸 · 电量 100% · 已连家里 WiFi";
@@ -3433,11 +3490,47 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function quizLevel() {
     if (state.mode === "endless") return Math.min(3, Math.max(0, (state.loop || 1) - 1));
+    if (state.mode === "computer") {
+      var cd = state.day || 0;
+      return cd < 10 ? 0 : cd < 20 ? 1 : 2;
+    }
     var d = state.day || 0;
     if (d < 365) return 0;
     if (d < 2190) return 1;
     if (d < 4380) return 2;
     return 3;
+  }
+
+  var QCODE_NAME = ["基础语法", "算法小练", "项目实战"];
+
+  function qGenCode(lv) {
+    var a, b, c, k, ans, q, w, words = ["cat", "dog", "hi", "abc", "code", "game", "bug", "py"];
+    if (lv <= 0) {
+      k = rand(4);
+      if (k === 0) { a = 1 + rand(9); b = 1 + rand(9); ans = a + b; q = "print(" + a + " + " + b + ") → ?"; }
+      else if (k === 1) { w = words[rand(words.length)]; ans = w.length; q = 'len("' + w + '") → ?'; }
+      else if (k === 2) { a = 2 + rand(8); b = 2 + rand(5); ans = a * b; q = a + " * " + b + " → ?"; }
+      else { a = 6 + rand(14); b = 2 + rand(3); ans = Math.floor(a / b); q = a + " // " + b + " → ?"; }
+      return { q: q, a: ans };
+    }
+    if (lv === 1) {
+      k = rand(4);
+      if (k === 0) { a = 5 + rand(4); ans = a; q = "len([1, 2, 3, ..., " + a + "]) → ?"; }
+      else if (k === 1) { a = 3 + rand(6); ans = a; q = "list(range(" + a + ")) 里有几个数 → ?"; }
+      else if (k === 2) { a = 2 + rand(4); b = 3 + rand(3); ans = Math.pow(a, b); q = a + " ** " + b + " → ?"; }
+      else { a = 10 + rand(20); b = 3 + rand(4); ans = a % b; q = a + " % " + b + " → ?"; }
+      return { q: q, a: ans };
+    }
+    k = rand(4);
+    if (k === 0) { a = 10 + rand(30); b = 2 + rand(9); ans = a + b; q = 'int("' + a + '") + ' + b + " → ?"; }
+    else if (k === 1) { a = 1 + rand(5); ans = Math.pow(2, a); q = "1 << " + a + " → ?"; }
+    else if (k === 2) {
+      var dec = 8 + rand(8), binS = "", bit = 8;
+      while (bit >= 1) { binS += (dec & bit) ? "1" : "0"; bit = bit / 2; }
+      ans = dec; q = "0b" + binS + " → ?";
+    }
+    else { var arr = [3 + rand(5), 5 + rand(5), 2 + rand(5)], idx = rand(3); ans = arr[idx]; q = "[" + arr.join(", ") + "][" + idx + "] → ?"; }
+    return { q: q, a: ans };
   }
 
   function qGen(lv) {
@@ -3471,10 +3564,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return { q: q, a: ans };
   }
 
-  function qOpts(ans) {
+  function qOpts(ans, noNeg) {
     var set = [ans], guard = 0, i, j, t, d, v;
     while (set.length < 4 && guard++ < 80) {
-      d = (1 + rand(9)) * (rand(2) ? 1 : -1);
+      d = (1 + rand(9)) * (noNeg ? 1 : (rand(2) ? 1 : -1));
       v = Math.round((Number(ans) + d) * 10) / 10;
       if (set.indexOf(v) < 0) set.push(v);
     }
@@ -3483,12 +3576,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return set;
   }
 
-  function startQuiz(cb) {
+  function startQuiz(cb, kind) {
     if (QUIZ.active) return;
+    QUIZ.kind = kind || "math";
     QUIZ.active = true; QUIZ.cb = cb; QUIZ.idx = 0; QUIZ.right = 0; QUIZ.left = 60; QUIZ.lock = false;
     var lv = quizLevel(), i, it;
     QUIZ.qs = [];
-    for (i = 0; i < 10; i++) { it = qGen(lv); QUIZ.qs.push({ q: it.q, a: it.a, opts: qOpts(it.a) }); }
+    for (i = 0; i < 10; i++) { it = (QUIZ.kind === "code" ? qGenCode(lv) : qGen(lv)); QUIZ.qs.push({ q: it.q, a: it.a, opts: qOpts(it.a, QUIZ.kind === "code") }); }
 
     var mask = document.createElement("div");
     mask.style.cssText = "position:fixed;inset:0;background:rgba(16,14,10,.86);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;";
@@ -3498,7 +3592,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     var head = document.createElement("div");
     head.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6b6455;";
-    var hl = document.createElement("span"); hl.textContent = "第 " + (state.day + 1) + " 天 · " + QLVL_NAME[lv] + "卷";
+    var hl = document.createElement("span"); hl.textContent = QUIZ.kind === "code"
+      ? "第 " + (state.day + 1) + " 天 · " + QCODE_NAME[lv] + " · 提交代码"
+      : "第 " + (state.day + 1) + " 天 · " + QLVL_NAME[lv] + "卷";
     var hr = document.createElement("span"); hr.style.cssText = "font-weight:700;color:#b0483a";
     head.appendChild(hl); head.appendChild(hr); card.appendChild(head);
 
@@ -3513,7 +3609,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     card.appendChild(idxEl);
 
     var qEl = document.createElement("div");
-    qEl.style.cssText = "font-size:23px;font-weight:700;line-height:1.5;margin:10px 0 16px;min-height:68px;";
+    qEl.style.cssText = "font-size:23px;font-weight:700;line-height:1.5;margin:10px 0 16px;min-height:68px;"
+      + (QUIZ.kind === "code" ? "font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;white-space:pre-wrap;" : "");
     card.appendChild(qEl);
 
     var optsEl = document.createElement("div");
@@ -3554,7 +3651,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       b.addEventListener("click", function () { quizPick(v); });
       r.opts.appendChild(b);
     });
-    r.foot.textContent = "已答对 " + QUIZ.right + " 题 · 答完 10 题或时间到自动交卷";
+    r.foot.textContent = "已答对 " + QUIZ.right + " 题 · " + (QUIZ.kind === "code" ? "答完 10 题自动提交" : "答完 10 题或时间到自动交卷");
   }
 
   function quizPick(v) {
@@ -3598,14 +3695,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       nextDay();
       return;
     }
-    startQuiz(finishExam);
+    startQuiz(finishExam, state.mode === "computer" ? "code" : "math");
   }
 
   function finishExam(rawScore) {
     var score = rawScore;
     if (hasItem("review") && state.mode !== "revert") score = Math.min(100, score + 10);
     if (hasItem("lucky") && state.mode !== "revert" && score < 65) score = 65;
-    if (!state.cfg.noScore) line("你考了 " + score + " 分。", "day");
+    if (!state.cfg.noScore) {
+      if (state.mode === "computer") line("代码评分 " + score + " 分。", "day");
+      else line("你考了 " + score + " 分。", "day");
+    }
     if (phone.examAns) {
       phone.examAns = false; savePhone();
       if (score < 65) { score = 65; line("密瑶发来的答案对上了，硬是把分数顶到 65。", "good"); }
@@ -3615,7 +3715,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (r.die) { line(r.text, r.tone || "bad"); gameOver("游戏结束。", "limit_die"); return; }
     if (r.money) { state.money = (state.money || 0) + r.money; }
     if (r.money) {
-      line(r.text + "（钱： +" + r.money + "，现在 " + state.money + " 块）", r.tone || "good");
+      if (state.mode === "computer") line(r.text + "（代码 +" + r.money + " 行，现在 " + state.money + " 行）", r.tone || "good");
+      else line(r.text + "（钱： +" + r.money + "，现在 " + state.money + " 块）", r.tone || "good");
     } else if (typeof r.hp === "number" && r.hp !== 0) {
       if (r.hp < 0) line(r.text + " 扣 " + (-r.hp) + " 血。", "bad");
       else line(r.text + " 加 " + r.hp + " 血。", "good");
@@ -3624,6 +3725,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       line(r.text, r.tone);
     }
     line("血条 " + state.hp + " / " + state.cfg.max, "day");
+    if (state.mode === "computer") {
+      var pcP = document.getElementById("pcPanel");
+      if (pcP && !pcP.hidden) renderPc();
+    }
     if (maybeEvent()) return;
     nextDay();
   }
