@@ -307,7 +307,7 @@
   <header>
     <div>
       <h1>逃家游戏</h1>
-      <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.2</span></div>
+      <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.3</span></div>
       <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十五个难度、四十个结局，网页版打开即玩、不用下载。</div>
     </div>
     <div class="hdlinks">
@@ -463,6 +463,8 @@
       <button id="btnRestart">重新开始本局</button>
       <button id="btnExport">导出存档包</button>
       <button id="btnImport">导入存档</button>
+      <button id="btnCloudUp" type="button">传到云端</button>
+      <button id="btnCloudDown" type="button">云端存档</button>
       <button id="btnBoard">排行榜</button>
       <button id="btnNews">公告</button>
       <input type="file" id="fileInput" accept=".zip,.json,.txt" hidden>
@@ -512,7 +514,7 @@
         <span>公告 · 每天更新了什么</span>
         <button class="lbx" id="newsClose" aria-label="关闭">×</button>
       </div>
-      <p class="lbtip newsauthor">游戏开发人员：<b>作者</b>　·　版本 <b id="newsVer">v2.0.2</b>　·　编号按 A.B.C 走：A 是大版本，B 是中版本，C 是小版本　·　最新的记在最上面</p>
+      <p class="lbtip newsauthor">游戏开发人员：<b>作者</b>　·　版本 <b id="newsVer">v2.0.3</b>　·　编号按 A.B.C 走：A 是大版本，B 是中版本，C 是小版本　·　最新的记在最上面</p>
       <div class="newslist" id="newsList"></div>
     </div>
   </div>
@@ -3976,6 +3978,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     {
       d: "2026-12-14", tag: "今日",
       items: [
+        "云存档上线：底栏多了「传到云端 / 云端存档」两个按钮。传上去的是副本，本地那份不会被删；拉回时给的是一个 10 分钟就失效的临时链接，配额每人 20 份、总共 50MB。",
         "「快速考试」挪到主界面第一格，和「考试」并排：第一格点一下直接摇分，第二格进去答十道题。计算机版对应「快速提交 / 提交代码」。",
         "考试不再是随机摇分数了：点「考试」先弹答题面板，10 题、60 秒、四选一，答对 1 题 10 分，答完或超时自动交卷。题目按圈数/天数现算：幼儿园加减 → 小学乘除 → 初中负数方程 → 高中根号幂次。",
         "新增第 15 个难度「计算机版」：30 天做出一个能上线的游戏。「考试」变成「提交代码」，题目换成 Python（print 运算、len、整除、range、幂、取模、int 转换、位运算、二进制、列表索引），答对 1 题 12 行代码，90 分以上再 ×1.5；60 分以下满屏 bug 扣 12 血，0 分编译报错扣 25 血。顶部「钱」换成「代码行数」，电脑默认带在身上，第 30 天发布通关。",
@@ -4308,6 +4311,202 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       });
     });
   }
+
+  // ===== 云存档（2026-12-14）：手动上传 / 拉回，云端只是副本，原件永远在本地 =====
+  var CS_URL = "https://spvouajdnckiyihhccux.supabase.co/functions/v1/cloud-save";
+  var CS_PWD = "ehq_cloud_pwd";
+
+  function csGetPwd() { try { return window.sessionStorage.getItem(CS_PWD) || ""; } catch (e) { return ""; } }
+  function csSetPwd(v) { try { window.sessionStorage.setItem(CS_PWD, v); } catch (e) {} }
+
+  function csWho() {
+    if (!myName() || !myPid()) {
+      line("云存档挂在账号上：先去「注册登录.html」登录，回来再传。", "bad");
+      return null;
+    }
+    var pwd = csGetPwd();
+    if (!pwd) {
+      pwd = window.prompt("输入登录口令（只记在本次页面里，关掉页面就没了）：", "");
+      if (pwd === null) return null;
+      pwd = pwd.trim();
+      if (!pwd) { line("没填口令，取消了。", "day"); return null; }
+      csSetPwd(pwd);
+    }
+    return { name: myName(), pwd: pwd };
+  }
+
+  function csCall(who, action, slot, body) {
+    var h = { "x-player": encodeURIComponent(who.name), "x-pwd": encodeURIComponent(who.pwd) };
+    if (slot) h["x-slot"] = encodeURIComponent(slot);
+    if (body) h["Content-Type"] = "application/zip";
+    return fetch(CS_URL + "?action=" + action, { method: "POST", headers: h, body: body || null })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, msg: "服务端返回异常（" + r.status + "）" }; }); })
+      .catch(function () { return { ok: false, msg: "连不上云存档服务，检查一下网络。" }; });
+  }
+
+  function csPack(pack) {
+    return new Promise(function (resolve) {
+      var text = JSON.stringify(pack, null, 2);
+      if (!window.JSZip) { resolve(text); return; }
+      try {
+        var zip = new window.JSZip();
+        zip.file("save.json", text);
+        zip.generateAsync({ type: "uint8array", compression: "DEFLATE" })
+          .then(function (u8) { resolve(u8); })
+          .catch(function () { resolve(text); });
+      } catch (e) { resolve(text); }
+    });
+  }
+
+  function csUpload() {
+    if (state.over) { line("这局已经结束了，重新开一局再传。", "bad"); return; }
+    var who = csWho();
+    if (!who) return;
+    var pack = buildPack();
+    var slot = pack.modeLabel || "本局";
+    line("正在传到云端…", "day");
+    csPack(pack).then(function (body) {
+      return csCall(who, "upload", slot, body).then(function (r) {
+        if (!r.ok) {
+          if (/口令|密码/.test(r.msg || "")) csSetPwd("");
+          line("上传失败：" + (r.msg || "未知原因"), "bad");
+          return;
+        }
+        line("已传到云端：" + slot + "（" + Math.round((r.size || 0) / 1024) + " KB）。本地那份还在。", "good");
+        if (r.full) line("云端配额满了，导出一份到本地再继续。", "day");
+      });
+    });
+  }
+
+  function csUnpack(ab) {
+    return new Promise(function (resolve) {
+      var head = new Uint8Array(ab.slice(0, 4));
+      var isZip = head[0] === 0x50 && head[1] === 0x4b;
+      if (!isZip || !window.JSZip) {
+        try { resolve(new TextDecoder("utf-8").decode(new Uint8Array(ab))); } catch (e) { resolve(null); }
+        return;
+      }
+      window.JSZip.loadAsync(ab).then(function (zip) {
+        var entry = null;
+        zip.forEach(function (p, f) { if (!entry && /\.json$/i.test(p)) entry = f; });
+        if (!entry) { resolve(null); return; }
+        entry.async("string").then(resolve).catch(function () { resolve(null); });
+      }).catch(function () { resolve(null); });
+    });
+  }
+
+  function csApply(text) {
+    var pack;
+    try { pack = JSON.parse(text); } catch (e) { line("云端那份不是有效存档。", "bad"); return; }
+    if (pack && pack.encrypted) {
+      if (!window.crypto || !crypto.subtle) { line("不在安全环境，解不开加密存档。", "bad"); return; }
+      var pw = window.prompt("这份云存档带密码，输入导出时设的密码：", "");
+      if (pw === null) { line("取消了。", "day"); return; }
+      decryptSave(pack, pw.trim()).then(function (real) {
+        if (applyPack(real)) line("密码正确，云端存档拉回来了，接着玩。", "good");
+        else line("存档内容不对（缺难度或天数）。", "bad");
+      }).catch(function () { line("密码不对，或者这份存档被改坏了。", "bad"); });
+      return;
+    }
+    if (applyPack(pack)) line("云端存档拉回来了，接着玩。", "good");
+    else line("存档内容不对（缺难度或天数）。", "bad");
+  }
+
+  function csDownload(slot, who) {
+    line("正在从云端拉取「" + slot + "」…", "day");
+    csCall(who, "download", slot).then(function (r) {
+      if (!r.ok) { line("拉回失败：" + (r.msg || ""), "bad"); return; }
+      return fetch(r.url).then(function (res) { return res.arrayBuffer(); }).then(function (ab) {
+        return csUnpack(ab).then(function (text) {
+          if (!text) { line("云端文件读不出来，可能损坏了。", "bad"); return; }
+          csApply(text);
+        });
+      });
+    }).catch(function () { line("下载中断，稍后再试。", "bad"); });
+  }
+
+  function csPanel(items, who) {
+    var old = document.getElementById("csPanelBox");
+    if (old) old.parentNode.removeChild(old);
+    var mask = document.createElement("div");
+    mask.id = "csPanelBox";
+    mask.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,17,12,.55);z-index:9998;display:flex;align-items:flex-end;";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fbf7ef;width:100%;max-height:72%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px;box-sizing:border-box;";
+
+    var title = document.createElement("div");
+    title.style.cssText = "font-size:15px;font-weight:700;color:#2a2620;margin-bottom:4px;";
+    title.textContent = "云端存档 · " + items.length + " 份";
+    var tip = document.createElement("div");
+    tip.style.cssText = "font-size:12px;color:#8a8272;margin-bottom:10px;";
+    tip.textContent = "只拉回你想接着玩的那份；删云端不会动本地原件。";
+    box.appendChild(title); box.appendChild(tip);
+
+    items.forEach(function (it) {
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e8e0d2;";
+      var info = document.createElement("div");
+      info.style.cssText = "flex:1;min-width:0;";
+      var t = document.createElement("div");
+      t.style.cssText = "font-weight:600;color:#2a2620;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+      t.textContent = it.slot;
+      var s = document.createElement("div");
+      s.style.cssText = "font-size:12px;color:#8a8272;margin-top:2px;";
+      s.textContent = Math.round((it.size || 0) / 1024) + " KB · " + String(it.updated_at || "").slice(0, 16).replace("T", " ");
+      info.appendChild(t); info.appendChild(s);
+
+      var pull = document.createElement("button");
+      pull.type = "button";
+      pull.textContent = "拉回";
+      pull.style.cssText = "border:0;border-radius:10px;padding:8px 13px;background:#b4443a;color:#fff;font-size:13px;";
+      pull.onclick = function () { mask.parentNode.removeChild(mask); csDownload(it.slot, who); };
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "删";
+      del.style.cssText = "border:1px solid #d9d0bf;border-radius:10px;padding:8px 11px;background:#fff;color:#6b6455;font-size:13px;";
+      del.onclick = function () {
+        if (!window.confirm("删掉云端的「" + it.slot + "」？本地原件不受影响。")) return;
+        csCall(who, "delete", it.slot).then(function (r) {
+          if (r.ok) { line("云端「" + it.slot + "」删了。", "day"); mask.parentNode.removeChild(mask); csList(who); }
+          else line("删除失败：" + (r.msg || ""), "bad");
+        });
+      };
+
+      row.appendChild(info); row.appendChild(pull); row.appendChild(del);
+      box.appendChild(row);
+    });
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "关上";
+    close.style.cssText = "width:100%;margin-top:14px;border:0;border-radius:12px;padding:12px;background:#e9e2d4;color:#4a4438;font-size:14px;";
+    close.onclick = function () { mask.parentNode.removeChild(mask); };
+    box.appendChild(close);
+
+    mask.addEventListener("click", function (e) { if (e.target === mask) mask.parentNode.removeChild(mask); });
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+  }
+
+  function csList(who) {
+    csCall(who, "list").then(function (r) {
+      if (!r.ok) {
+        if (/口令|密码/.test(r.msg || "")) csSetPwd("");
+        line("读云端列表失败：" + (r.msg || ""), "bad");
+        return;
+      }
+      if (!r.items || !r.items.length) { line("云端还没有存档，先点「传到云端」。", "day"); return; }
+      csPanel(r.items, who);
+    });
+  }
+
+  (function () {
+    var cu = document.getElementById("btnCloudUp");
+    if (cu) cu.addEventListener("click", csUpload);
+    var cd = document.getElementById("btnCloudDown");
+    if (cd) cd.addEventListener("click", function () { var who = csWho(); if (who) csList(who); });
+  })();
 
   document.getElementById("btnExport").addEventListener("click", function () {
     if (state.over) {
