@@ -306,7 +306,7 @@
   <header>
     <div>
       <h1>逃家游戏</h1>
-      <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.0</span></div>
+      <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.1</span></div>
       <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十五个难度、四十个结局，网页版打开即玩、不用下载。</div>
     </div>
     <div class="hdlinks">
@@ -353,6 +353,9 @@
     </div>
     <div id="log" aria-live="polite"></div>
 
+    <button id="btnFast" type="button" hidden
+      style="width:100%;margin:0 0 10px;padding:9px 10px;font:inherit;font-size:13px;border:1px dashed #b5a88c;border-radius:9px;background:transparent;color:#6b6455;cursor:pointer"
+      title="不答题，直接随机摇一个分数，给赶时间的老玩家用">快速考试 · 不答题，直接抽个分</button>
     <div class="acts" id="mainActs">
       <button class="primary" id="btnExam">考试</button>
       <button id="btnRun">逃跑</button>
@@ -510,7 +513,7 @@
         <span>公告 · 每天更新了什么</span>
         <button class="lbx" id="newsClose" aria-label="关闭">×</button>
       </div>
-      <p class="lbtip newsauthor">游戏开发人员：<b>作者</b>　·　版本 <b id="newsVer">v2.0.0</b>　·　编号按 A.B.C 走：A 是大版本，B 是中版本，C 是小版本　·　最新的记在最上面</p>
+      <p class="lbtip newsauthor">游戏开发人员：<b>作者</b>　·　版本 <b id="newsVer">v2.0.1</b>　·　编号按 A.B.C 走：A 是大版本，B 是中版本，C 是小版本　·　最新的记在最上面</p>
       <div class="newslist" id="newsList"></div>
     </div>
   </div>
@@ -1503,6 +1506,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       els.moneyWrap.hidden = true;
     }
     if (els.btnExam) els.btnExam.textContent = state.mode === "computer" ? "提交代码" : "考试";
+    var fb = document.getElementById("btnFast");
+    if (fb) {
+      var hasExam = !!(state && state.cfg && typeof state.cfg.exam === "function");
+      fb.hidden = !hasExam;
+      fb.textContent = state.mode === "computer" ? "快速提交 · 不写代码，直接随机提交" : "快速考试 · 不答题，直接抽个分";
+    }
     var rideMode = state.mode === "run" || state.mode === "endless";
     var inStation = rideMode && (state.stage || 0) >= 1 && (state.stage || 0) <= 4 && !state.over;
     var terminal = rideMode && state.stage === 4 && !state.over;
@@ -1619,7 +1628,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   function setButtons(disabled) {
-    [els.btnExam, els.btnRun, els.btnCall, els.btnAuthor, els.btnWait, els.btnTaxi].forEach(function (b) { b.disabled = disabled; });
+    [els.btnExam, document.getElementById("btnFast"), els.btnRun, els.btnCall, els.btnAuthor, els.btnWait, els.btnTaxi].forEach(function (b) { if (b) b.disabled = disabled; });
   }
 
   function clamp() {
@@ -3621,6 +3630,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     foot.style.cssText = "margin-top:14px;font-size:12px;color:#8a7f68;";
     card.appendChild(foot);
 
+    var fastRow = document.createElement("div");
+    fastRow.style.cssText = "margin-top:10px;text-align:center;";
+    var fastB = document.createElement("button");
+    fastB.type = "button";
+    fastB.textContent = QUIZ.kind === "code" ? "不想写了 · 直接随机提交（老玩家用）" : "不想答了 · 直接随机抽个分（老玩家用）";
+    fastB.style.cssText = "padding:9px 14px;font:inherit;font-size:13px;border:1px dashed #b5a88c;border-radius:9px;background:transparent;color:#6b6455;cursor:pointer;";
+    fastB.addEventListener("click", function () { quizFast(); });
+    fastRow.appendChild(fastB);
+    card.appendChild(fastRow);
+
     document.body.appendChild(mask);
     QUIZ.root = { mask: mask, hr: hr, fill: fill, idx: idxEl, q: qEl, opts: optsEl, foot: foot };
 
@@ -3663,36 +3682,48 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     setTimeout(function () { QUIZ.lock = false; quizRender(); }, 110);
   }
 
-  function quizFinish() {
+  function quizFinish(fastScore) {
     if (!QUIZ.active) return;
     QUIZ.active = false;
     if (QUIZ.timer) { clearInterval(QUIZ.timer); QUIZ.timer = null; }
-    var score = QUIZ.right * 10;
+    var isFast = typeof fastScore === "number";
+    var score = isFast ? fastScore : QUIZ.right * 10;
     var cb = QUIZ.cb; QUIZ.cb = null;
     var r = QUIZ.root;
     if (r) {
       r.opts.innerHTML = "";
-      r.idx.textContent = "答对 " + QUIZ.right + " / 10 题";
-      r.q.textContent = "交卷";
+      r.idx.textContent = isFast ? "快速考试" : ("答对 " + QUIZ.right + " / 10 题");
+      r.q.textContent = isFast ? "随机抽分" : "交卷";
       r.foot.style.fontSize = "20px"; r.foot.style.fontWeight = "700"; r.foot.style.color = "#3a3428";
       r.foot.textContent = "考了 " + score + " 分";
       setTimeout(function () {
         if (r.mask && r.mask.parentNode) r.mask.parentNode.removeChild(r.mask);
         QUIZ.root = null;
         if (cb) cb(score);
-      }, 1500);
+      }, isFast ? 850 : 1500);
     } else if (cb) {
       cb(score);
     }
   }
 
-  function doExam() {
+  /* 快速考试：老玩家不想答十道题，直接摇一个 0-100 的分，后面道具加成/密瑶答案照旧 */
+  function quizFast() {
+    if (!QUIZ.active || QUIZ.lock) return;
+    quizFinish(Math.floor(Math.random() * 101));
+  }
+
+  function doExam(fast) {
     if (state.over) return;
     if (QUIZ.active) return;
     if (state.fireActive) {
       line("家里还冒着烟，妈妈一边泼水一边骂插座，根本没问分数。", "day");
       if (maybeEvent()) return;
       nextDay();
+      return;
+    }
+    if (fast) {
+      /* 快速考试：不答题，直接摇一个 0-100 的分，后面道具加成、密瑶答案、结算照旧 */
+      finishExam(Math.floor(Math.random() * 101));
       return;
     }
     startQuiz(finishExam, state.mode === "computer" ? "code" : "math");
@@ -3916,7 +3947,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     line("你交上来一张 100 分试卷。血条补了 100（现在 " + state.hp + " / " + state.cfg.max + "），下一巴掌打不下来。", "good");
   });
 
-  els.btnExam.addEventListener("click", doExam);
+  els.btnExam.addEventListener("click", function () { doExam(false); });
+  if (document.getElementById("btnFast")) {
+    document.getElementById("btnFast").addEventListener("click", function () { doExam(true); });
+  }
   els.btnRun.addEventListener("click", doRun);
   els.btnCall.addEventListener("click", doCall);
   els.lbFilter.addEventListener("click", function (e) {
@@ -3948,6 +3982,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         "新增结局「上线了」「110 管不了」，排行榜增加了「计算机」模式。",
         "存档包补上「圈数」字段：无尽版存档导入不再掉回第 1 圈，同时恢复道具和台灯次数。",
         "修了一道题的答案：高中有道 √a² 的选项里没放正确答案（写成了 a²），现在是 a。",
+        "新增「快速考试」：不想答十道题的时候，主界面点一下直接摇一个 0-100 的分，答题面板底部也有同样的按钮；计算机版叫「快速提交」，随机给代码行数。道具加成、密瑶答案、扣血结算全部照旧。",
         "大版本升到 v2.0.0：离线缓存换成了新的版本号，旧缓存自动清掉；页面类请求改成联网优先，以后打开就是最新代码，不会再先看到旧页面。首页标题旁边现在有个版本角标，对不上就是拿到旧的了。"
       ]
     },
