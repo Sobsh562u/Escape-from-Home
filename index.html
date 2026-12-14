@@ -103,6 +103,7 @@
   .acts button:hover{border-color:#b9ab8e;}
   .acts button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
   .acts button.primary:hover{background:#9d3b22;}
+  .acts button.fast{border-style:dashed;background:transparent;color:#6b6455;font-size:14px;}
   .acts button:disabled{opacity:.45;cursor:not-allowed;}
 
   .jumpbox{display:none;gap:8px;margin-top:10px;}
@@ -306,7 +307,7 @@
   <header>
     <div>
       <h1>逃家游戏</h1>
-      <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.1</span></div>
+      <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.2</span></div>
       <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十五个难度、四十个结局，网页版打开即玩、不用下载。</div>
     </div>
     <div class="hdlinks">
@@ -353,10 +354,8 @@
     </div>
     <div id="log" aria-live="polite"></div>
 
-    <button id="btnFast" type="button" hidden
-      style="width:100%;margin:0 0 10px;padding:9px 10px;font:inherit;font-size:13px;border:1px dashed #b5a88c;border-radius:9px;background:transparent;color:#6b6455;cursor:pointer"
-      title="不答题，直接随机摇一个分数，给赶时间的老玩家用">快速考试 · 不答题，直接抽个分</button>
     <div class="acts" id="mainActs">
+      <button id="btnFast" type="button" hidden class="fast" title="不答题，直接随机摇一个分数，给赶时间的老玩家用">快速考试</button>
       <button class="primary" id="btnExam">考试</button>
       <button id="btnRun">逃跑</button>
       <button id="btnCall" hidden>报警</button>
@@ -513,7 +512,7 @@
         <span>公告 · 每天更新了什么</span>
         <button class="lbx" id="newsClose" aria-label="关闭">×</button>
       </div>
-      <p class="lbtip newsauthor">游戏开发人员：<b>作者</b>　·　版本 <b id="newsVer">v2.0.1</b>　·　编号按 A.B.C 走：A 是大版本，B 是中版本，C 是小版本　·　最新的记在最上面</p>
+      <p class="lbtip newsauthor">游戏开发人员：<b>作者</b>　·　版本 <b id="newsVer">v2.0.2</b>　·　编号按 A.B.C 走：A 是大版本，B 是中版本，C 是小版本　·　最新的记在最上面</p>
       <div class="newslist" id="newsList"></div>
     </div>
   </div>
@@ -1510,7 +1509,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (fb) {
       var hasExam = !!(state && state.cfg && typeof state.cfg.exam === "function");
       fb.hidden = !hasExam;
-      fb.textContent = state.mode === "computer" ? "快速提交 · 不写代码，直接随机提交" : "快速考试 · 不答题，直接抽个分";
+      fb.textContent = state.mode === "computer" ? "快速提交" : "快速考试";
+      fb.title = state.mode === "computer" ? "不写代码，直接随机提交一份" : "不答题，直接随机摇一个分数，给赶时间的老玩家用";
     }
     var rideMode = state.mode === "run" || state.mode === "endless";
     var inStation = rideMode && (state.stage || 0) >= 1 && (state.stage || 0) <= 4 && !state.over;
@@ -3976,6 +3976,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     {
       d: "2026-12-14", tag: "今日",
       items: [
+        "「快速考试」挪到主界面第一格，和「考试」并排：第一格点一下直接摇分，第二格进去答十道题。计算机版对应「快速提交 / 提交代码」。",
         "考试不再是随机摇分数了：点「考试」先弹答题面板，10 题、60 秒、四选一，答对 1 题 10 分，答完或超时自动交卷。题目按圈数/天数现算：幼儿园加减 → 小学乘除 → 初中负数方程 → 高中根号幂次。",
         "新增第 15 个难度「计算机版」：30 天做出一个能上线的游戏。「考试」变成「提交代码」，题目换成 Python（print 运算、len、整除、range、幂、取模、int 转换、位运算、二进制、列表索引），答对 1 题 12 行代码，90 分以上再 ×1.5；60 分以下满屏 bug 扣 12 血，0 分编译报错扣 25 血。顶部「钱」换成「代码行数」，电脑默认带在身上，第 30 天发布通关。",
         "计算机版的电脑面板多了个终端窗口：显示项目版本（v0.N）、总行数和第几天/30，能直接从面板提交代码。",
