@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /p7k2m9x/
 Allow: /
 
-Sitemap: https://sobsh562u.github.io/Escape-from-Home/sitemap.xml
+Sitemap: https://taojia.icu/sitemap.xml

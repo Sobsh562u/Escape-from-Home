@@ -6,7 +6,7 @@
 
 ![逃家游戏](assets/social-preview.png)
 
-**[▶ 在线试玩](https://sobsh562u.github.io/Escape-from-Home/)**
+**[▶ 在线试玩](https://taojia.icu/)**
 **[▶ 2D 等距版](https://taojia.icu/2D%E7%89%88/)** —— 45° 视角的 Q 版院子，带小地图、任务栏和 NPC。 —— 手机电脑打开就能玩，不用下载。
 
 **交流反馈**：[群公告](群公告.md) · [逃家游戏 · 电报反馈群](https://t.me/+oX1UR67QEeRhOTFl) —— 提 bug、聊剧情、说玩法都在这儿，群消息不自动销毁，记录会一直留着。全部渠道见 [即时通讯.md](即时通讯.md)。
@@ -73,7 +73,7 @@ python3 逃家游戏_原始版.py
 
 按你的设备选一个：
 
-- **手机 / 不想装东西**：[网页在线版](https://sobsh562u.github.io/Escape-from-Home/) —— 打开就能玩，存档在浏览器里
+- **手机 / 不想装东西**：[网页在线版](https://taojia.icu/) —— 打开就能玩，存档在浏览器里
 - **Windows（主力）**：`逃家游戏.exe` —— 仓库里直接点，或去 [Releases](https://github.com/Sobsh562u/Escape-from-Home/releases) 下载。双击运行，六个难度都在里面，不用装 Python。exe 已重编为六难度版（v1.19.0），启动后选 1-6
 - **安卓手机**：`Escape-from-Home-android.apk` —— 去 [Releases v1.17.0](https://github.com/Sobsh562u/Escape-from-Home/releases/tag/v1.17.0) 下载，包体约 61KB，安卓 5.0 以上。网页版套壳（WebView），游戏逻辑与网页版一致；自签名，安装时要在设置里允许「未知来源」
 - **Linux（主力）**：`逃家游戏_linux` —— 静态链接，`chmod +x 逃家游戏_linux` 后运行，不挑发行版
@@ -367,7 +367,7 @@ Escape-from-Home/
 导出时设个密码，存档就是 AES-GCM 密文，改一个字节就解不开。不设密码的话，本地程序无法验证真伪——这是没有服务器的必然结果。
 
 **Q：手机上能玩桌面版吗？**
-安卓有 APK（网页版套壳 WebView，安装包在 Releases 里），iOS 只能通过 [在线试玩](https://sobsh562u.github.io/Escape-from-Home/) 打开。桌面版是 Windows/Linux 程序，装不到手机上。
+安卓有 APK（网页版套壳 WebView，安装包在 Releases 里），iOS 只能通过 [在线试玩](https://taojia.icu/) 打开。桌面版是 Windows/Linux 程序，装不到手机上。
 
 **Q：排行榜要联网吗？**
 要。账号和成绩都存在 Supabase 的数据库里，离线也能玩，只是这局成绩传不上去。

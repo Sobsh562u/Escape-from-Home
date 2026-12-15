@@ -4,8 +4,8 @@
 
 ## 站点地址
 
-- 主站：`https://sobsh562u.github.io/Escape-from-Home/`（GitHub Pages 发布，source 分支 `main`，路径 `/`）
-- 说明页：`https://sobsh562u.github.io/Escape-from-Home/about.html`
+- 主站：`https://taojia.icu/`（GitHub Pages 发布，source 分支 `main`，路径 `/`）
+- 说明页：`https://taojia.icu/about.html`
 - 仓库：`https://github.com/Sobsh562u/Escape-from-Home`
 
 GitHub Pages 的站点根目录就是仓库根目录，所以提交到 `main` 就等于发布。一般提交后一到两分钟生效，需要构建的改动（新增文件）偶尔要等几分钟。
@@ -45,13 +45,13 @@ GitHub Pages 的站点根目录就是仓库根目录，所以提交到 `main` �
 curl -X POST "https://api.indexnow.org/indexnow" \
   -H "Content-Type: application/json; charset=utf-8" \
   -d '{
-    "host": "sobsh562u.github.io",
+    "host": "taojia.icu",
     "key": "<密钥串>",
-    "keyLocation": "https://sobsh562u.github.io/Escape-from-Home/<密钥串>.txt",
-    "urlList": ["https://sobsh562u.github.io/Escape-from-Home/",
-               "https://sobsh562u.github.io/Escape-from-Home/about.html",
-               "https://sobsh562u.github.io/Escape-from-Home/玩法与难度.html",
-               "https://sobsh562u.github.io/Escape-from-Home/结局图鉴.html"]
+    "keyLocation": "https://taojia.icu/<密钥串>.txt",
+    "urlList": ["https://taojia.icu/",
+               "https://taojia.icu/about.html",
+               "https://taojia.icu/玩法与难度.html",
+               "https://taojia.icu/结局图鉴.html"]
   }'
 ```
 

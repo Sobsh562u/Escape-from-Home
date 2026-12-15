@@ -184,7 +184,7 @@ el("btnAuth").addEventListener("click", async () => {
   const r = post("dev_pair_start", {p_code: code});
   if(!r.ok){ el("msg").textContent = r.msg || "申请失败"; return; }
   el("msg").textContent = "设备码 " + code + "，正在打开浏览器…";
-  EHQ.openUrl("https://sobsh562u.github.io/Escape-from-Home/%E6%A8%A1%E7%BB%84%E7%BC%96%E8%BE%91%E5%99%A8.html?pair=" + code);
+  EHQ.openUrl("https://taojia.icu/%E6%A8%A1%E7%BB%84%E7%BC%96%E8%BE%91%E5%99%A8.html?pair=" + code);
   let n = 0;
   const timer = setInterval(() => {
     n++;
