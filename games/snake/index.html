@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1115">
+<title>贪吃蛇 · 逃家游戏厅</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100dvh;background:#0f1115;color:#e6e8ef;font:14px/1.5 -apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
+  header{width:100%;max-width:520px;display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  h1{font-size:20px;margin:0;font-weight:700}
+  .score{margin-left:auto;display:flex;gap:14px;font-variant-numeric:tabular-nums}
+  .score b{color:#7c5cff;font-size:18px}
+  .score span{opacity:.6;font-size:12px}
+  .wrap{position:relative;width:100%;max-width:520px}
+  canvas{width:100%;aspect-ratio:1;display:block;background:#151a22;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.45);touch-action:none}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(9,11,15,.82);border-radius:14px;backdrop-filter:blur(4px);text-align:center;padding:20px}
+  .overlay h2{margin:0;font-size:22px}
+  .overlay p{margin:0;opacity:.75;font-size:13px;line-height:1.6}
+  .btn{border:0;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(135deg,#7c5cff,#4f9cff);cursor:pointer}
+  .btn.ghost{background:rgba(255,255,255,.1)}
+  .pad{margin-top:12px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:8px}
+  .pad button{border:0;border-radius:12px;background:#1b2130;color:#e6e8ef;font-size:20px;cursor:pointer}
+  .pad button:active{background:#2a3145}
+  .pad .up{grid-area:1/2}.pad .left{grid-area:2/1}.pad .mid{grid-area:2/2;background:transparent}
+  .pad .right{grid-area:2/3}.pad .down{grid-area:3/2}
+  footer{margin-top:14px;font-size:12px;opacity:.55;text-align:center;line-height:1.8}
+  footer a{color:#8fa5ff}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐍 贪吃蛇</h1>
+  <div class="score"><div><b id="s">0</b> <span>分</span></div><div><b id="b">0</b> <span>最高</span></div></div>
+</header>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="overlay" id="ov">
+    <h2 id="ovTitle">准备开吃</h2>
+    <p id="ovDesc">方向键 / WASD 控制，手机上滑动屏幕或按下面方向键。<br>吃到果实变长，撞墙或撞到自己就结束。</p>
+    <button class="btn" id="start">开始游戏</button>
+  </div>
+</div>
+<div class="pad">
+  <button class="up" data-dir="up">▲</button>
+  <button class="left" data-dir="left">◀</button>
+  <button class="mid" id="pause">Ⅱ</button>
+  <button class="right" data-dir="right">▶</button>
+  <button class="down" data-dir="down">▼</button>
+</div>
+<footer>
+  自写的小游戏，代码 MIT，随便改 · <a href="/games/">← 回游戏厅</a>
+</footer>
+<script>
+(() => {
+  const N = 20;                      // 逻辑格子 20×20
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  const elS = document.getElementById('s'), elB = document.getElementById('b');
+  const ov = document.getElementById('ov'), ovT = document.getElementById('ovTitle'), ovD = document.getElementById('ovDesc'), btnStart = document.getElementById('start');
+  let best = +(localStorage.getItem('snake-best') || 0);
+  elB.textContent = best;
+
+  let snake, dir, nextDir, food, timer, score, alive, paused, started;
+  let cell = 20;
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 3);
+    const size = c.clientWidth;
+    c.width = c.height = Math.round(size * dpr);
+    cell = c.width / N;
+    draw();
+  }
+
+  function reset() {
+    snake = [{x: 9, y: 10}, {x: 8, y: 10}, {x: 7, y: 10}];
+    dir = {x: 1, y: 0}; nextDir = dir;
+    score = 0; elS.textContent = 0;
+    alive = true; paused = false; started = true;
+    placeFood();
+    clearInterval(timer);
+    timer = setInterval(step, Math.max(90, 180 - Math.floor(score / 50) * 10));
+  }
+
+  function placeFood() {
+    do { food = {x: (Math.random() * N) | 0, y: (Math.random() * N) | 0}; }
+    while (snake.some(s => s.x === food.x && s.y === food.y));
+  }
+
+  function step() {
+    if (!alive || paused) return;
+    dir = nextDir;
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+    if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || snake.some((s, i) => i < snake.length - 1 && s.x === head.x && s.y === head.y)) {
+      return die();
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score += 10; elS.textContent = score;
+      if (score > best) { best = score; elB.textContent = best; localStorage.setItem('snake-best', best); }
+      placeFood();
+      clearInterval(timer);
+      timer = setInterval(step, Math.max(90, 180 - Math.floor(score / 50) * 10));
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function die() {
+    alive = false; clearInterval(timer);
+    ov.style.display = 'flex';
+    ovT.textContent = '撞上了 💥';
+    ovD.innerHTML = `这局 <b>${score}</b> 分 · 最高 <b>${best}</b> 分`;
+    btnStart.textContent = '再来一局';
+  }
+
+  function draw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    // 棋盘格子底纹
+    ctx.fillStyle = '#151a22'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = 'rgba(255,255,255,.035)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < N; i++) {
+      ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, c.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(c.width, i * cell); ctx.stroke();
+    }
+    // 食物
+    const r = cell * 0.34;
+    ctx.fillStyle = '#ff5c8a';
+    ctx.beginPath(); ctx.arc((food.x + .5) * cell, (food.y + .5) * cell, r, 0, Math.PI * 2); ctx.fill();
+    // 蛇
+    snake.forEach((s, i) => {
+      const t = i / Math.max(1, snake.length - 1);
+      ctx.fillStyle = i === 0 ? '#a689ff' : `hsl(${255 - t * 40}, 70%, ${62 - t * 18}%)`;
+      const pad = i === 0 ? cell * 0.10 : cell * 0.14;
+      ctx.beginPath();
+      ctx.roundRect(s.x * cell + pad, s.y * cell + pad, cell - pad * 2, cell - pad * 2, cell * 0.28);
+      ctx.fill();
+    });
+    // 眼睛
+    const h = snake[0];
+    ctx.fillStyle = '#0f1115';
+    const eo = cell * 0.2;
+    const cx = (h.x + .5) * cell, cy = (h.y + .5) * cell;
+    const ex = dir.y !== 0 ? eo : 0, ey = dir.x !== 0 ? eo : 0;
+    ctx.beginPath(); ctx.arc(cx - ex, cy - ey, cell * .075, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + ex, cy + ey, cell * .075, 0, 7); ctx.fill();
+  }
+
+  function turn(d) {
+    const map = {up: {x: 0, y: -1}, down: {x: 0, y: 1}, left: {x: -1, y: 0}, right: {x: 1, y: 0}};
+    const n = map[d]; if (!n) return;
+    if (n.x === -dir.x && n.y === -dir.y) return;   // 不能掉头
+    nextDir = n;
+  }
+
+  btnStart.addEventListener('click', () => { ov.style.display = 'none'; reset(); });
+  document.getElementById('pause').addEventListener('click', () => {
+    if (!started || !alive) return;
+    paused = !paused;
+    document.getElementById('pause').textContent = paused ? '▶' : 'Ⅱ';
+  });
+  document.querySelectorAll('.pad [data-dir]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); turn(b.dataset.dir); }));
+
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    const m = {'arrowup': 'up', 'w': 'up', 'arrowdown': 'down', 's': 'down', 'arrowleft': 'left', 'a': 'left', 'arrowright': 'right', 'd': 'right'};
+    if (m[k]) { e.preventDefault(); turn(m[k]); }
+    if (k === ' ') { e.preventDefault(); document.getElementById('pause').click(); }
+  });
+
+  let sx = 0, sy = 0;
+  c.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, {passive: true});
+  c.addEventListener('touchend', e => {
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.hypot(dx, dy) < 24) return;
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  }, {passive: true});
+
+  addEventListener('resize', resize);
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); return this;
+    };
+  }
+  snake = [{x: 9, y: 10}, {x: 8, y: 10}, {x: 7, y: 10}]; dir = {x: 1, y: 0}; nextDir = dir; food = {x: 5, y: 5}; score = 0; alive = false; started = false;
+  resize();
+})();
+</script>
+</body>
+</html>

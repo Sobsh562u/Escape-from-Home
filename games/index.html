@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<title>游戏厅 · 逃家</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;background:radial-gradient(1200px 600px at 20% -10%,#221a3a 0%,#0f1115 55%);color:#e7e9f2;
+       font:15px/1.6 -apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding:22px 16px calc(24px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .top a{color:#9aa3b8;text-decoration:none;font-size:13px}
+  h1{font-size:24px;margin:6px 0 2px}
+  .sub{opacity:.6;font-size:13px;margin-bottom:18px}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+  a.card{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);
+         border-radius:16px;padding:16px;transition:.18s transform,.18s background}
+  a.card:hover{transform:translateY(-2px);background:rgba(255,255,255,.09)}
+  .icon{font-size:26px;line-height:1}
+  .name{font-weight:700;font-size:16px;margin-top:8px}
+  .desc{font-size:13px;opacity:.7;margin-top:2px}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:10px;background:rgba(124,92,255,.18);color:#b7a6ff}
+  .tag.mit{background:rgba(80,200,140,.16);color:#7fdcab}
+  .tag.self{background:rgba(255,180,80,.16);color:#ffc98a}
+  footer{margin-top:22px;font-size:12px;opacity:.5;line-height:1.8}
+</style>
+</head>
+<body>
+  <div class="top"><a href="/">← 逃家</a></div>
+  <h1>游戏厅</h1>
+  <div class="sub">几款网页小游戏，点开就能玩，不用登录。</div>
+
+  <div class="grid">
+    <a class="card" href="/mines/">
+      <div class="icon">💣</div>
+      <div class="name">扫雷</div>
+      <div class="desc">四档难度，右键/长按插旗，键盘 WASD 也能玩。</div>
+      <span class="tag">AGPL-3.0 · fork 自 lingyicute/YiMines</span>
+    </a>
+    <a class="card" href="/games/emoji-mines/">
+      <div class="icon">🐣</div>
+      <div class="name">表情扫雷</div>
+      <div class="desc">用表情当地雷和旗子，棋盘大小、雷数都能自己设。</div>
+      <span class="tag mit">MIT · muan/emoji-minesweeper</span>
+    </a>
+    <a class="card" href="/games/2048/">
+      <div class="icon">🔢</div>
+      <div class="name">2048</div>
+      <div class="desc">合并数字凑到 2048，经典原版，滑一滑就上手。</div>
+      <span class="tag mit">MIT · gabrielecirulli/2048</span>
+    </a>
+    <a class="card" href="/games/snake/">
+      <div class="icon">🐍</div>
+      <div class="name">贪吃蛇</div>
+      <div class="desc">20×20 小格子，滑屏或方向键，撞墙就结束。</div>
+      <span class="tag self">自写 · MIT</span>
+    </a>
+  </div>
+
+  <footer>
+    所有页面的许可证都在各自页面或仓库里：AGPL 那款是 fork，源码入口在页面底部；MIT 的两款保留了原作者版权声明。<br>
+    想看源码：<a href="https://github.com/Sobsh562u/YiMines" target="_blank" rel="noopener">YiMines</a> ·
+    <a href="https://github.com/Sobsh562u/Escape-from-Home" target="_blank" rel="noopener">Escape-from-Home</a>
+  </footer>
+</body>
+</html>
