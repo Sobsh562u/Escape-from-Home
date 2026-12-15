@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1115">
+<title>打砖块 · 逃家游戏厅</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100dvh;background:radial-gradient(900px 520px at 50% -10%,#1c2740,#0f1115 62%);color:#e7e9f2;
+       font:14px/1.5 -apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+       display:flex;flex-direction:column;align-items:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
+  header{width:100%;max-width:520px;display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+  h1{font-size:19px;margin:0}
+  .stats{margin-left:auto;display:flex;gap:14px;font-size:12px;opacity:.8}
+  .stats b{font-size:15px;color:#7fd0ff}
+  .wrap{position:relative;width:100%;max-width:520px}
+  canvas{width:100%;display:block;border-radius:14px;background:#101620;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+           background:rgba(8,11,16,.82);border-radius:14px;backdrop-filter:blur(4px);text-align:center;padding:18px}
+  .overlay h2{margin:0;font-size:20px}
+  .overlay p{margin:0;opacity:.75;font-size:13px;line-height:1.6}
+  .btn{border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(135deg,#4f9cff,#7c5cff);cursor:pointer}
+  footer{margin-top:14px;font-size:12px;opacity:.5;text-align:center}
+  footer a{color:#8fa5ff}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧱 打砖块</h1>
+  <div class="stats"><div><b id="score">0</b> 分</div><div><b id="life">❤❤❤</b></div><div>最佳 <b id="best">0</b></div></div>
+</header>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="overlay" id="ov">
+    <h2 id="ovT">准备好了吗</h2>
+    <p id="ovD">手指在屏幕上左右拖，或者按 ← → 控制挡板。<br>打完所有砖块过关，掉球三次就结束。</p>
+    <button class="btn" id="start">开始</button>
+  </div>
+</div>
+<footer>自写小游戏 · AGPL-3.0 · <a href="/games/">← 回游戏厅</a></footer>
+<script>
+(() => {
+  const c = document.getElementById('c'), ctx = c.getContext('2d');
+  const els = {score: document.getElementById('score'), life: document.getElementById('life'), best: document.getElementById('best')};
+  const ov = document.getElementById('ov'), ovT = document.getElementById('ovT'), ovD = document.getElementById('ovD'), btn = document.getElementById('start');
+
+  let W = 0, H = 0, dpr = 1;
+  let paddle, ball, bricks, score, lives, running, won, cols = 6, rows = 4, keys = {};
+
+  const bestKey = 'efh-breakout-best';
+  els.best.textContent = localStorage.getItem(bestKey) || 0;
+
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 3);
+    const w = c.clientWidth || 400;
+    const h = Math.min(Math.round(w * 1.18), Math.round((innerHeight - 190) * 1));
+    W = Math.round(w * dpr); H = Math.round(h * dpr);
+    c.style.height = h + 'px'; c.height = H; c.width = W;
+    if (!paddle) reset(); else layoutBricks();
+    draw();
+  }
+
+  function reset() {
+    paddle = {w: W * 0.22, h: H * 0.022, x: (W - W*0.22) / 2, y: H * 0.92, speed: W * 0.009};
+    ball = {r: Math.max(6, W * 0.016), x: W / 2, y: paddle.y - W * 0.05, vx: W * 0.0055, vy: -W * 0.0072};
+    score = 0; lives = 3; won = false; running = false;
+    els.score.textContent = 0; els.life.textContent = '❤❤❤';
+    layoutBricks();
+  }
+
+  function layoutBricks() {
+    const pad = W * 0.02, bw = (W - pad * (cols + 1)) / cols, bh = H * 0.045, top = H * 0.08;
+    bricks = [];
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+      bricks.push({x: pad + k * (bw + pad), y: top + r * (bh + H * 0.012), w: bw, h: bh,
+                   hue: 205 + r * 30, alive: true});
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#101620'; ctx.fillRect(0, 0, W, H);
+    // 砖块
+    bricks?.forEach(b => {
+      if (!b.alive) return;
+      ctx.fillStyle = `hsl(${b.hue} 80% 58%)`;
+      ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, W * 0.008); ctx.fill();
+    });
+    // 挡板
+    ctx.fillStyle = '#8fd6ff';
+    ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, paddle.h / 2); ctx.fill();
+    // 球
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function hitBrick() {
+    for (const b of bricks) {
+      if (!b.alive) continue;
+      if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+        b.alive = false; score += 10; els.score.textContent = score;
+        // 判断从哪面撞进来
+        const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+        const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+        if (overlapY < overlapX) ball.vy = -ball.vy; else ball.vx = -ball.vx;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function loseBall() {
+    lives--; els.life.textContent = '❤'.repeat(Math.max(0, lives));
+    if (lives <= 0) return over(false);
+    ball.x = W / 2; ball.y = paddle.y - W * 0.06; ball.vx = W * 0.0055 * (Math.random() > .5 ? 1 : -1); ball.vy = -W * 0.0072;
+    running = false; ovShow('还剩 ' + lives + ' 条命', '点继续接着打', '继续');
+  }
+
+  function over(win) {
+    running = false;
+    const best = +(localStorage.getItem(bestKey) || 0);
+    if (score > best) { localStorage.setItem(bestKey, score); els.best.textContent = score; }
+    ovShow(win ? '通关 🎉' : '掉光了 💥', `这局 ${score} 分${win ? '，全砖清空' : ''}`, '再来一局');
+  }
+
+  function ovShow(t, d, b) { ovT.textContent = t; ovD.innerHTML = d; btn.textContent = b; ov.style.display = 'flex'; }
+
+  function start() {
+    ov.style.display = 'none';
+    if (!paddle || (won === false && lives <= 0)) reset();
+    running = true;
+    loop();
+  }
+
+  let last = 0;
+  function loop(ts = 0) {
+    if (!running) return;
+    const dt = Math.min(1, (ts - last) / 16.67) || 1; last = ts;
+    // 键盘
+    if (keys.left) paddle.x -= paddle.speed * dt;
+    if (keys.right) paddle.x += paddle.speed * dt;
+    paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+    // 球
+    ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+    if (ball.x - ball.r < 0) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+    if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
+    if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+    // 挡板碰撞
+    if (ball.vy > 0 && ball.y + ball.r > paddle.y && ball.y + ball.r < paddle.y + paddle.h + ball.r &&
+        ball.x > paddle.x - ball.r && ball.x < paddle.x + paddle.w + ball.r) {
+      ball.y = paddle.y - ball.r - 1;
+      const rel = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+      const sp = Math.hypot(ball.vx, ball.vy) * 1.02;
+      const ang = rel * 1.0;
+      ball.vx = Math.sin(ang) * sp; ball.vy = -Math.abs(Math.cos(ang) * sp);
+    }
+    if (ball.y - ball.r > H) { loseBall(); draw(); return; }
+    if (hitBrick()) {}
+    if (bricks.every(b => !b.alive)) { won = true; return over(true); }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // 输入
+  addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = 1; if (e.key === 'ArrowRight' || e.key === 'd') keys.right = 1; });
+  addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = 0; if (e.key === 'ArrowRight' || e.key === 'd') keys.right = 0; });
+  function movePaddle(clientX) {
+    const rect = c.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * W;
+    paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w / 2));
+  }
+  c.addEventListener('touchmove', e => { e.preventDefault(); movePaddle(e.touches[0].clientX); }, {passive: false});
+  c.addEventListener('touchstart', e => { movePaddle(e.touches[0].clientX); }, {passive: true});
+  c.addEventListener('mousemove', e => { if (running) movePaddle(e.clientX); });
+  btn.addEventListener('click', start);
+  addEventListener('resize', resize);
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); return this; };
+  }
+  resize(); reset(); draw();
+})();
+</script>
+</body>
+</html>
