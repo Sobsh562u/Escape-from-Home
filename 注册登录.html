@@ -440,6 +440,26 @@ document.getElementById('form').addEventListener('submit', function(e){
     notice('bad', '连不上服务端，检查下网络。');
   });
 });
+
+/* 防页面被顶掉：hCaptcha 在部分手机浏览器里会把整页重载，这一下填的东西就没了。
+   这里只把「玩家名」和「邮箱」存进 sessionStorage，刷新回来自动填回；密码绝不存。 */
+(function(){
+  var N = document.getElementById('name');
+  var E = document.getElementById('email');
+  var K = 'ehq_reg_draft_v1';
+  function save(){
+    try{
+      sessionStorage.setItem(K, JSON.stringify({ n: N ? N.value : '', e: E ? E.value : '' }));
+    }catch(err){}
+  }
+  try{
+    var d = JSON.parse(sessionStorage.getItem(K) || '{}');
+    if (N && d.n && !N.value) N.value = d.n;
+    if (E && d.e && !E.value) E.value = d.e;
+  }catch(err){}
+  if (N) N.addEventListener('input', save);
+  if (E) E.addEventListener('input', save);
+})();
 </script>
 </body>
 </html>
