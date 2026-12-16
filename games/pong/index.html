@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乒乓球 · 逃家小游戏</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+background:#0e1117;color:#e6ecf5;padding:12px}
+h1{margin:0 0 10px;font-size:19px;letter-spacing:2px;font-weight:600}
+#wrap{position:relative;width:min(96vw,420px)}
+canvas{width:100%;border-radius:12px;background:#161b26;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 1px #232c3d;touch-action:none}
+.hud{display:flex;justify-content:space-between;width:min(96vw,420px);font-size:14px;color:#93a3bd;margin-bottom:8px}
+.hud b{color:#ffd76a}
+.note{margin-top:12px;font-size:12px;color:#69769;text-align:center;line-height:1.7}
+a{color:#8fb6ff;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>乒 乓 球</h1>
+<div class="hud"><span>你 <b id="me">0</b></span><span>先到 7 分</span><span>电脑 <b id="ai">0</b></span></div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<div class="note">手指在屏幕上下滑动控制，电脑用 W/S 或方向键（↑↓）<br><a href="../../index.html">← 回小游戏</a></div>
+
+<script>
+(function(){
+  const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  const meEl=document.getElementById('me'), aiEl=document.getElementById('ai');
+  let W=420,H=560;
+  const paddle={w:12,h:88,x:0,y:0,target:0};
+  const rival={w:12,h:88,x:0,y:0,speed:0.14};
+  const ball={x:0,y:0,vx:0,vy:0,r:9};
+  let meScore=0, aiScore=0, running=true;
+
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    W=cv.clientWidth; H=Math.round(W*4/3);
+    cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    paddle.x=18; rival.x=W-18-rival.w;
+    if(paddle.y===0) paddle.y=H/2-paddle.h/2;
+    if(rival.y===0) rival.y=H/2-rival.h/2;
+  }
+
+  function reset(dir){
+    ball.x=W/2; ball.y=H/2; ball.r=9;
+    const sp=Math.min(6.2,4.4+Math.max(meScore,aiScore)*0.25);
+    ball.vx=sp*(dir||(Math.random()<.5?-1:1));
+    ball.vy=(Math.random()*2-1)*sp*0.6;
+  }
+
+  window.addEventListener('resize',()=>{resize();});
+  resize(); reset();
+
+  function pointerY(e){
+    const rect=cv.getBoundingClientRect();
+    const y=(e.touches?e.touches[0].clientY:e.clientY)-rect.top;
+    paddle.target=y;
+  }
+  cv.addEventListener('pointermove',e=>{ e.preventDefault(); pointerY(e); });
+  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); pointerY(e); });
+  cv.addEventListener('touchmove',e=>{ e.preventDefault(); pointerY(e); },{passive:false});
+
+  const keys={};
+  window.addEventListener('keydown',e=>{ keys[e.key]=true; if(['ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault(); });
+  window.addEventListener('keyup',e=>{ keys[e.key]=false; });
+
+  function step(){
+    // 玩家挡板跟随手指 / 键盘
+    let ky=0;
+    if(keys['ArrowUp']||keys['w']||keys['W']) ky=-7;
+    if(keys['ArrowDown']||keys['s']||keys['S']) ky=7;
+    if(ky) paddle.y+=ky;
+    if(paddle.target) paddle.y += (paddle.target-paddle.h/2-paddle.y)*0.22;
+    paddle.target=0;
+    paddle.y=Math.max(0,Math.min(H-paddle.h,paddle.y));
+
+    // 电脑挡板追球
+    const center=rival.y+rival.h/2;
+    rival.y += (ball.y-center)*rival.speed;
+    rival.y=Math.max(0,Math.min(H-rival.h,rival.y));
+
+    // 球
+    ball.x+=ball.vx; ball.y+=ball.vy;
+    if(ball.y-ball.r<0){ ball.y=ball.r; ball.vy*=-1; }
+    if(ball.y+ball.r>H){ ball.y=H-ball.r; ball.vy*=-1; }
+
+    // 左右挡板碰撞
+    if(ball.vx<0 && ball.x-ball.r<paddle.x+paddle.w && ball.y>paddle.y && ball.y<paddle.y+paddle.h){
+      ball.x=paddle.x+paddle.w+ball.r; ball.vx*=-1.06;
+      ball.vy+=((ball.y-(paddle.y+paddle.h/2))/(paddle.h/2))*1.6;
+    }
+    if(ball.vx>0 && ball.x+ball.r>rival.x && ball.y>rival.y && ball.y<rival.y+rival.h){
+      ball.x=rival.x-ball.r; ball.vx*=-1.06;
+      ball.vy+=((ball.y-(rival.y+rival.h/2))/(rival.h/2))*1.6;
+    }
+
+    // 限速
+    const max=9;
+    if(Math.abs(ball.vy)>max) ball.vy=Math.sign(ball.vy)*max;
+    if(Math.abs(ball.vx)>max) ball.vx=Math.sign(ball.vx)*max;
+
+    // 得分
+    if(ball.x+ball.r<0){ aiScore++; aiEl.textContent=aiScore; reset(1); }
+    if(ball.x-ball.r>W){ meScore++; meEl.textContent=meScore; reset(-1); }
+
+    // 结束
+    if(meScore>=7||aiScore>=7){ running=false; setTimeout(()=>{
+      alert(meScore>=7?'你赢了！'+meScore+':'+aiScore:'电脑赢了 '+meScore+':'+aiScore);
+      meScore=0; aiScore=0; meEl.textContent='0'; aiEl.textContent='0'; running=true; reset();
+    },500); }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // 中线
+    ctx.strokeStyle='rgba(120,145,180,.35)'; ctx.setLineDash([8,10]); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.fillStyle='#5b9cff'; ctx.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);
+    ctx.fillStyle='#ff7a7a'; ctx.fillRect(rival.x,rival.y,rival.w,rival.h);
+
+    ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+    ctx.fillStyle='#ffe27a'; ctx.fill();
+    ctx.shadowColor='#ffe27a'; ctx.shadowBlur=12; ctx.fill(); ctx.shadowBlur=0;
+  }
+
+  function loop(){
+    if(running) step();
+    draw();
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

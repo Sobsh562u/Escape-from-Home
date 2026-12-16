@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>打地鼠 · 逃家小游戏</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+background:radial-gradient(circle at 50% 0%,#2b3a55,#12161f 70%);color:#e8ecf3;padding:16px}
+h1{margin:0 0 6px;font-size:20px;letter-spacing:2px;font-weight:600;color:#d9e2f0}
+.bar{display:flex;gap:14px;font-size:14px;color:#9fb0c8;margin-bottom:14px}
+.bar b{color:#7ee0a1;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(92vw,360px)}
+.hole{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3b4a63,#1b2230);
+box-shadow:inset 0 8px 16px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);cursor:pointer;overflow:hidden}
+.mole{position:absolute;left:50%;top:50%;width:72%;height:72%;transform:translate(-50%,-50%) scale(.2);
+border-radius:50% 50% 44% 44%;background:radial-gradient(circle at 50% 26%,#f0b27a,#b9784a 70%);
+opacity:0;transition:transform .12s ease-out,opacity .12s;display:flex;align-items:center;justify-content:center;
+font-size:26px;user-select:none}
+.mole.up{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:700;color:#ffe27a;
+font-size:20px;opacity:0;pointer-events:none;animation:none}
+.hit.show{animation:fly .5s forwards}
+@keyframes fly{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-140%)}}
+.btn{margin-top:16px;padding:11px 26px;border:0;border-radius:999px;cursor:pointer;font-size:15px;
+background:linear-gradient(180deg,#4f8cff,#2f6ae0);color:#fff;font-weight:600;letter-spacing:1px;
+box-shadow:0 6px 14px rgba(47,106,224,.35)}
+.btn:active{transform:translateY(1px)}
+.note{margin-top:14px;font-size:12px;color:#6d7d95;text-align:center;line-height:1.7}
+a{color:#8fb6ff;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>打 地 鼠</h1>
+<div class="bar">
+  <span>得分 <b id="score">0</b></span>
+  <span>剩余 <b id="time">30</b>s</span>
+  <span>最佳 <b id="best">0</b></span>
+</div>
+<div class="grid" id="grid"></div>
+<button class="btn" id="start">开始游戏</button>
+<div class="note">点地鼠得分，30 秒一场｜手机触屏、电脑点击都行<br><a href="../../index.html">← 回小游戏</a></div>
+
+<script>
+(function(){
+  const holes=9, grid=document.getElementById('grid');
+  const scoreEl=document.getElementById('score'), timeEl=document.getElementById('time'), bestEl=document.getElementById('best');
+  const startBtn=document.getElementById('start');
+  const KEY='taojia_whack_best';
+  let score=0, left=30, timer=null, spawner=null, active=-1, running=false;
+
+  const cells=[];
+  for(let i=0;i<holes;i++){
+    const hole=document.createElement('div');
+    hole.className='hole';
+    const mole=document.createElement('div');
+    mole.className='mole'; mole.textContent='🐹';
+    const hit=document.createElement('div');
+    hit.className='hit';
+    hole.appendChild(mole); hole.appendChild(hit);
+    hole.addEventListener('pointerdown',()=>whack(i));
+    grid.appendChild(hole);
+    cells.push({hole,mole,hit});
+  }
+
+  function showBest(){
+    let b=0; try{b=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+    bestEl.textContent=b;
+  }
+  showBest();
+
+  function whack(i){
+    if(!running||i!==active) return;
+    active=-1; score+=1; scoreEl.textContent=score;
+    const c=cells[i];
+    c.mole.classList.remove('up');
+    c.hit.textContent='+1'; c.hit.classList.remove('show');
+    void c.hit.offsetWidth; c.hit.classList.add('show');
+  }
+
+  function spawn(){
+    if(!running) return;
+    cells.forEach(c=>c.mole.classList.remove('up'));
+    active=Math.floor(Math.random()*holes);
+    cells[active].mole.classList.add('up');
+    const stay=Math.max(320,760-score*12);
+    spawner=setTimeout(()=>{
+      if(active>-1){cells[active].mole.classList.remove('up'); active=-1;}
+      spawn();
+    },stay+80);
+  }
+
+  function tick(){
+    left-=1; timeEl.textContent=left;
+    if(left<=0) end();
+  }
+
+  function start(){
+    if(running) return;
+    running=true; score=0; left=30; active=-1;
+    scoreEl.textContent='0'; timeEl.textContent='30';
+    startBtn.textContent='进行中…'; startBtn.disabled=true;
+    timer=setInterval(tick,1000);
+    spawn();
+  }
+
+  function end(){
+    running=false; clearInterval(timer); clearTimeout(spawner);
+    cells.forEach(c=>c.mole.classList.remove('up')); active=-1;
+    startBtn.textContent='再来一局'; startBtn.disabled=false;
+    let b=0; try{b=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+    if(score>b){ b=score; try{localStorage.setItem(KEY,String(score))}catch(e){} }
+    bestEl.textContent=b;
+    setTimeout(()=>alert('本局得分：'+score+'\n最佳成绩：'+b),60);
+  }
+
+  startBtn.addEventListener('click',start);
+  document.addEventListener('keydown',e=>{
+    const n=parseInt(e.key,10);
+    if(n>=1&&n<=9) whack(n-1);
+    if(e.key==='Enter'&&!running) start();
+  });
+})();
+</script>
+</body>
+</html>

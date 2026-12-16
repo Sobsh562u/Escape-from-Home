@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>数字华容道 · 逃家小游戏</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+background:radial-gradient(circle at 50% 0%,#2a2f4a,#11131c 70%);color:#e9edf5;padding:16px}
+h1{margin:0 0 6px;font-size:20px;letter-spacing:2px;font-weight:600}
+.bar{display:flex;gap:16px;font-size:14px;color:#9aa8c2;margin-bottom:14px}
+.bar b{color:#8fd0ff;font-variant-numeric:tabular-nums}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(92vw,340px)}
+.tile{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;
+font-size:26px;font-weight:700;cursor:pointer;user-select:none;
+background:linear-gradient(180deg,#3a4a6b,#26314a);color:#dce6f8;
+box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+transition:transform .1s,background .15s}
+.tile:active{transform:scale(.96)}
+.tile.empty{background:transparent;box-shadow:none;cursor:default}
+.tile.done{background:linear-gradient(180deg,#3f7d5c,#2c5c43);color:#c9f5da}
+.btn{margin-top:16px;padding:11px 26px;border:0;border-radius:999px;cursor:pointer;font-size:15px;
+background:linear-gradient(180deg,#5b8cff,#3363e0);color:#fff;font-weight:600;letter-spacing:1px}
+.note{margin-top:14px;font-size:12px;color:#6b7894;text-align:center;line-height:1.7}
+a{color:#8fb6ff;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>数字华容道</h1>
+<div class="bar">
+  <span>步数 <b id="moves">0</b></span>
+  <span>用时 <b id="time">0</b>s</span>
+  <span>最佳 <b id="best">—</b></span>
+</div>
+<div class="board" id="board"></div>
+<button class="btn" id="shuffle">重新打乱</button>
+<div class="note">点相邻的数字，把它挪到空格里，按 1→8 排好就赢<br><a href="../../index.html">← 回小游戏</a></div>
+
+<script>
+(function(){
+  const board=document.getElementById('board');
+  const movesEl=document.getElementById('moves'), timeEl=document.getElementById('time'), bestEl=document.getElementById('best');
+  const KEY='taojia_puzzle_best_moves';
+  let tiles=[1,2,3,4,5,6,7,8,0]; // 0 表示空
+  let moves=0, sec=0, timer=null, started=false, solved=false;
+
+  function render(){
+    board.innerHTML='';
+    tiles.forEach((v,idx)=>{
+      const d=document.createElement('div');
+      d.className='tile'+(v===0?' empty':'')+(!solved&&v===idx+1?' done':'');
+      d.textContent=v===0?'':v;
+      d.addEventListener('pointerdown',()=>move(idx));
+      board.appendChild(d);
+    });
+    movesEl.textContent=moves; timeEl.textContent=sec;
+  }
+
+  function showBest(){
+    let b=null; try{b=localStorage.getItem(KEY)}catch(e){}
+    bestEl.textContent=b?b+' 步':'—';
+  }
+  showBest();
+
+  function canMove(idx){
+    const blank=tiles.indexOf(0);
+    const r1=Math.floor(idx/3), c1=idx%3, r2=Math.floor(blank/3), c2=blank%3;
+    return Math.abs(r1-r2)+Math.abs(c1-c2)===1;
+  }
+
+  function move(idx){
+    if(solved||!canMove(idx)) return;
+    const blank=tiles.indexOf(0);
+    tiles[blank]=tiles[idx]; tiles[idx]=0; moves+=1;
+    if(!started){ started=true; timer=setInterval(()=>{sec+=1;timeEl.textContent=sec;},1000); }
+    render();
+    if(checkWin()) win();
+  }
+
+  function checkWin(){
+    for(let i=0;i<8;i++) if(tiles[i]!==i+1) return false;
+    return tiles[8]===0;
+  }
+
+  function win(){
+    solved=true; clearInterval(timer); render();
+    let best=null; try{best=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+    if(!best||moves<best){ best=moves; try{localStorage.setItem(KEY,String(moves))}catch(e){} }
+    bestEl.textContent=best+' 步';
+    setTimeout(()=>alert('拼好了！\n步数：'+moves+'\n用时：'+sec+' 秒'),80);
+  }
+
+  function shuffle(){
+    // 用合法走法打乱，保证一定可解
+    tiles=[1,2,3,4,5,6,7,8,0]; solved=false; moves=0; sec=0; started=false;
+    clearInterval(timer);
+    for(let k=0;k<300;k++){
+      const blank=tiles.indexOf(0);
+      const neigh=[];
+      const r=Math.floor(blank/3), c=blank%3;
+      if(r>0) neigh.push(blank-3); if(r<2) neigh.push(blank+3);
+      if(c>0) neigh.push(blank-1); if(c<2) neigh.push(blank+1);
+      const pick=neigh[Math.floor(Math.random()*neigh.length)];
+      tiles[blank]=tiles[pick]; tiles[pick]=0;
+    }
+    if(checkWin()) return shuffle();
+    render();
+  }
+
+  document.getElementById('shuffle').addEventListener('click',shuffle);
+  shuffle();
+})();
+</script>
+</body>
+</html>
