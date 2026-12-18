@@ -4440,12 +4440,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var pw = window.prompt("这份云存档带密码，输入导出时设的密码：", "");
       if (pw === null) { line("取消了。", "day"); return; }
       decryptSave(pack, pw.trim()).then(function (real) {
-        if (applyPack(real)) line("密码正确，云端存档拉回来了，接着玩。", "good");
+        if (applyPack(real, "cloud")) line("密码正确，云端存档拉回来了，接着玩（外来存档，本局不上榜）。", "good");
         else line("存档内容不对（缺难度或天数）。", "bad");
       }).catch(function () { line("密码不对，或者这份存档被改坏了。", "bad"); });
       return;
     }
-    if (applyPack(pack)) line("云端存档拉回来了，接着玩。", "good");
+    if (applyPack(pack, "cloud")) line("云端存档拉回来了，接着玩（外来存档，本局不上榜）。", "good");
     else line("存档内容不对（缺难度或天数）。", "bad");
   }
 
@@ -4636,7 +4636,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
   }
 
-  function applyPack(pack) {
+  function applyPack(pack, src) {
     if (!pack || !MODES[pack.mode]) return false;
     if (typeof pack.day !== "number" || typeof pack.hp !== "number") return false;
     var mode = pack.mode;
@@ -4665,7 +4665,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     state.log = logs.slice(-200);
     state.log.forEach(function (it) { renderLine(it.t, it.c); });
     renderLine("（已导入存档包 · " + state.cfg.label + " · 第 " + state.day + " 天 · 血条 " + state.hp + " / " + state.cfg.max + "）", "day");
-    renderLine(pack.packTag === PACK_TAG ? "（这是从游戏里导出的存档包，属于外来存档，本局不上榜）" : "（这个包没有官方导出标记，按外来存档处理，本局不上榜）", "bad");
+    renderLine(src === "cloud"
+      ? "（这是从云端存档恢复的数据，按外来存档处理，本局不上榜）"
+      : (pack.packTag === PACK_TAG
+          ? "（这是从游戏里导出的存档包，属于外来存档，本局不上榜）"
+          : "（这个包没有官方导出标记，按外来存档处理，本局不上榜）"), "bad");
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
       b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false");
     });
