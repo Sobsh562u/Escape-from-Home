@@ -1723,11 +1723,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     lsSet("ehq_name", d.name);
     if (d.client_id) lsSet("ehq_cid", d.client_id);
     lsSet("ehq_pid", d.player_id);
+    if (d.token) lsSet("ehq_token", d.token);
     lsSet("ehq_reg", "1");
     showMe();
   }
 
   function msg(t) { els.lbMsg.textContent = t; }
+
+  function myToken() { return lsGet("ehq_token") || ""; }
 
   function showMe() {
     if (els.lbDel) els.lbDel.hidden = !isReg();
@@ -1843,18 +1846,26 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   /* 429 是被服务器限流：读 Retry-After 倒计时，本局成绩留住，到点自动重投一次 */
-  function postScore(body, tries) {
-    var url = SB_URL.replace("/scores", "/rpc/submit_score_v2");
+  function postScore(body, tries, useV2) {
+    /* 有登录令牌就走带校验的 v3；v3 还没在库里建的时候自动退回 v2 */
+    var tok = useV2 ? "" : myToken();
+    var url = SB_URL.replace("/scores", tok ? "/rpc/submit_score_v3" : "/rpc/submit_score_v2");
+    var payload = body;
+    if (tok) {
+      payload = {};
+      for (var k in body) if (Object.prototype.hasOwnProperty.call(body, k)) payload[k] = body[k];
+      payload.p_token = tok;
+    }
     if (HCAP_EDGE) {
       var tk = hcapToken();
       if (!tk) { line("先去「排行榜」面板把上面的人机验证过一下，再提交这一局的成绩。", "day"); return; }
-      body.p_captcha = tk;
+      payload.p_captcha = tk;
       url = SB_EDGE;
     }
     fetch(url, {
       method: "POST",
       headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify(payload)
     }).then(function (res) {
       if (res.status === 429) {
         var w = parseInt(res.headers.get("Retry-After"), 10);
@@ -1869,18 +1880,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return res.json().catch(function () { return null; });
     }).then(function (r) {
       if (r && typeof r.__limited === "number") {
-        cooldownLine(r.__limited, tries < 1 ? function () { postScore(body, tries + 1); } : null);
+        cooldownLine(r.__limited, tries < 1 ? function () { postScore(body, tries + 1, useV2); } : null);
         return;
       }
       if (r && r.__err) { line("榜单服务器出错：" + httpErrText(r.__err) + "，这局先没上传。", "day"); return; }
       if (r && r.__gone) { line("榜单提交接口已被永久停用（410），这局没上传。", "day"); return; }
       if (r && r.__denied) { line("提交被拒：" + httpErrText(r.__denied) + "，这局没上传。", "day"); return; }
       if (r && (r.__missing || r.code === "PGRST202")) {
+        if (tok) { postScore(body, 0, true); return; }
         if (!RESUB_DONE) { RESUB_DONE = true; legacySubmit(body); }
         else line("榜单接口暂时不可用，这局先没上传，稍后再试。", "day");
         return;
       }
       if (!r || !r.ok) {
+        if (r && r.reason === "token_mismatch") {
+          line("这局没上榜：登录令牌失效了。点「排行榜」重新登录一次，拿到新令牌再跑一局。", "day");
+          return;
+        }
         if (r && r.reason === "account_mismatch") {
           line("这局没上榜：" + (r.msg || "账号对不上") + "。点「排行榜」重新登录一次，再用登录状态跑一局就能上榜。", "day");
           return;
@@ -1947,7 +1963,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会", computer: "计算机" };
 
   function lbUrl() {
-    var q = SB_URL.replace("/scores", "/scores_public") + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
+    var q = SB_URL.replace("/scores", "/leaderboard_all") + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
     if (LB_FILTER) q += "&mode=eq." + LB_FILTER;
     return q;
   }
@@ -1959,7 +1975,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     loadBoard();
   }
 
-  /* 只读视图 scores_public 还没建时，退回直接读 scores（只取公开列，不碰 client_id） */
+  /* 读榜视图没建/没授权时，退回直接读 scores（只取白名单列，不碰 client_id） */
   function lbFallbackUrl() {
     var q = SB_URL + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
     if (LB_FILTER) q += "&mode=eq." + LB_FILTER;
