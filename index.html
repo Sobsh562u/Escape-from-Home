@@ -1873,8 +1873,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (r && r.__err) { line("榜单服务器出错：" + httpErrText(r.__err) + "，这局先没上传。", "day"); return; }
       if (r && r.__gone) { line("榜单提交接口已被永久停用（410），这局没上传。", "day"); return; }
       if (r && r.__denied) { line("提交被拒：" + httpErrText(r.__denied) + "，这局没上传。", "day"); return; }
-      if (r && (r.__missing || r.code === "PGRST202")) { legacySubmit(body); return; }
-      if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "网络问题"), "day"); return; }
+      if (r && (r.__missing || r.code === "PGRST202")) {
+        if (!RESUB_DONE) { RESUB_DONE = true; legacySubmit(body); }
+        else line("榜单接口暂时不可用，这局先没上传，稍后再试。", "day");
+        return;
+      }
+      if (!r || !r.ok) {
+        if (r && r.reason === "account_mismatch") {
+          line("这局没上榜：" + (r.msg || "账号对不上") + "。点「排行榜」重新登录一次，再用登录状态跑一局就能上榜。", "day");
+          return;
+        }
+        line("这局没上榜：" + ((r && r.msg) || "网络问题"), "day"); return;
+      }
+      RESUB_DONE = false;
       if (r.updated) {
         line("上榜了：" + r.days + " 天 · " + r.stations + " 站（榜上只留你最好的一条）", "day");
         if (r.verified === false) line("（这局的数据超出正常范围，先标成待核，不进榜前。）", "day");
@@ -1883,12 +1894,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }).catch(function () { line("榜单连不上，这局先没上传。", "day"); });
   }
 
-  /* 新版函数还没部署到数据库时，退回旧的 submit_score，别让成绩彻底跑丢 */
+  var RESUB_DONE = false;
+
+  /* 旧 submit_score 已被数据库撤权（42501 permission denied），不再调用。
+     局号缺失时（开局签号失败 / 刷新页面 / 断网）现场补签一个，再走 submit_score_v2 提交。 */
   function legacySubmit(body) {
-    fetch(SB_URL.replace("/scores", "/rpc/submit_score"), {
+    RESUB_DONE = true;
+    if (!body || !body.p_client_id) { line("这局没上榜：缺少玩家标识，请重新登录。", "day"); return; }
+    fetch(SB_URL.replace("/scores", "/rpc/start_run"), {
       method: "POST",
       headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
+      body: JSON.stringify({ p_client_id: body.p_client_id, p_mode: body.p_mode })
+    }).then(function (res) { return res.json().catch(function () { return null; }); }).then(function (r) {
+      if (!r || !r.run_id) { line("局号签不出来，这局没上传。", "day"); return; }
+      postScore({
+        p_run_id: r.run_id,
         p_name: body.p_name,
         p_client_id: body.p_client_id,
         p_mode: body.p_mode,
@@ -1896,23 +1916,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         p_days: body.p_days,
         p_stations: body.p_stations,
         p_money: body.p_money
-      })
-    }).then(function (res) {
-      if (res.status === 404 || res.status === 410) return { __gone: res.status };
-      if (res.status === 401 || res.status === 403) return { __goneDenied: res.status };
-      if (res.status === 429) {
-        var w = parseInt(res.headers.get("Retry-After"), 10);
-        if (!w || isNaN(w) || w < 0) w = 30;
-        return { __limited: Math.min(w, 900) };
-      }
-      return res.json().catch(function () { return null; });
-    }).then(function (r) {
-      if (r && r.__gone) { line("旧版提交接口已不可用（" + r.__gone + "），这局成绩没上传。", "day"); return; }
-      if (r && r.__goneDenied) { line("旧版提交接口已被停用（" + httpErrText(r.__goneDenied) + "），这局成绩没上传。", "day"); return; }
-      if (r && typeof r.__limited === "number") { cooldownLine(r.__limited, null); return; }
-      if (!r || !r.ok) { line("这局没上榜：" + ((r && r.msg) || "榜单接口未就绪"), "day"); return; }
-      if (r.updated) line("上榜了（旧接口）：" + r.days + " 天 · " + r.stations + " 站", "day");
-      else line("这局没超过你的最好成绩（" + r.days + " 天 · " + r.stations + " 站），榜上不变。", "day");
+      }, 0);
     }).catch(function () { line("榜单连不上，这局先没上传。", "day"); });
   }
 
