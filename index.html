@@ -1475,7 +1475,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         hp: state.hp, day: state.day, over: state.over, log: state.log,
         money: state.money || 0, stage: state.stage || 0, paper: state.paperUsed ? 1 : 0, shield: state.shield ? 1 : 0,
         items: state.items || {}, lampUses: state.lampUses || 0, coinPaid: state.coinPaid ? 1 : 0,
-        pbankSec: state.pbankSec || 0, fireActive: state.fireActive ? 1 : 0, fireDay: state.fireDay || 0, fireDays: state.fireDays || 0
+        pbankSec: state.pbankSec || 0, fireActive: state.fireActive ? 1 : 0, fireDay: state.fireDay || 0, fireDays: state.fireDays || 0,
+        cheat: state.cheat ? 1 : 0
       }));
     } catch (e) {}
   }
@@ -1608,6 +1609,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       state.stage = saved.stage || 0;
       state.loop = saved.loop || 1;
       state.paperUsed = !!saved.paper;
+      if (saved.cheat) state.cheat = true;
       state.shield = !!saved.shield;
       state.items = saved.items || {};
       state.lampUses = saved.lampUses || 0;
@@ -1779,7 +1781,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function submitScore(endingId) {
     if (state.cheat) {
-      line("这局用过作者模式，按规矩不上榜。", "day");
+      line("这局用过作者模式或导入过外来存档，按规矩不上榜。", "day");
       return;
     }
     if (typeof MOD_ACTIVE !== "undefined" && MOD_ACTIVE) {
@@ -4232,10 +4234,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   });
 
   // ===== 存档包：导出 / 导入 =====
+  var PACK_TAG = "EFH-EXPORT-V2";
+
   function buildPack() {
     return {
       game: "逃家游戏 Escape from Home 网页版",
       packVersion: 2,
+      packTag: PACK_TAG,
       mode: state.mode,
       modeLabel: state.cfg.label,
       day: state.day,
@@ -4634,6 +4639,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (state.hp <= 0) state.hp = 1;
     state.money = (typeof pack.money === "number") ? pack.money : 0;
     state.stage = (typeof pack.stage === "number") ? pack.stage : 0;
+    /* 外来存档：带导出标记的包、或根本没标记的包，天数都不是本机跑出来的，一律不上榜 */
+    state.cheat = true;
     els.log.innerHTML = "";
     els.jump.classList.remove("show");
     els.note.textContent = state.cfg.note;
@@ -4642,6 +4649,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     state.log = logs.slice(-200);
     state.log.forEach(function (it) { renderLine(it.t, it.c); });
     renderLine("（已导入存档包 · " + state.cfg.label + " · 第 " + state.day + " 天 · 血条 " + state.hp + " / " + state.cfg.max + "）", "day");
+    renderLine(pack.packTag === PACK_TAG ? "（这是从游戏里导出的存档包，属于外来存档，本局不上榜）" : "（这个包没有官方导出标记，按外来存档处理，本局不上榜）", "bad");
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
       b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false");
     });
