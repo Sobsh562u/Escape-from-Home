@@ -2,10 +2,12 @@
 // 两个后端都属于同一套账号（玩家名 + 口令），不碰任何密钥：
 //   官方  cloud-save  —— Supabase 私有 bucket，5MB / 20 个 / 50MB
 //   百度  baidu-save  —— 写玩家自己的网盘 /apps/逃家云存档，单文件 5MB
+//         百度的授权走 baidu-bind（oob 模式，不需要回调地址，玩家粘一串 code 就行）
 
 const BASE = 'https://spvouajdnckiyihhccux.supabase.co/functions/v1';
 const FN = BASE + '/cloud-save';
 const BD = BASE + '/baidu-save';
+const BDB = BASE + '/baidu-bind';
 const APKEY = window.SUPABASE_ANON_KEY || window.__SUPABASE_KEY__ || '';
 
 function headers(player, pwd, slot, zip = true) {
@@ -65,12 +67,34 @@ export const official = {
 export const baidu = {
   id: 'baidu',
   name: '百度网盘',
-  /** 拿授权地址，前端 location.href = r.url */
-  authUrl: (p, w) => call(BD, 'url', p, w, { zip: false }),
+
+  /** 1. 拿授权链接（redirect_uri=oob，不要求应用有回调地址） */
+  oobUrl: (p, w) => call(BDB, 'url', p, w, { zip: false }),
+
+  /** 2. 玩家把百度页面上显示的 code 粘回来 */
+  async bind(p, w, code) {
+    const r = await fetch(`${BDB}?action=bind`, {
+      method: 'POST',
+      headers: { ...headers(p, w, null, false), 'x-code': encodeURIComponent((code || '').trim()) },
+    });
+    try { return await r.json(); } catch { return { ok: false, msg: '服务端返回异常 ' + r.status }; }
+  },
+
+  /** 一步到位：弹窗提示玩家去授权、粘 code、绑定 */
+  async loginFlow(p, w) {
+    const u = await this.oobUrl(p, w);
+    if (!u || !u.ok) return u;
+    window.open(u.url, '_blank', 'noopener');
+    const code = prompt('百度页面上会显示一串 code，复制粘贴到这里：');
+    if (!code) return { ok: false, msg: '已取消' };
+    return this.bind(p, w, code);
+  },
+
   status: (p, w) => call(BD, 'status', p, w, { zip: false }),
   list: (p, w) => call(BD, 'list', p, w, { zip: false }),
   upload: (p, w, slot, zipBlob) => call(BD, 'upload', p, w, { slot, body: zipBlob }),
   remove: (p, w, slot) => call(BD, 'delete', p, w, { slot, zip: false }),
+
   /** 后端把字节直接回给浏览器，不经过百度直链 */
   async pull(p, w, slot) {
     const r = await call(BD, 'download', p, w, { slot });
@@ -78,15 +102,6 @@ export const baidu = {
     if (!r.ok) return { ok: false, msg: '拉回失败 ' + r.status };
     saveBlob(await r.blob(), slot + '.zip');
     return { ok: true, slot, via: 'stream' };
-  },
-  /** 一步到位：没授权先去授权，回来再刷新 */
-  async ensureAuth(p, w) {
-    const s = await call(BD, 'status', p, w, { zip: false });
-    if (s && s.ok) return { ok: true };
-    const a = await call(BD, 'url', p, w, { zip: false });
-    if (!a || !a.ok) return a;
-    location.href = a.url;
-    return { ok: false, redirected: true };
   },
 };
 
