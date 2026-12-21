@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下载 · 陶家游戏</title>
+<meta name="description" content="《逃家游戏》桌面版、离线版与网页版下载。">
+<style>
+  :root{--bg:#0b1020;--panel:#141c34;--panel2:#1b2443;--line:#28325c;
+    --txt:#e9edff;--sub:#8f9bc4;--accent:#4f7cff;--green:#22c55e}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(1000px 500px at 15% -10%,#1d2c60 0,transparent 60%),var(--bg);
+    color:var(--txt);font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    min-height:100vh;display:flex;flex-direction:column}
+  a{color:inherit;text-decoration:none}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;font-size:13.5px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;font-size:15px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  nav .links{display:flex;gap:20px;color:var(--sub)}
+  header{padding:40px 32px 10px;max-width:960px;margin:0 auto;width:100%}
+  h1{font-size:30px;letter-spacing:1px}
+  h1 small{display:block;font-size:14px;font-weight:400;color:var(--sub);letter-spacing:4px;margin-top:8px}
+  main{flex:1;max-width:960px;margin:0 auto;width:100%;padding:14px 32px 56px}
+  .row{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:16px;padding:20px;margin-top:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .row .info{flex:1;min-width:220px}
+  .row h2{font-size:17px;margin-bottom:6px}
+  .row p{font-size:13px;color:var(--sub);line-height:1.8}
+  .row code{background:#0e1530;border:1px solid var(--line);border-radius:8px;padding:3px 8px;
+    font-size:12.5px;color:#a8c0ff;display:inline-block;margin-top:8px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;padding:11px 22px;border-radius:10px;
+    font-size:14px;font-weight:600;white-space:nowrap;transition:.15s}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:400}
+  .meta{font-size:12px;color:#5b6690;margin-top:10px;line-height:1.9}
+  footer{border-top:1px solid var(--line);padding:18px 32px;color:#5b6690;font-size:12px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media(max-width:640px){nav{padding:16px 20px}header{padding:26px 20px 6px}h1{font-size:24px}
+    main{padding:10px 20px 40px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><span class="dot"></span>陶家游戏</div>
+  <div class="links">
+    <a href="/studio/">官网</a>
+    <a href="/">网页版</a>
+  </div>
+</nav>
+
+<header>
+  <h1>下载<small>ESCAPE FROM HOME</small></h1>
+</header>
+
+<main>
+
+  <div class="row">
+    <div class="info">
+      <h2>Windows 桌面版（推荐）</h2>
+      <p>单个 exe，双击即运行，不需要安装 Python 或任何运行库。六种难度全部包含。</p>
+      <div class="meta">v1.0.0 · 244 KB · x64 · 免安装</div>
+    </div>
+    <a class="btn" href="https://github.com/Sobsh562u/Escape-from-Home/releases/download/v1.0.0/EscapeFromHome.exe">下载 exe</a>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>用 winget 装（Windows 10/11）</h2>
+      <p>装了以后可以用 <b>winget upgrade</b> 一键升级新版本。</p>
+      <code>winget install Sobsh562u.EscapeFromHome</code>
+    </div>
+    <a class="btn ghost" href="https://github.com/Sobsh562u/Escape-from-Home/releases/latest">所有版本</a>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>网页版 / 装成桌面应用</h2>
+      <p>不用下载。用 Chrome 或 Edge 打开游戏，地址栏右侧点「安装」图标，就能装到桌面当应用用，离线也能开。</p>
+    </div>
+    <a class="btn ghost" href="/">去玩网页版</a>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>源码</h2>
+      <p>MIT 协议，可以自己改、自己编译。发现问题到仓库开 issue。</p>
+    </div>
+    <a class="btn ghost" href="https://github.com/Sobsh562u/Escape-from-Home">GitHub 仓库</a>
+  </div>
+
+</main>
+
+<footer>
+  <span>© 2026 陶家游戏 · Taokia Games</span>
+  <span>taojia.icu/download</span>
+</footer>
+
+</body>
+</html>
