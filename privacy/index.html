@@ -1,56 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>隐私政策 · 陶家游戏存档</title>
-<style>
-body{margin:0;background:#0f1115;color:#dfe3ea;font:16px/1.8 -apple-system,"Microsoft YaHei",sans-serif}
-.w{max-width:760px;margin:0 auto;padding:46px 22px 90px}
-h1{font-size:25px;margin:0 0 6px}
-.s{color:#8b93a3;font-size:14px;margin-bottom:30px}
-h2{font-size:18px;margin:32px 0 8px;padding-left:9px;border-left:3px solid #4c8dff}
-p,li{color:#c3cad6}ul,ol{padding-left:20px}
-code{background:#1b1f27;padding:2px 5px;border-radius:4px;color:#9ecbff}
-a{color:#6fa8ff;text-decoration:none}
-.n{background:#161a21;border:1px solid #262b36;border-radius:10px;padding:13px 15px;margin:16px 0;color:#a9b3c4;font-size:15px}
-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
-th,td{border:1px solid #262b36;padding:8px 10px;text-align:left;color:#c3cad6}
-th{background:#161a21;color:#dfe3ea}
-footer{margin-top:44px;padding-top:16px;border-top:1px solid #1e232c;color:#79818f;font-size:13px}
-</style>
-</head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隐私政策 · 陶家游戏存档</title>
+<style>body{margin:0;background:#0f1115;color:#dfe3ea;font:16px/1.8 -apple-system,"Microsoft YaHei",sans-serif}.w{max-width:760px;margin:0 auto;padding:46px 22px 90px}h1{font-size:25px;margin:0 0 6px}.s{color:#8b93a3;font-size:14px;margin-bottom:30px}h2{font-size:18px;margin:32px 0 8px;padding-left:9px;border-left:3px solid #4c8dff}p,li{color:#c3cad6}ul,ol{padding-left:20px}code{background:#1b1f27;padding:2px 5px;border-radius:4px;color:#9ecbff}a{color:#6fa8ff;text-decoration:none}.n{background:#161a21;border:1px solid #262b36;border-radius:10px;padding:13px 15px;margin:16px 0;color:#a9b3c4;font-size:15px}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}th,td{border:1px solid #262b36;padding:8px 10px;text-align:left;color:#c3cad6}th{background:#161a21;color:#dfe3ea}footer{margin-top:44px;padding-top:16px;border-top:1px solid #1e232c;color:#79818f;font-size:13px}</style></head>
 <body><div class="w">
-<h1>隐私政策</h1>
-<div class="s">陶家游戏存档 · 最后更新：2026 年 12 月 21 日 · 生效日期：2026 年 12 月 21 日</div>
+<h1>隐私政策</h1><div class="s">陶家游戏存档 · 最后更新：2026 年 12 月 21 日 · 生效日期：2026 年 12 月 21 日</div>
 <p>本政策说明「陶家游戏存档」（以下简称“本服务”，站点 <a href="https://taojia.icu">taojia.icu</a>）在你使用云存档功能时，如何处理你的信息。</p>
 <h2>一、我们收集哪些信息</h2>
-<table>
-<tr><th>类型</th><th>具体内容</th><th>用途</th></tr>
+<table><tr><th>类型</th><th>具体内容</th><th>用途</th></tr>
 <tr><td>账号信息</td><td>你在本站自行设置的用户名、口令（以哈希形式保存）</td><td>区分不同玩家的存档</td></tr>
 <tr><td>游戏存档</td><td>难度、天数、生命、金币、道具、日志等进度数据</td><td>保存与恢复游戏进度</td></tr>
 <tr><td>百度网盘授权</td><td>百度开放平台下发的访问令牌（access_token / refresh_token）</td><td>在你授权的目录内存取存档文件</td></tr>
-<tr><td>基础日志</td><td>请求时间、接口名、错误信息</td><td>排查故障、保障服务可用</td></tr>
-</table>
+<tr><td>基础日志</td><td>请求时间、接口名、错误信息</td><td>排查故障、保障服务可用</td></tr></table>
 <p>我们<strong>不收集</strong>：你的真实姓名、手机号、身份证号、精确地理位置、通讯录、相册，也不接入任何统计或广告 SDK。</p>
-<h2>二、信息存储在哪里</h2>
-<ul><li><strong>已绑定百度网盘</strong>：存档文件保存在<strong>你自己的百度网盘</strong> <code>/apps/陶家游戏存档/</code> 目录内，数据主权归你；</li><li><strong>未绑定百度网盘</strong>：存档临时保存在开发者服务器（Supabase，部署于境外）的数据库中，仅用于兜底；</li><li>访问令牌加密保存在服务端环境变量与数据库中，不写进网页、不暴露给其他玩家。</li></ul>
-<h2>三、信息如何使用</h2>
-<ul><li>仅用于实现云存档的上传、列表、拉回、删除；</li><li>不向任何第三方出售、出租、共享你的信息；</li><li>不用于用户画像、定向推送与商业分析。</li></ul>
-<h2>四、第三方服务</h2>
-<ul><li><strong>百度网盘开放平台</strong>：提供 OAuth 授权与文件存取，受《百度网盘服务协议》与其隐私政策约束；</li><li><strong>Supabase</strong>：提供数据库与接口托管，仅存储存档与账号数据；</li><li><strong>GitHub Pages</strong>：提供静态网页托管，仅记录常规访问日志。</li></ul>
-<h2>五、你的权利</h2>
-<ul><li><strong>查看</strong>：在游戏内点「云端存档」可看到自己的存档列表；</li><li><strong>删除</strong>：在列表内点删除，或直接在百度网盘删除对应文件；</li><li><strong>撤回授权</strong>：在百度网盘「账号设置 → 第三方授权管理」撤销后，本服务立即无法访问你的网盘；</li><li><strong>注销数据</strong>：发送邮件至下方客服邮箱，我们将在 7 个工作日内删除你的账号与服务器端存档。</li></ul>
-<h2>六、数据保存期限</h2>
-<p>服务器端兜底存档在你停止使用后保留，注销请求提交后 7 个工作日内清除；你百度网盘内的文件由你自行管理，我们不会主动删除。</p>
-<h2>七、未成年人保护</h2>
-<p>本服务不面向 14 周岁以下儿童单独提供服务。若你是未成年人，请在监护人指导下使用，且不应自行完成百度账号授权。</p>
-<h2>八、信息安全</h2>
-<p>口令以哈希存储，接口全程 HTTPS 传输，令牌不写在前端。但互联网不存在绝对安全，请勿使用与其他网站相同的口令。</p>
-<h2>九、政策更新</h2>
-<p>本政策更新后将在本页公布并修改顶部日期，重大变更会在游戏内提示。</p>
-<h2>十、客服与联系方式</h2>
-<p>隐私相关问题、数据删除请求，请联系客服邮箱：<br><a href="mailto:riyuexingchen9697@agent.qq.com">riyuexingchen9697@agent.qq.com</a><br>客服时间：周一至周日 9:00–21:00，一般在 24 小时内回复。</p>
+<h2>二、信息存储在哪里</h2><ul><li><strong>已绑定百度网盘</strong>：存档文件保存在<strong>你自己的百度网盘</strong> <code>/apps/陶家游戏存档/</code> 目录内，数据主权归你；</li><li><strong>未绑定百度网盘</strong>：存档临时保存在开发者服务器（Supabase，部署于境外）的数据库中，仅用于兜底；</li><li>访问令牌加密保存在服务端环境变量与数据库中，不写进网页、不暴露给其他玩家。</li></ul>
+<h2>三、信息如何使用</h2><ul><li>仅用于实现云存档的上传、列表、拉回、删除；</li><li>不向任何第三方出售、出租、共享你的信息；</li><li>不用于用户画像、定向推送与商业分析。</li></ul>
+<h2>四、第三方服务</h2><ul><li><strong>百度网盘开放平台</strong>：提供 OAuth 授权与文件存取，受《百度网盘服务协议》与其隐私政策约束；</li><li><strong>Supabase</strong>：提供数据库与接口托管，仅存储存档与账号数据；</li><li><strong>GitHub Pages</strong>：提供静态网页托管，仅记录常规访问日志。</li></ul>
+<h2>五、你的权利</h2><ul><li><strong>查看</strong>：在游戏内点「云端存档」可看到自己的存档列表；</li><li><strong>删除</strong>：在列表内点删除，或直接在百度网盘删除对应文件；</li><li><strong>撤回授权</strong>：在百度网盘「账号设置 → 第三方授权管理」撒销后，本服务立即无法访问你的网盘；</li><li><strong>注销数据</strong>：发送邮件至客服邮箱，我们将在 7 个工作日内删除你的账号与服务器端存档。</li></ul>
+<h2>六、数据保存期限</h2><p>服务器端兜底存档在你停止使用后保留，注销请求提交后 7 个工作日内清除；你百度网盘内的文件由你自行管理，我们不会主动删除。</p>
+<h2>七、未成年人保护</h2><p>本服务不面向 14 周岁以下儿童单独提供服务。若你是未成年人，请在监护人指导下使用，且不应自行完成百度账号授权。</p>
+<h2>八、信息安全</h2><p>口令以哈希存储，接口全程 HTTPS 传输，令牌不写在前端。但互联网不存在绝对安全，请勿使用与其他网站相同的口令。</p>
+<h2>九、政策更新</h2><p>本政策更新后将在本页公布并修改顶部日期，重大变更会在游戏内提示。</p>
+<h2>十、客服与联系方式</h2><p>隐私相关问题、数据删除请求，请联系客服邮箱：<br><a href="mailto:help@taojia.icu">help@taojia.icu</a><br>客服时间：周一至周日 9:00–21:00，一般在 24 小时内回复。</p>
 <div class="n">相关页面：<a href="https://taojia.icu/terms/">服务条款</a> · <a href="https://taojia.icu">返回游戏</a></div>
 <footer>陶家游戏存档 · 个人开发者项目</footer>
 </div></body></html>
