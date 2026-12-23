@@ -1,0 +1,29 @@
+name: patch-author-gate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/patch-author-gate.py'
+      - '.github/workflows/patch-author-gate.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run patch
+        run: python3 tools/patch-author-gate.py
+      - name: Commit if changed
+        run: |
+          git config user.name "Sobsh562u"
+          git config user.email "15878407162@163.com"
+          if git diff --quiet; then
+            echo "nothing to change"
+            exit 0
+          fi
+          git add -A
+          git commit -m "security: 作者口令改云端校验，页面不再带口令哈希"
+          git pull --rebase origin main || true
+          git push
