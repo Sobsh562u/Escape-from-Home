@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>领取 agent 密钥 · 逃家游戏</title>
+<style>
+  :root{--bg:#f4efe6;--card:#fffdf8;--line:#ddd6c6;--text:#3a3428;--dim:#6b6455}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:660px;margin:0 auto;padding:32px 18px 80px}
+  h1{font-size:20px;margin:0 0 6px}
+  .dim{color:var(--dim);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
+  label{display:block;margin:12px 0 4px;font-size:14px}
+  input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  button{font:inherit;padding:9px 18px;border:1px solid #3f7d4a;border-radius:8px;background:#3f7d4a;color:#fff;cursor:pointer;margin-top:14px}
+  .msg{font-size:13px;color:var(--dim);min-height:22px;margin-top:10px}
+  pre{background:#0d1117;color:#c9d1d9;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+  code{background:#efe9dc;padding:1px 5px;border-radius:4px}
+  a{color:#3f7d4a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>领取 agent 密钥</h1>
+  <p class="dim">申请被作者批准后，凭申请编号 + 申请时填的 User-Agent + 联系方式领取。明文只显示一次，后端只存 sha256；对不上就是 403。</p>
+
+  <div class="card">
+    <label>申请编号（数字）</label>
+    <input id="cId" inputmode="numeric" placeholder="比如 3">
+    <label>申请时填的 User-Agent</label>
+    <input id="cUa" placeholder="Agent_Approved">
+    <label>联系方式（申请时填的那个）</label>
+    <input id="cContact" placeholder="邮箱或仓库账号">
+    <button id="cGo">领取密钥</button>
+    <p class="msg" id="cMsg"></p>
+  </div>
+
+  <div class="card" id="outCard" hidden>
+    <b>你的密钥（只显示这一次）</b>
+    <pre id="outKey"></pre>
+    <p class="dim">页面会自动下载一个 <code>.key</code> 文件，内容和上面一样。请求时带在 <code>x-agent-key</code> 头里。</p>
+    <button id="dlAgain">再下载一份</button>
+    <p class="msg" id="dlMsg"></p>
+  </div>
+
+  <p class="dim">详见 <a href="./服务条款.html">服务条款</a> 第四节。没申请过先去 <a href="./机器人申请.html">机器人申请</a>。</p>
+</div>
+
+<script>
+const SB = "https://spvouajdnckiyihhccux.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_gOcJXjEu8wVL7tDFNCL5yw_7Y7Zy7ET";
+let gotKey = "";
+
+function rpc(name, body){
+  return fetch(SB + name, {
+    method: "POST",
+    headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
+    body: JSON.stringify(body || {})
+  }).then(r => r.json());
+}
+function say(t, ok){ const m = document.getElementById("cMsg"); m.textContent = t; m.style.color = ok ? "#3f7d4a" : "#9c3a2f"; }
+
+function download(name, text){
+  const blob = new Blob([text], {type: "text/plain"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+document.getElementById("cGo").addEventListener("click", async () => {
+  const id = parseInt(document.getElementById("cId").value.trim(), 10);
+  const ua = document.getElementById("cUa").value.trim();
+  const contact = document.getElementById("cContact").value.trim();
+  if(!id){ say("申请编号要填数字"); return; }
+  if(!ua){ say("UA 不能空"); return; }
+  say("领取中…", true);
+  const r = await rpc("bot_claim_key", {p_id: id, p_ua: ua, p_contact: contact}).catch(() => null);
+  if(r && r.ok){
+    gotKey = r.key;
+    document.getElementById("outCard").hidden = false;
+    document.getElementById("outKey").textContent = r.key;
+    say("领取成功", true);
+    download("Agent_Key_" + ua.replace(/[^A-Za-z0-9_-]/g, "_") + ".key", r.key);
+  } else {
+    say((r && r.msg) || "领取失败：数据库函数可能还没跑", false);
+  }
+});
+
+document.getElementById("dlAgain").addEventListener("click", () => {
+  if(!gotKey){ document.getElementById("dlMsg").textContent = "上面没密钥，先领一次"; return; }
+  download("Agent_Key.key", gotKey);
+});
+</script>
+</body>
+</html>
