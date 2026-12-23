@@ -1,0 +1,26 @@
+name: patch-bot-default-agent
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/patch-bot-default-agent.py'
+      - '.github/workflows/patch-bot-default-agent.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run patch
+        run: python3 tools/patch-bot-default-agent.py
+      - name: Commit if changed
+        run: |
+          git config user.name "Sobsh562u"
+          git config user.email "15878407162@163.com"
+          if git diff --quiet; then echo "nothing to change"; exit 0; fi
+          git add -A
+          git commit -m "policy: 站点构建 agent 默认授权（N8）"
+          git pull --rebase origin main || true
+          git push
