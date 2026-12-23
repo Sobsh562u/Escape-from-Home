@@ -153,3 +153,12 @@ begin
 end $$;
 revoke all on function public.ehq_admin_bot_revoke(text, bigint) from public;
 grant execute on function public.ehq_admin_bot_revoke(text, bigint) to anon, authenticated;
+
+-- 7) 默认授权：本站创建与维护用的 agent（作者已授权，视为已登记）
+insert into public.bot_apps(name, ua, status, purpose, note, decided_at)
+select '逃家站点构建 agent', 'EscapeAgent-Doubao/1.0', 'approved', '创建与维护本网站', '作者默认授权', now()
+where not exists (select 1 from public.bot_apps where ua = 'EscapeAgent-Doubao/1.0');
+
+insert into public.bot_ua_rules(ua, note)
+values ('EscapeAgent-Doubao/1.0', '作者默认授权的站点构建 agent')
+on conflict (ua) do nothing;
