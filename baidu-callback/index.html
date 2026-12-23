@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>百度网盘授权回调</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#12141a;color:#e8eaf0;
+       font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .card{width:100%;max-width:680px;margin:24px;padding:28px 26px 22px;
+        background:#1b1e26;border:1px solid #2b3040;border-radius:16px}
+  h1{margin:0 0 6px;font-size:20px}
+  p{margin:8px 0;color:#a7adb9;font-size:14px}
+  .ok{color:#5ee08a}
+  .bad{color:#ff7b72}
+  textarea{width:100%;box-sizing:border-box;margin-top:14px;padding:12px 14px;min-height:96px;
+           background:#0f1116;color:#e8eaf0;border:1px solid #2b3040;border-radius:10px;
+           font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+  button{margin-top:12px;padding:10px 18px;border:0;border-radius:10px;cursor:pointer;
+         background:#3b7cf6;color:#fff;font-size:15px}
+  button:active{transform:translateY(1px)}
+  .tip{margin-top:16px;padding-top:14px;border-top:1px dashed #2b3040;font-size:13px;color:#7d8494}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">正在读取授权结果…</h1>
+  <p id="sub">请稍等</p>
+  <div id="box" hidden>
+    <textarea id="out" readonly></textarea>
+    <button id="copy">复制这段内容</button>
+  </div>
+  <div class="tip">这一页只做一件事：把百度送回来的授权码显示出来，不保存、不上传。复制后发给你的助手即可完成绑定。</div>
+</div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code') || '';
+  var state = q.get('state') || '';
+  var err = q.get('error') || q.get('error_description') || '';
+  var t = document.getElementById('title');
+  var s = document.getElementById('sub');
+  var box = document.getElementById('box');
+  var out = document.getElementById('out');
+
+  if (err) {
+    t.textContent = '授权被拒绝';
+    t.className = 'bad';
+    s.textContent = err;
+    return;
+  }
+  if (!code) {
+    t.textContent = '没有收到授权码';
+    s.textContent = '这一页需要从百度网盘授权页跳转过来才有内容。请回到游戏里重新点一次“授权”。';
+    return;
+  }
+  t.textContent = '授权成功，复制下面的内容';
+  t.className = 'ok';
+  s.textContent = '百度已经把授权码送到，复制整段发回给助手即可。';
+  out.value = 'code=' + code + (state ? '\nstate=' + state : '');
+  box.hidden = false;
+  document.getElementById('copy').onclick = function(){
+    out.select();
+    out.setSelectionRange(0, 99999);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e) {}
+    if (navigator.clipboard) { navigator.clipboard.writeText(out.value).then(function(){}).catch(function(){}); ok = true; }
+    this.textContent = ok ? '已复制 ✓' : '请长按选中后手动复制';
+    var b = this;
+    setTimeout(function(){ b.textContent = '复制这段内容'; }, 2200);
+  };
+})();
+</script>
+</body>
+</html>
