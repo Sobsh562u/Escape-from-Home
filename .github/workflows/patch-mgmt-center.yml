@@ -1,0 +1,29 @@
+name: patch-mgmt-center
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/patch-mgmt-center.py'
+      - '.github/workflows/patch-mgmt-center.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run patch
+        run: python3 tools/patch-mgmt-center.py
+      - name: Commit if changed
+        run: |
+          git config user.name "Sobsh562u"
+          git config user.email "15878407162@163.com"
+          if git diff --quiet; then
+            echo "nothing to change"
+            exit 0
+          fi
+          git add -A
+          git commit -m "feat(admin): 举报中心改名为管理中心，并加上直接建玩家"
+          git pull --rebase origin main || true
+          git push
