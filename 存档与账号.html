@@ -19,6 +19,10 @@
   a{color:#8a6d2f}
   code{background:#f1ebdd;padding:1px 5px;border-radius:4px;font-size:13px}
   footer{margin-top:38px;padding-top:16px;border-top:1px solid #ddd6c6;color:#8b8375;font-size:13px}
+  #btnSaveAll{font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:8px 18px;
+       border:1px solid #c9b98a;border-radius:8px;background:#fff;color:#3f3729;cursor:pointer}
+  #btnSaveAll:active{background:#f1ebdd}
+  #saveAllHint{color:#6b6455;font-size:14px;margin-left:8px}
 </style>
 </head>
 <body>
@@ -32,6 +36,10 @@
     <li>安卓包：点同一个按钮，文件直接落到手机的「下载」目录，会有提示</li>
     <li>桌面版 / Python 版：输入 <code>导出</code>，会生成文件</li>
   </ul>
+
+  <h2>把本机存档一起保存成一个压缩包</h2>
+  <p>网页版那个按钮一次只导一局。想把这台设备上的存档全部收进来，点下面这个：它会扫一遍本站存在你浏览器里的东西——各难度的进度、小游戏的最高分、结局图鉴——汇总成一个 zip 下载。包里是一份 <code>存档清单.txt</code> 加每个存档一项，文件名就是原来的键名，想恢复哪一项照着找。</p>
+  <p><button id="btnSaveAll" type="button">保存全部存档</button> <span id="saveAllHint"></span></p>
 
   <h2>文件格式不一样，但内容能互通</h2>
   <p>网页版和 Python 版导出的是 zip，里面装着 <code>存档.json</code> 和一份可读的说明文本；C 版导出的是纯 json。想把网页版的存档拿去桌面版续玩，先把 zip 解压，取出里面的 <code>存档.json</code> 再导入。</p>
@@ -56,5 +64,84 @@
   <p><a href="https://taojia.icu/">回到游戏</a> · <a href="新手入门.html">新手入门</a> · <a href="常见问题.html">常见问题</a></p>
   <footer>《逃家游戏》· MIT License · Copyright (c) 2026 Sobsh562u</footer>
 </main>
+<script>
+/* 保存全部存档：扫本机 localStorage，汇总成一个 zip（store 模式，不压缩，纯前端，不联网） */
+(function () {
+  var btn = document.getElementById("btnSaveAll");
+  var hint = document.getElementById("saveAllHint");
+  if (!btn) return;
+
+  var TBL = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = TBL[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function u16(n) { return [n & 255, (n >> 8) & 255]; }
+  function u32(n) { return [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]; }
+  function enc(s) { return new TextEncoder().encode(s); }
+
+  function makeZip(items) {
+    var d = new Date();
+    var dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var parts = [], central = [], offset = 0;
+    items.forEach(function (it) {
+      var name = enc(it.name), data = it.data, crc = crc32(data);
+      var head = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate),
+        u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      var headU8 = new Uint8Array(head);
+      parts.push(headU8, name, data);
+      central.push({ name: name, crc: crc, size: data.length, offset: offset });
+      offset += headU8.length + name.length + data.length;
+    });
+    var cdParts = [], cdSize = 0;
+    central.forEach(function (c) {
+      var rec = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate),
+        u32(c.crc), u32(c.size), u32(c.size), u16(c.name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset));
+      var recU8 = new Uint8Array(rec);
+      cdParts.push(recU8, c.name);
+      cdSize += recU8.length + c.name.length;
+    });
+    var eocd = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(central.length), u16(central.length),
+      u32(cdSize), u32(offset), u16(0)));
+    return new Blob(parts.concat(cdParts, [eocd]), { type: "application/zip" });
+  }
+
+  btn.addEventListener("click", function () {
+    var keys = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k) keys.push(k); } } catch (e) {}
+    keys.sort();
+    if (!keys.length) { hint.textContent = "这台设备上还没有存档。"; return; }
+
+    var items = [], lines = ["逃家游戏 · 本机全部存档", "打包时间：" + new Date().toLocaleString("zh-CN"), "共 " + keys.length + " 项", ""];
+    var used = {};
+    keys.forEach(function (k) {
+      var v = "";
+      try { v = localStorage.getItem(k) || ""; } catch (e) {}
+      var isJson = false;
+      try { JSON.parse(v); isJson = true; } catch (e) {}
+      var safe = k.replace(/[\\/:*?"<>|\s]/g, "_").slice(0, 80) || "项目";
+      if (used[safe] !== undefined) { used[safe]++; safe = safe + "-" + used[safe]; } else { used[safe] = 0; }
+      items.push({ name: safe + (isJson ? ".json" : ".txt"), data: enc(v) });
+      lines.push("- " + k + "  （" + (isJson ? "json" : "文本") + "，" + v.length + " 字节）");
+    });
+    items.unshift({ name: "存档清单.txt", data: enc(lines.join("\n")) });
+
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var fname = "全部存档-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".zip";
+    try {
+      var url = URL.createObjectURL(makeZip(items));
+      var a = document.createElement("a");
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+      hint.textContent = "已打包 " + keys.length + " 项：" + fname;
+    } catch (e) {
+      hint.textContent = "打包失败，换个浏览器再试一次。";
+    }
+  });
+})();
+</script>
 </body>
 </html>
