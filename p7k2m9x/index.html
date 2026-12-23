@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>举报中心</title>
+<title>管理中心</title>
 <style>
   :root{--bg:#f4efe6;--card:#fffdf8;--line:#ddd6c6;--text:#3a3428;--dim:#6b6455;--red:#9c3a2f;--green:#3f7d4a}
   *{box-sizing:border-box}
@@ -34,8 +34,8 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>举报中心</h1>
-  <p class="lead">这个页面不在导航里，搜索引擎也抓不到。进来先对口令，才能看举报、封人。</p>
+  <h1>管理中心</h1>
+  <p class="lead">这个页面不在导航里，搜索引擎也抓不到。进来先对口令：能建号、看举报、封人。</p>
 
   <div class="card" id="gate">
     <label>管理口令 <input id="pwd" type="password" style="width:220px" placeholder="口令"></label>
@@ -44,6 +44,16 @@
   </div>
 
   <div id="main" hidden>
+  <div class="card">
+    <b>建一个玩家</b>
+    <p class="kv">走的是和网页注册同一条链路（register_player），口令自动哈希，玩家 ID 和钱包一起建好，不用对方自己去注册。</p>
+    <p>
+      <label>用户名 <input id="npName" style="width:150px" placeholder="比如 小明"></label>
+      <label>口令 <input id="npPwd" style="width:150px" placeholder="至少 4 位"></label>
+      <button class="primary" id="npGo">建号</button>
+      <span class="msg" id="npMsg"></span>
+    </p>
+  </div>
     <div class="card">
       <b>举报列表</b> <span class="pill" id="count">0 条</span>
       <div style="margin:10px 0 0">
@@ -149,6 +159,24 @@ function rpc(name, body){
     body: JSON.stringify(body || {})
   }).then(r => r.json());
 }
+async function createPlayer(){
+  const name = el("npName").value.trim();
+  const pwd  = el("npPwd").value.trim();
+  if(!name){ npSay("先填用户名", "red"); return; }
+  if(pwd.length < 4){ npSay("口令至少 4 位", "red"); return; }
+  el("npGo").disabled = true; npSay("建号中…");
+  const r = await rpc("ehq_admin_create_player", {p_key: PWD, p_name: name, p_password: pwd}).catch(() => null);
+  el("npGo").disabled = false;
+  if(r && r.ok){
+    npSay("建好了：" + name + "，玩家号 " + (r.player_id || "?") + "（口令记得发给对方）", "green");
+    el("npName").value = ""; el("npPwd").value = "";
+  } else {
+    npSay((r && r.msg) || "建号失败：数据库函数可能还没跑，或者口令不对", "red");
+  }
+}
+function npSay(t, cls){ const m = el("npMsg"); if(!m) return; m.className = "msg " + (cls || ""); m.textContent = t; }
+if(document.getElementById("npGo")) el("npGo").addEventListener("click", createPlayer);
+
 function el(id){ return document.getElementById(id); }
 function setMsg(t, cls){ const m = el("msg"); m.className = "msg " + (cls||""); m.textContent = t; }
 
