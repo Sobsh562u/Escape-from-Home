@@ -1,23 +1,22 @@
 // Supabase Edge Function: game-api
-// 作用：给《逃家》页面用的统一接口入口。
-// 关卡 1：只认白名单来源（域名不是自己的仓库/腾讯云部署域名，一律 403）
-// 关卡 2：每 IP 每天限次，计数器落库，防别人克隆页面白嫖你的数据库
-// 零依赖，只用 fetch + SUPABASE_REST。
+//
+// 先澄清一件事：这份代码公开没开系。里面没有任何密钥，全部从环境变量读；
+// 真正的锁在数据库侧（service_role 只有云端有，anon 在库里零权限）。
+// 别人 clone 仓库只是拿到同一份代码，拿不到你的库，也调不动你这个已部署的函数。
+//
+// 关卡 1：来源白名单（origin 不等于自己的域名 → 403）
+// 关卡 2：每 IP 每天限次（计数器落库）
+// 关卡 3：读写全部走 service_role，前端不再持有任何能直连数据库的 key
 //
 // 部署：supabase functions deploy game-api --no-verify-jwt
-// 环境变量（不要写进前端）：
-//   ALLOWED_ORIGINS  —— 额外允许的来源，逗号分隔，例如：
-//                       https://你的用户名.github.io,https://你的腾讯云域名
-//   DAILY_LIMIT      —— 每 IP 每天次数，默认 80
+// 环境变量：ALLOWED_ORIGINS（逗号分隔的额外来源）、DAILY_LIMIT（默认 80）
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const DAILY_LIMIT = Number(Deno.env.get("DAILY_LIMIT") ?? "80");
 
-// 固定白名单：你自己的主站
 const BASE_ALLOWED = ["https://taojia.icu", "https://www.taojia.icu"];
 
-// 额外白名单从环境变量读，避免把仓库地址、腾讯云地址硬编码进代码
 const ENV_ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
   .split(",")
   .map((s) => s.trim().replace(/\/$/, ""))
@@ -25,7 +24,7 @@ const ENV_ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
 
 const ALLOWED = [...BASE_ALLOWED, ...ENV_ALLOWED];
 
-// 腾讯云托管域名后缀兜底（CloudBase / EdgeOne），只放行这几类后缀
+// 腾讯云托管域名后缀兜底
 const TENCENT_SUFFIX = [".tcloudbaseapp.com", ".tcloudbase.com", ".edgeone.app", ".webapps.tcloudbase.com"];
 
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
@@ -57,6 +56,9 @@ const rest = (path: string, init: RequestInit = {}) =>
     },
   });
 
+// 存档 ID 只允收字母数字、短横、下划线，防止拼 SQL 路径
+const safeId = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(v) ? v : "");
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? "";
   const allowOrigin = isAllowed(origin) ? origin.replace(/\/$/, "") : BASE_ALLOWED[0];
@@ -69,16 +71,10 @@ Deno.serve(async (req) => {
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
-  // 关卡 1：来源必须是自己的站
-  if (!isAllowed(origin)) {
-    return json({ ok: false, error: "origin_not_allowed", origin }, 403, cors);
-  }
+  if (!isAllowed(origin)) return json({ ok: false, error: "origin_not_allowed" }, 403, cors);
+  if (!SUPABASE_URL || !SERVICE_KEY) return json({ ok: false, error: "server_not_configured" }, 500, cors);
 
-  if (!SUPABASE_URL || !SERVICE_KEY) {
-    return json({ ok: false, error: "server_not_configured" }, 500, cors);
-  }
-
-  // 关卡 2：每 IP 每天限次
+  // 限次：失败不阻挡业务，但记录会被看到
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "0.0.0.0";
   const rl = await rest("rpc/bump_rate", {
     method: "POST",
@@ -91,27 +87,41 @@ Deno.serve(async (req) => {
 
   const url = new URL(req.url);
   const action = url.searchParams.get("action") ?? "ping";
-
   if (req.method === "GET" && action === "ping") {
-    return json({ ok: true, pong: true, origin, allow_origin: allowOrigin }, 200, cors);
+    return json({ ok: true, pong: true, allow_origin: allowOrigin }, 200, cors);
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({})) as Record<string, unknown>;
 
-  // 业务分支：按 action 分发，存/读都走 service_role，匿名 key 只用来读公开数据
   switch (action) {
+    // 读存档：只返回本人那条，字段由云函数控制，前端拿不到全表
+    case "load": {
+      const uid = safeId(body.user_id);
+      const slot = Number(body.slot ?? 1);
+      if (!uid) return json({ ok: false, error: "bad_user_id" }, 400, cors);
+      const r = await rest(
+        `saves?user_id=eq.${encodeURIComponent(uid)}&slot=eq.${slot}&select=slot,data,updated_at`,
+      );
+      if (!r.ok) return json({ ok: false, error: "db_read_failed" }, 500, cors);
+      const rows = await r.json();
+      return json({ ok: true, save: rows?.[0] ?? null }, 200, cors);
+    }
+
+    // 写存档走 service_role，匿名 key 已无写权，绕过云函数直接请求会被 RLS 拒
     case "save": {
-      const { user_id, slot, data } = body as { user_id?: string; slot?: number; data?: unknown };
-      if (!user_id || data === undefined) return json({ ok: false, error: "bad_request" }, 400, cors);
+      const uid = safeId(body.user_id);
+      const slot = Number(body.slot ?? 1);
+      if (!uid || body.data === undefined) return json({ ok: false, error: "bad_request" }, 400, cors);
       const r = await rest("saves", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify([{ user_id, slot: slot ?? 1, data, updated_at: new Date().toISOString() }]),
+        body: JSON.stringify([{ user_id: uid, slot, data: body.data, updated_at: new Date().toISOString() }]),
       });
       if (!r.ok) return json({ ok: false, error: "db_write_failed", detail: await r.text() }, 500, cors);
       return json({ ok: true }, 200, cors);
     }
+
     default:
-      return json({ ok: true, action, echo: body }, 200, cors);
+      return json({ ok: true, action }, 200, cors);
   }
 });
