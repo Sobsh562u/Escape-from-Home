@@ -1,6 +1,11 @@
 MIT License
 
-Copyright (c) 2026 Sobsh562u
+Copyright (c) 2026 逃家游戏（Escape from Home）
+权利主体：逃家游戏项目 · 署名作者：Sobsh562u
+
+本许可覆盖本仓库内的全部源码、页面、文档、脚本、构建配置与美术素材；
+适用范围以仓库根目录与本文件同级的内容为准，第三方组件沿用其各自许可
+（如网页版内联的 JSZip 3.10.1，MIT / GPLv3 双许可）。
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
