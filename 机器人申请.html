@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>机器人申请 · 逃家游戏</title>
+<style>
+  :root{--bg:#f4efe6;--card:#fffdf8;--line:#ddd6c6;--text:#3a3428;--dim:#6b6455}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:680px;margin:0 auto;padding:32px 18px 80px}
+  h1{font-size:21px;margin:0 0 6px}
+  .dim{color:var(--dim);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
+  label{display:block;margin:12px 0 4px;font-size:14px}
+  input,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  button{font:inherit;padding:9px 18px;border:1px solid #3f7d4a;border-radius:8px;background:#3f7d4a;color:#fff;cursor:pointer;margin-top:14px}
+  .msg{font-size:13px;color:var(--dim);min-height:22px;margin-top:10px}
+  code{background:#efe9dc;padding:1px 5px;border-radius:4px}
+  a{color:#3f7d4a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>机器人 / 自动化访问申请</h1>
+  <p class="dim">按《服务条款》第四节登记。通过后你的 User-Agent 进白名单，可豁免可选条款，但仍须遵守必要条款。</p>
+
+  <div class="card">
+    <label>程序名（比如：我的存档备份脚本）</label>
+    <input id="bName" maxlength="40" placeholder="1～40 字">
+
+    <label>你实际使用的完整 User-Agent</label>
+    <input id="bUa" maxlength="300" placeholder="比如 EscapeAgent-MyBackup/1.0">
+
+    <label>用途</label>
+    <textarea id="bPurpose" rows="3" maxlength="300" placeholder="只读排行榜？备份自己的存档？写清楚"></textarea>
+
+    <label>联系方式（邮箱或仓库账号，驳回时告知理由用）</label>
+    <input id="bContact" maxlength="120" placeholder="可不填">
+
+    <button id="bGo">提交申请</button>
+    <p class="msg" id="bMsg"></p>
+  </div>
+
+  <p class="dim">不知道自己的 UA？在浏览器控制台执行 <code>navigator.userAgent</code>。
+  申请不影响真人游玩，仅针对自动程序。详见 <a href="./服务条款.html">服务条款</a>。</p>
+</div>
+
+<script>
+const SB = "https://spvouajdnckiyihhccux.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_gOcJXjEu8wVL7tDFNCL5yw_7Y7Zy7ET";
+function rpc(name, body){
+  return fetch(SB + name, {
+    method: "POST",
+    headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
+    body: JSON.stringify(body || {})
+  }).then(r => r.json());
+}
+function say(t, ok){ const m = document.getElementById("bMsg"); m.textContent = t; m.style.color = ok ? "#3f7d4a" : "#9c3a2f"; }
+
+document.getElementById("bGo").addEventListener("click", async () => {
+  const name = document.getElementById("bName").value.trim();
+  const ua = document.getElementById("bUa").value.trim();
+  const purpose = document.getElementById("bPurpose").value.trim();
+  const contact = document.getElementById("bContact").value.trim();
+  if(name.length < 1){ say("先填程序名"); return; }
+  if(ua.length < 4){ say("把完整的 User-Agent 填上"); return; }
+  say("提交中…", true);
+  const r = await rpc("bot_apply", {p_name: name, p_ua: ua, p_contact: contact, p_purpose: purpose}).catch(() => null);
+  if(r && r.ok) say("申请已提交，编号 #" + r.id + "，等作者审批。", true);
+  else say((r && r.msg) || "提交失败：数据库函数可能还没跑", false);
+});
+</script>
+</body>
+</html>

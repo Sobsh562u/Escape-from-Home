@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服务条款 · 逃家游戏</title>
+<style>
+  :root{--bg:#f4efe6;--card:#fffdf8;--line:#ddd6c6;--text:#3a3428;--dim:#6b6455}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:780px;margin:0 auto;padding:32px 18px 80px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:16px;margin:26px 0 8px}
+  h3{font-size:14px;margin:18px 0 6px}
+  .dim{color:var(--dim);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
+  .tag{display:inline-block;font-size:12px;padding:0 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+  .must{background:#9c3a2f;color:#fff}
+  .opt{background:#efe9dc;color:#6b6455}
+  a{color:#3f7d4a}
+  li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>服务条款</h1>
+  <p class="dim">适用于《逃家游戏》网页版、桌面版、安卓版、排行榜、管理中心、仓库及其对外接口。最近更新：2026-12-23</p>
+
+  <div class="card">
+    <p>这款游戏是个人制作的免费文字游戏。本页只说两件事：你能做什么、不能做什么；以及自动程序（脚本、爬虫、agents）想访问时要怎么获得允许。</p>
+  </div>
+
+  <h2>一、条款分级</h2>
+  <p><span class="tag must">必要</span>标了“必要”的条款，任何人都必须遵守，不能豁免，作者自己写的脚本也一样。</p>
+  <p><span class="tag opt">可选</span>标了“可选”的条款，只对真人用户和未获授权的自动程序生效；已在名单里登记的授权脚本 / agents 可豁免全部可选条款。</p>
+
+  <h2>二、账号与访问身份</h2>
+  <ul>
+    <li>游戏内的注册昵称 1～16 个字，不得冒用他人、不得含辱骂或违法内容。</li>
+    <li><b>访问网站用的“用户名”不是注册昵称</b>，而是浏览器自报的身份串（User-Agent）。自动化程序想被识别，必须按第四节登记它自己独有的身份串。</li>
+    <li>登录口令只保存哈希，单向不可逆；忘记口令走重置流程，不得向任何人索要他人的口令。</li>
+  </ul>
+
+  <h2>三、必要条款（不可豁免）</h2>
+  <ul>
+    <li><span class="tag must">必要</span>N1 不攻击、不扫描、不试图绕过鉴权，不利用漏洞获取他人数据。</li>
+    <li><span class="tag must">必要</span>N2 不批量注册账号、不刷榜、不伪造成绩或身份。</li>
+    <li><span class="tag must">必要</span>N3 不读取、不传播他人的隐私数据（存档、口令哈希、设备令牌等）。</li>
+    <li><span class="tag must">必要</span>N4 遵守你所在地区的法律；不得将本游戏用于违法用途。</li>
+    <li><span class="tag must">必要</span>N5 接口频率以服务端限次为准；收到 429 必须退避，不得绕过或伪造来源。</li>
+    <li><span class="tag must">必要</span>N6 不得删除、篡改他人的成绩、存档、留言与举报记录。</li>
+    <li><span class="tag must">必要</span>N7 未登记的自动化程序，默认视为未授权。</li>
+  </ul>
+
+  <h2>四、机器人 / 自动化脚本与 agents</h2>
+  <p><span class="tag opt">可选</span>O1 自动化程序应如实声明自己的身份串（User-Agent），不得伪装成普通浏览器。</p>
+  <p><span class="tag opt">可选</span>O2 单个自动化程序对公开接口的访问不超过每分钟 30 次。</p>
+  <p><span class="tag opt">可选</span>O3 不并发占用排行榜提交、存档读写等写接口。</p>
+  <p><span class="tag opt">可选</span>O4 不把抓到的内容用于商业分发。</p>
+
+  <h3>注册（登记）流程</h3>
+  <ol>
+    <li>打开 <a href="./机器人申请.html">机器人申请页</a>，填四项：程序名、你实际使用的完整 User-Agent、用途、联系方式。</li>
+    <li>提交后进入“待审”，系统返回一个申请编号；同一 UA 每天最多提交 3 次。</li>
+    <li>作者在管理中心审批：通过，或驳回并写理由。通过后该 User-Agent 进入白名单。</li>
+    <li>通过后即可按必要条款访问；被驳回的会看到理由，改完可重新申请。</li>
+  </ol>
+
+  <h3>已授权脚本 / agents 的豁免</h3>
+  <ul>
+    <li>登记通过的：<b>豁免全部可选条款（O1～O4）</b>，仍须遵守 N1～N7。</li>
+    <li>豁免不等于无限：服务端的技术限次照旧生效，触顶仍是 429。</li>
+    <li>作者可随时撤销授权（违反必要条款、或用途变更未报备）。撤销后回到未授权状态，不再享有任何豁免。</li>
+    <li>未登记的自动化：视为未验证使用，适用全部可选条款，并被限流或拦截。</li>
+  </ul>
+
+  <h2>五、内容与责任</h2>
+  <ul>
+    <li>游戏内容为虚构作品，与现实中的人物、事件无关。</li>
+    <li>你发布的内容（昵称、留言、模组）由你负责；作者可以下架违规内容或封禁账号。</li>
+    <li>服务按现状提供，可能因维护、额度或网络原因中断。</li>
+  </ul>
+
+  <h2>六、违规处理</h2>
+  <p>视情节采取：限流 → 临时封禁 → 永久封禁 → 删除相关数据。违反必要条款的，同时撤销自动化授权。</p>
+
+  <h2>七、变更</h2>
+  <p>条款更新会在本页标注日期并记入仓库 CHANGELOG。继续使用即视为接受更新后的版本；不接受的请停止使用。</p>
+
+  <p class="dim" style="margin-top:28px">另见 <a href="./隐私政策.html">隐私政策</a> · 返回 <a href="./index.html">游戏主页</a></p>
+</div>
+</body>
+</html>
