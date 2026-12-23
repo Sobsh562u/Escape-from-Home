@@ -4825,23 +4825,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     reader.readAsText(file);
   });
-  var AUTHOR_HASH = "9aab9bb8921369aa20f6f771027beca0e89cd784d0c9310ec866ee60febb5392";
+  // 作者口令只在云端校验（云函数 game-api?action=author），源码里不留任何口令或哈希
   var authorTaps = 0, authorTimer = null;
+  function authorUnlock() {
+    els.btnAuthor.hidden = false;
+    els.btnInbox.hidden = false;
+    els.authorBox.hidden = false;
+    line("作者模式已开启。用它的局不上榜。", "day");
+  }
+  function authorAsk() {
+    var k = window.prompt("作者口令：");
+    if (!k) return;
+    fetch(SB_URL.replace("/rest/v1/scores", "/functions/v1/game-api?action=author"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pwd: String(k).trim() })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) authorUnlock(); else line("口令不对。", "bad");
+    }).catch(function () { line("作者模式要联网校验，现在连不上服务器。", "bad"); });
+  }
   document.querySelector("h1").addEventListener("click", function () {
     authorTaps += 1;
     clearTimeout(authorTimer);
     authorTimer = setTimeout(function () { authorTaps = 0; }, 1600);
-    if (authorTaps >= 3) {
-      authorTaps = 0;
-      var k = window.prompt("作者口令：");
-      if (k && sha256Hex(k.trim()) === AUTHOR_HASH) {
-        els.btnAuthor.hidden = false;
-        els.btnInbox.hidden = false;
-        els.authorBox.hidden = false;
-        line("作者模式已开启。用它的局不上榜。", "day");
-      }
-    }
+    if (authorTaps >= 3) { authorTaps = 0; authorAsk(); }
   });
+
 
   var inboxPwd = "";   // 只在内存里，不落盘、不进源码
 
