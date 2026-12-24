@@ -3710,7 +3710,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       saveState();
       return false;
     }
-    submitScore("nuke_wipe");
     var killed = 0;
     try {
       var keys = [], i, k;
@@ -3729,6 +3728,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     line("本地存档抹掉 " + killed + " 项：进度、金币、道具、登录信息全部归零。结局图鉴和最佳记录另放，留着。", "bad");
     line("结局达成：连档都没了。", "end");
     unlockEnding("nuke_wipe");
+    submitScore("nuke_wipe");
     return true;
   }
 
