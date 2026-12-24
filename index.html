@@ -7,21 +7,21 @@
 <title>逃家游戏 · Escape from Home</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0b1020">
-<meta name="description" content="逃家游戏（Escape from Home）网页版：中文文字游戏，十九个难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），撑到 18 岁逃出这个家。免下载、手机可玩、带在线总榜。">
+<meta name="description" content="逃家游戏（Escape from Home）网页版：中文文字游戏，二十个难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），撑到 18 岁逃出这个家。免下载、手机可玩、带在线总榜。">
 <meta name="keywords" content="逃家游戏,文字游戏,中文文字游戏,网页小游戏,免下载游戏,文字冒险,独立游戏,开源游戏,Python小游戏,HTML游戏,考试题材">
 <meta name="author" content="Sobsh562u">
 <link rel="canonical" href="https://taojia.icu/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="逃家游戏（Escape from Home）">
 <meta property="og:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
-<meta property="og:description" content="中文文字游戏，十九个难度，网页版免下载，带在线总榜。">
+<meta property="og:description" content="中文文字游戏，二十个难度，网页版免下载，带在线总榜。">
 <meta property="og:url" content="https://taojia.icu/">
 <meta property="og:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
-<meta name="twitter:description" content="中文文字游戏，十九个难度，网页版免下载，带在线总榜。">
+<meta name="twitter:description" content="中文文字游戏，二十个难度，网页版免下载，带在线总榜。">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://taojia.icu/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。十九个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://taojia.icu/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。二十个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
 <script>
 (function(){
   var T = {
@@ -374,7 +374,7 @@
     <div>
       <h1 id="gameTitle">逃家游戏</h1>
       <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.5</span></div>
-      <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十九个难度、五十个结局，网页版打开即玩、不用下载。</div>
+      <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。二十个难度、五十三个结局，网页版打开即玩、不用下载。</div>
       <div id="fictionNote" style="margin:6px 0 0;color:#8a8171;font-size:12px;line-height:1.5;max-width:620px">本作为虚构互动作品，不构成任何现实行为指引。</div>
     </div>
     <div class="hdlinks">
@@ -412,6 +412,7 @@
     <button class="tab" data-mode="grandparents" aria-pressed="false">爷爷奶奶版</button>
     <button class="tab" data-mode="retake" aria-pressed="false">复读版</button>
     <button class="tab" data-mode="midnight" aria-pressed="false">深夜版</button>
+    <button class="tab" data-mode="nuke" aria-pressed="false">核弹爆炸版</button>
   </div>
 
   <section class="panel">
@@ -545,7 +546,7 @@
     <div class="gallery">
       <div class="gtop">
         <span>结局图鉴 · 都打出来过没有</span>
-        <span><b id="gCount">0 / 50</b></span>
+        <span><b id="gCount">0 / 53</b></span>
       </div>
       <div class="glist" id="gList"></div>
       <div class="best" id="bestList"></div>
@@ -632,6 +633,7 @@
         <button type="button" data-m="limit">极限</button>
         <button type="button" data-m="run">跑路</button>
         <button type="button" data-m="endless">无尽</button>
+        <button type="button" data-m="computer">计算机</button>
         <button type="button" data-m="school">校园</button>
         <button type="button" data-m="phone">手机</button>
         <button type="button" data-m="storm">停电</button>
@@ -644,6 +646,7 @@
         <button type="button" data-m="grandparents">爷爷奶奶</button>
         <button type="button" data-m="retake">复读</button>
         <button type="button" data-m="midnight">深夜</button>
+        <button type="button" data-m="nuke">核弹</button>
       </div>
       <div class="lblist" id="lbList">正在拉榜单…</div>
     </div>
@@ -652,7 +655,7 @@
   <section style="margin:22px 0 0;padding:14px 16px;border:1px solid #ddd6c6;border-radius:10px;background:#faf7f1;color:#4a4438;font-size:13px;line-height:1.75">
     <h2 id="aboutTitle" style="margin:0 0 8px;font-size:15px;color:#3a3428">关于《逃家游戏》</h2>
     <p id="aboutLead" style="margin:0 0 6px">《逃家游戏》（Escape from Home）是一款中文文字游戏。玩家从幼儿园开始，经历小学、初中、高中，每天在考试、打工、攒钱之间做选择，撑到 18 岁、名下有套房，才能逃出这个家。</p>
-    <p style="margin:0 0 6px">游戏有十九个难度：原始、反转、困难、极限、跑路、无尽、计算机、校园、手机、停电、暑假、过年、寒假、体检、家长会、寄宿、爷爷奶奶、复读、深夜，五十个结局，多周目可以刷不同路线。网页版打开即玩、不用下载，手机也能操作；电脑端另有 Windows 与 Linux 单文件版本，安卓有安装包。</p>
+    <p style="margin:0 0 6px">游戏有二十个难度：原始、反转、困难、极限、跑路、无尽、计算机、校园、手机、停电、暑假、过年、寒假、体检、家长会、寄宿、爷爷奶奶、复读、深夜，五十三个结局，多周目可以刷不同路线。网页版打开即玩、不用下载，手机也能操作；电脑端另有 Windows 与 Linux 单文件版本，安卓有安装包。</p>
     <p style="margin:0">存档保存在本地浏览器，不传服务器；只有使用在线排行榜时，才会把名字和成绩上传。开源（MIT License），源码在 <a href="https://github.com/Sobsh562u/Escape-from-Home">GitHub</a>。</p>
   </section>
   <section id="actSec" style="margin:22px 0 0;padding:16px 18px;border:1px solid #ddd6c6;border-radius:10px;background:#faf7f1;color:#4a4438;font-size:13px;line-height:1.75">
@@ -1400,7 +1403,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     retake_win:  { name: "第二次高考", desc: "复读版 · 撑过 20 天" },
     retake_call: { name: "签了协议", desc: "复读版 · 报警被协议挡回去" },
     midnight_win:  { name: "天亮了", desc: "深夜版 · 撑过 5 夜" },
-    midnight_call: { name: "等天亮", desc: "深夜版 · 报警让你等天亮" }
+    midnight_call: { name: "等天亮", desc: "深夜版 · 报警让你等天亮" },
+    nuke_win:  { name: "从核爆里走出来", desc: "核弹爆炸版 · 撑过 3 天" },
+    nuke_call: { name: "信号断了", desc: "核弹爆炸版 · 报警，电话那头突然安静" },
+    nuke_wipe: { name: "连档都没了", desc: "核弹爆炸版 · 考 0 分或血归零，本地存档被抹掉" }
   };
 
   function getEndings() {
@@ -2147,7 +2153,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     win: "第 5 个夜晚过去，天亮了。门锁还锁着，但你睡了一个没有人推门的觉。结局达成：深夜版通关。"
   };
 
-  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会", computer: "计算机", boarding: "寄宿", grandparents: "爷爷奶奶", retake: "复读", midnight: "深夜" };
+  MODES.nuke = {
+    label: "核弹爆炸版",
+    hp: 30, max: 30, goal: 3,
+    intro: "【核弹爆炸版】只有 30 点血，扣血等于 100 减去分数，撑过 3 天。这版没有「被打死」，只有核爆。",
+    note: "核弹爆炸版：30 点血，撑 3 天，每考一次扣 100−分数。考 0 分或血条归零 = 核爆：直接抹掉你这台设备上的本地存档（进度、金币、道具、登录信息），结局图鉴和最佳记录不动。唯一的挡箭牌是备份——导出过存档包、或者设过云存档口令，核爆只烧掉一层，留你 1 血继续熬。",
+    run: function (s) {
+      return { hp: -15, tone: "bad",
+        text: "你钻进楼下那间上锁的防空洞，铁门一推开全是灰，呛得你咳到天亮，扣 15 血。" };
+    },
+    call: function () {
+      return { end: true, ending: "nuke_call", lines: [
+        "你拨通 110，说家里可能出事。",
+        "接线员问了几句，突然安静下来：「你先别挂。」",
+        "然后是一阵很轻的电流声，像有人在很远的地方数数。",
+        "电话断了。窗外的天，白了一下。",
+        "结局达成：信号断了。"
+      ]};
+    },
+    exam: function (s, score) {
+      if (score === 0) return { hp: -100, tone: "bad", text: "卷子上一个数都没写。妈妈看完，把卷子对折，塞进抽屉，什么也没说。" };
+      return { hp: -(100 - score), tone: score < 60 ? "bad" : "good",
+        text: score < 60 ? "妈妈：这个分数，还能救吗？" : "妈妈：这次不错，希望别是最后一次。" };
+    },
+    win: "第 3 天结束，你还站着，血条上剩着几个数字。窗外没有闪白，也没有轰的一声。结局达成：从核爆里走出来。"
+  };
+
+  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会", computer: "计算机", boarding: "寄宿", grandparents: "爷爷奶奶", retake: "复读", midnight: "深夜", nuke: "核弹" };
 
   function lbUrl() {
     var q = SB_URL.replace("/scores", "/leaderboard_all") + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
@@ -3657,6 +3689,49 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     submitScore(endingId);
   }
 
+  /* 核弹爆炸版：血归零不叫"被打死"，叫核爆。
+     有备份（导出过存档包 / 设过云存档口令）= 只烧一层，留 1 血；
+     没备份 = 连本地存档一起抹掉，只留结局图鉴和最佳记录。 */
+  function nukeBackup() {
+    try { if (localStorage.getItem("ehq_exported") === "1") return "你导出过的存档包"; } catch (e) {}
+    try { if (csGetPwd()) return "你这次设过的云存档口令"; } catch (e) {}
+    return "";
+  }
+
+  function nukeDetonate(reasonText) {
+    var why = nukeBackup();
+    line("———— 核 爆 ————", "end");
+    if (why) {
+      state.hp = 1;
+      clamp();
+      updateStats();
+      line(reasonText + "按这版的规矩，这一下该把你连档一起抹掉。", "bad");
+      line("但你留了备份（" + why + "），爆炸只烧掉这一层。血条剩 1，接着熬。", "good");
+      saveState();
+      return false;
+    }
+    submitScore("nuke_wipe");
+    var killed = 0;
+    try {
+      var keys = [], i, k;
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf("ehq_") === 0 || k.indexOf("escapeHome_save_v2_") === 0) keys.push(k);
+      }
+      for (i = 0; i < keys.length; i++) { localStorage.removeItem(keys[i]); killed++; }
+    } catch (e) {}
+    state.hp = 0;
+    state.over = true;
+    setButtons(true);
+    updateStats();
+    line(reasonText + "没有备份，这一下是直接烧档。", "bad");
+    line("本地存档抹掉 " + killed + " 项：进度、金币、道具、登录信息全部归零。结局图鉴和最佳记录另放，留着。", "bad");
+    line("结局达成：连档都没了。", "end");
+    unlockEnding("nuke_wipe");
+    return true;
+  }
+
   function applyHp(delta) {
     if (delta < 0 && state.shield) {
       state.shield = false;
@@ -3669,6 +3744,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     clamp();
     updateStats();
     if (state.hp <= 0) {
+      if (state.mode === "nuke") return nukeDetonate("血条归零。");
       gameOver("血条归零，你被打死了。GAME OVER。", "died");
       return true;
     }
@@ -3718,6 +3794,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return cd < 10 ? 0 : cd < 20 ? 1 : 2;
     }
     if (state.mode === "retake") return 3;
+    if (state.mode === "nuke") return 3;
     if (state.mode === "midnight") return 2;
     if (state.mode === "boarding" || state.mode === "grandparents") return 1;
     var d = state.day || 0;
@@ -4769,12 +4846,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           return saveBlob(blob, base + (pwd ? "-加密" : "") + ".zip").then(function (how) {
             if (how === "cancel") { line("取消了，没有导出。", "day"); return; }
             line("存档包已导出" + (pwd ? "（已加密，别人没密码打不开）" : "（未加密）") + (how === "picked" ? "，放在你刚选的位置" : (how === "android" ? "，在手机的下载目录里" : "")), "good");
+            try { localStorage.setItem("ehq_exported", "1"); } catch (e) {}
           });
         });
       } else {
         saveBlob(new Blob([json], { type: "application/json" }), base + ".json").then(function (how) {
           if (how === "cancel") { line("取消了，没有导出。", "day"); return; }
           line("网络不通，已导出成 json 存档文件。", "day");
+          try { localStorage.setItem("ehq_exported", "1"); } catch (e) {}
         });
       }
     }).catch(function () {

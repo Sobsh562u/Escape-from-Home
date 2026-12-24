@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>玩法与十九个难度：逃家游戏规则详解</title>
-<meta name="description" content="逃家游戏十九个难度的完整规则：初始血条、目标天数、考试扣血与加血、逃跑与报警的判定，包括反转版的随机血池、极限版的一击毙命、跑路版的攒钱出门、无尽版的递减曲线，以及计算机版的提交代码玩法。">
+<title>玩法与二十个难度：逃家游戏规则详解</title>
+<meta name="description" content="逃家游戏二十个难度的完整规则：初始血条、目标天数、考试扣血与加血、逃跑与报警的判定，包括反转版的随机血池、极限版的一击毙命、跑路版的攒钱出门、无尽版的递减曲线，以及计算机版的提交代码玩法。">
 <link rel="canonical" href="https://taojia.icu/玩法与难度.html">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org","@type":"Article",
-  "headline":"玩法与十九个难度：逃家游戏规则详解",
+  "headline":"玩法与二十个难度：逃家游戏规则详解",
   "inLanguage":"zh-CN",
   "author":{"@type":"Person","name":"Sobsh562u"},
   "isPartOf":{"@type":"WebSite","name":"逃家游戏","url":"https://taojia.icu/"}
@@ -34,13 +34,13 @@
 </head>
 <body>
 <main>
-  <h1>玩法与十九个难度：规则详解</h1>
-  <p class="lead">每一回合你只有几个动作：考试、逃跑、报警。血条、天数、钱三个数字同时盯着你。全站一共十九个难度：四个基础（原始、反转、困难、极限）只改数值；三个整局变量（跑路、无尽、计算机）改的是核心循环；八个换场景（校园、手机、停电、暑假、过年、寒假、体检、家长会）换掉事件表与目标天数；最后四个（寄宿、爷爷奶奶、复读、深夜）动的是环境与资源规则。</p>
+  <h1>玩法与二十个难度：规则详解</h1>
+  <p class="lead">每一回合你只有几个动作：考试、逃跑、报警。血条、天数、钱三个数字同时盯着你。全站一共二十个难度：四个基础（原始、反转、困难、极限）只改数值；三个整局变量（跑路、无尽、计算机）改的是核心循环；八个换场景（校园、手机、停电、暑假、过年、寒假、体检、家长会）换掉事件表与目标天数；最后四个（寄宿、爷爷奶奶、复读、深夜）动的是环境与资源规则。</p>
 
   <h2>四个基础难度对照</h2>
   <table>
     <tr><th>项目</th><th>原始版 orig</th><th>反转版 revert</th><th>困难版 hard</th><th>极限版 limit</th></tr>
-    <tr><td>初始血条 / 上限</td><td>100 / 100</td><td>100 / 100</td><td>50 / 50</td><td>100 / 100</td></tr>
+    <tr><td>初始血条 / 上限</td><td>100 / 100</td><td>100 / 100</td><td>50 / 53</td><td>100 / 100</td></tr>
     <tr><td>目标天数</td><td>5</td><td>6570</td><td>10</td><td>5</td></tr>
     <tr><td>考 0 分</td><td>扣 40</td><td>加血</td><td>扣 25</td><td>皮带打死（无视血条）</td></tr>
     <tr><td>60 分以下</td><td>扣 15</td><td>加血（随机）</td><td>扣 15</td><td>扣 100 − 分数</td></tr>
@@ -104,6 +104,9 @@
   <h2>深夜版 midnight：钱和血都要省着用</h2>
   <p>血条只有 60，目标是撑过 5 夜。唯一固定开销是熬夜本身：<b>每晚扣 8 血</b>，分数只决定这一晚是赚是赔——90 分以上加 12 血、60 分以上加 4 血、60 分以下再扣 12、0 分再扣 25。半夜开门有防盗链，惊动屋里人扣 20。凌晨报警，接线员让你等天亮。</p>
 
+  <h2>核弹爆炸版 nuke：输了不是掉血，是掉档</h2>
+  <p>血条只有 30，撑过 3 天。每考一次扣 <b>100 减去分数</b>，考 0 分直接归零。这版没有「被打死」——血条归零叫核爆：<b>直接抹掉你这台设备上的本地存档</b>（进度、金币、道具、登录信息一起清零，结局图鉴和最佳记录不动）。唯一的挡箭牌是备份：导出过存档包、或者这次设过云存档口令，核爆只烧掉一层，留你 1 血继续熬。三层楼里唯一真正硬的规则，是不留备份的人没有第二次。</p>
+
   <h2>通用规则</h2>
   <ul>
     <li>每局自动存档，关掉网页也还在</li>
@@ -111,7 +114,7 @@
     <li>作者模式是隐藏的：连续点标题三次并输入口令才会出现，用它玩的局不上排行榜</li>
   </ul>
 
-  <p><a href="https://taojia.icu/">开始游戏</a> · <a href="结局图鉴.html">看 50 个结局</a> · <a href="about.html">游戏说明</a></p>
+  <p><a href="https://taojia.icu/">开始游戏</a> · <a href="结局图鉴.html">看 53 个结局</a> · <a href="about.html">游戏说明</a></p>
     <p class="rel" style="margin:26px 0 0;font-size:14px;line-height:1.9">相关页面：<a href="https://taojia.icu/">开始游戏</a> · <a href="新手入门.html">新手入门</a> · <a href="结局图鉴.html">结局图鉴</a> · <a href="存档与账号.html">存档与账号</a> · <a href="常见问题.html">常见问题</a> · <a href="更新记录.html">更新记录</a> · <a href="about.html">游戏说明</a></p>
 <footer>《逃家游戏》· 规则以仓库 <code>文档-规则与结局.md</code> 为准 · MIT License · Copyright (c) 2026 Sobsh562u</footer>
 </main>
