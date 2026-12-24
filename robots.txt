@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /p7k2m9x/
 Allow: /
 
-Sitemap: https://taojia.icu/sitemap.xml
+Sitemap: https://www.taojia.icu/sitemap.xml
