@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新记录：逃家游戏每次改了什么</title>
+<meta name="description" content="《逃家游戏》更新记录，按日期列出每次改动：云存档、答题面板、快速考试、计算机版、排行榜修复、结局与难度调整。最近更新 2026-12-24。">
+<link rel="canonical" href="https://taojia.icu/更新记录.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="逃家游戏">
+<meta property="og:title" content="更新记录：逃家游戏每次改了什么">
+<meta property="og:description" content="按日期列出每次改动：云存档、答题面板、快速考试、计算机版、排行榜修复。">
+<meta property="og:url" content="https://taojia.icu/更新记录.html">
+<meta property="og:image" content="https://taojia.icu/assets/cover.jpg">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "逃家游戏 · 更新记录",
+  "url": "https://taojia.icu/更新记录.html",
+  "inLanguage": "zh-CN",
+  "author": {"@type": "Person", "name": "Sobsh562u"},
+  "about": {"@type": "VideoGame", "name": "逃家游戏", "url": "https://taojia.icu/"}
+}
+</script>
+<style>
+  body{margin:0;padding:32px 20px 60px;background:#faf7f1;color:#3f3729;
+       font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  main{max-width:720px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 6px;line-height:1.4}
+  .lead{color:#6b6455;margin:0 0 24px;font-size:15px}
+  .cover{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 24px}
+  h2{font-size:18px;margin:34px 0 10px;padding-left:10px;border-left:3px solid #c9b98a;
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  time{font-variant-numeric:tabular-nums;letter-spacing:.3px}
+  .tag{font-size:12px;font-weight:400;color:#8a6d2f;background:#f0e8d6;
+        border-radius:6px;padding:2px 8px}
+  ul.log{margin:0 0 6px;padding-left:20px}
+  ul.log li{margin-bottom:8px}
+  a{color:#8a6d2f}
+  .nav{margin:26px 0 0;font-size:14px}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid #ddd6c6;color:#8b8375;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>更新记录</h1>
+  <p class="lead">这个游戏一直在改。下面按日期倒序列出每次动了什么，最新的在最上面。想看规则细节，去<a href="玩法与难度.html">玩法与难度</a>；想看结局，去<a href="结局图鉴.html">结局图鉴</a>。</p>
+
+  <img class="cover" src="assets/cover.jpg" alt="《逃家游戏》封面插画：夜晚楼道口亮着暖黄的灯" width="1200" height="630" loading="lazy">
+
+  <h2><time datetime="2026-12-14">2026-12-14</time><span class="tag">游戏更新</span></h2>
+  <ul class="log">
+      <li>云存档上线：底栏多了「传到云端 / 云端存档」两个按钮。传上去的是副本，本地那份不会被删；拉回时给的是一个 10 分钟就失效的临时链接，配额每人 20 份、总共 50MB。</li>
+      <li>「快速考试」挪到主界面第一格，和「考试」并排：第一格点一下直接摇分，第二格进去答十道题。计算机版对应「快速提交 / 提交代码」。</li>
+      <li>考试不再是随机摇分数了：点「考试」先弹答题面板，10 题、60 秒、四选一，答对 1 题 10 分，答完或超时自动交卷。题目按圈数/天数现算：幼儿园加减 → 小学乘除 → 初中负数方程 → 高中根号幂次。</li>
+      <li>新增第 15 个难度「计算机版」：30 天做出一个能上线的游戏。「考试」变成「提交代码」，题目换成 Python（print 运算、len、整除、range、幂、取模、int 转换、位运算、二进制、列表索引），答对 1 题 12 行代码，90 分以上再 ×1.5；60 分以下满屏 bug 扣 12 血，0 分编译报错扣 25 血。顶部「钱」换成「代码行数」，电脑默认带在身上，第 30 天发布通关。</li>
+      <li>计算机版的电脑面板多了个终端窗口：显示项目版本（v0.N）、总行数和第几天/30，能直接从面板提交代码。</li>
+      <li>新增结局「上线了」「110 管不了」，排行榜增加了「计算机」模式。</li>
+      <li>存档包补上「圈数」字段：无尽版存档导入不再掉回第 1 圈，同时恢复道具和台灯次数。</li>
+      <li>修了一道题的答案：高中有道 √a² 的选项里没放正确答案（写成了 a²），现在是 a。</li>
+      <li>新增「快速考试」：不想答十道题的时候，主界面点一下直接摇一个 0-100 的分，答题面板底部也有同样的按钮；计算机版叫「快速提交」，随机给代码行数。道具加成、密瑶答案、扣血结算全部照旧。</li>
+      <li>大版本升到 v2.0.0：离线缓存换成了新的版本号，旧缓存自动清掉；页面类请求改成联网优先，以后打开就是最新代码，不会再先看到旧页面。首页标题旁边现在有个版本角标，对不上就是拿到旧的了。</li>
+  </ul>
+
+  <h2><time datetime="2026-12-11">2026-12-11</time><span class="tag">游戏更新</span></h2>
+  <ul class="log">
+      <li>排行榜里你自己那一行会变成米黄色，并标一个「你」，再也不用在二十行名字里数自己是第几行。</li>
+      <li>换了新域名 https://taojia.icu，并且强制走 HTTPS，用 http 打开会被自动跳到 https。</li>
+      <li>排行榜改成必须登录才能上榜，没账号的这局成绩不上传，不会再把乱写的名字刷进榜里。</li>
+      <li>做了一轮安全排查，补了四个口子：验证码函数被匿名调用、榜单泄露客户端凭据、凭据泄露后可冒充提交成绩、重置申请能被随便读。现在这些接口只留给服务端。</li>
+      <li>提交成绩失败时会说清楚是哪一种错：没有权限 401、被拒绝 403、接口不存在 404、已被永久删除 410、限流 429、服务器出错 5xx，不再一律显示「网络问题」。</li>
+      <li>新增成绩状态接口：已下架的成绩返回 410 Gone（曾经在榜，被作者永久删除），从没上过榜返回 404，两种情况能分清了。</li>
+      <li>账号中心上线：改密码可以验证原密码，也可以收邮箱验证码；绑定邮箱要密码 + 新邮箱验证码两样都齐。所有校验都在服务端，页面跳不过去。</li>
+  </ul>
+
+  <h2><time datetime="2026-12-10">2026-12-10</time><span class="tag">游戏更新</span></h2>
+  <ul class="log">
+      <li>验证码邮件的发件人改成「逃家游戏」，主题带【逃家游戏】字样，一眼能认出不是骗子。</li>
+      <li>成绩提交加了服务端局号校验：每局开局时向服务器签一个一次性号码，伪造的分数打不进榜单。</li>
+      <li>每局成绩加了次数限制，刷榜会被服务器挡下来并倒计时，到点才放行。</li>
+  </ul>
+
+  <h2><time datetime="2026-12-24">2026-12-24</time><span class="tag">站务</span></h2>
+  <ul class="log">
+      <li>全站域名解析切到 Cloudflare，首页不再出现间歇性的 503，国内访问走就近节点。</li>
+      <li>站内讲解页统一口径：十五个难度、四十二个结局，和游戏里图鉴总数对齐（之前写的十四 / 38 是旧的）。</li>
+      <li>新增更新记录页（就是你现在看的这页），以后改动都往这里记。</li>
+  </ul>
+
+  <h2><time datetime="2026-11-08">2026-11-08</time><span class="tag">建站</span></h2>
+  <ul class="log">
+      <li>《逃家游戏》网页版上线，单文件结构，打开就能玩。</li>
+      <li>仓库开源，MIT License。</li>
+  </ul>
+
+  <p class="nav"><a href="https://taojia.icu/">开始游戏</a> · <a href="新手入门.html">新手入门</a> · <a href="玩法与难度.html">玩法与难度</a> · <a href="结局图鉴.html">结局图鉴</a> · <a href="存档与账号.html">存档与账号</a> · <a href="常见问题.html">常见问题</a> · <a href="about.html">游戏说明</a></p>
+
+  <footer>《逃家游戏》· Escape from Home · MIT License · Copyright (c) 2026 Sobsh562u<br>
+    客服邮箱：<a href="mailto:help@taojia.icu">help@taojia.icu</a>（人工客服可能不在线，请等待回复）</footer>
+</main>
+</body>
+</html>
