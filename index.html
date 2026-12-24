@@ -7,21 +7,21 @@
 <title>逃家游戏 · Escape from Home</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0b1020">
-<meta name="description" content="逃家游戏（Escape from Home）网页版：中文文字游戏，十五个难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），撑到 18 岁逃出这个家。免下载、手机可玩、带在线总榜。">
+<meta name="description" content="逃家游戏（Escape from Home）网页版：中文文字游戏，十九个难度（原始 / 反转 / 困难 / 极限 / 跑路 / 无尽 / 校园 / 手机 / 停电 / 暑假 / 过年 / 寒假 / 体检 / 家长会），撑到 18 岁逃出这个家。免下载、手机可玩、带在线总榜。">
 <meta name="keywords" content="逃家游戏,文字游戏,中文文字游戏,网页小游戏,免下载游戏,文字冒险,独立游戏,开源游戏,Python小游戏,HTML游戏,考试题材">
 <meta name="author" content="Sobsh562u">
 <link rel="canonical" href="https://taojia.icu/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="逃家游戏（Escape from Home）">
 <meta property="og:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
-<meta property="og:description" content="中文文字游戏，十五个难度，网页版免下载，带在线总榜。">
+<meta property="og:description" content="中文文字游戏，十九个难度，网页版免下载，带在线总榜。">
 <meta property="og:url" content="https://taojia.icu/">
 <meta property="og:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="逃家游戏 —— 撑到 18 岁，逃出这个家">
-<meta name="twitter:description" content="中文文字游戏，十五个难度，网页版免下载，带在线总榜。">
+<meta name="twitter:description" content="中文文字游戏，十九个难度，网页版免下载，带在线总榜。">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/Sobsh562u/Escape-from-Home/main/assets/social-preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://taojia.icu/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。十五个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"逃家游戏","alternateName":"Escape from Home","inLanguage":"zh-CN","genre":["文字冒险","独立游戏"],"gamePlatform":["Web","Windows","Linux"],"applicationCategory":"Game","operatingSystem":"Web, Windows, Linux","url":"https://taojia.icu/","description":"中文文字游戏：你被关在家里天天考试，撑到 18 岁才能逃出这个家。十九个难度，网页版免下载。","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
 <script>
 (function(){
   var T = {
@@ -374,7 +374,7 @@
     <div>
       <h1 id="gameTitle">逃家游戏</h1>
       <div class="sub">撑到 18 岁，名下有套房，就能逃出去。<span id="appVer" style="margin-left:8px;padding:1px 7px;border-radius:999px;background:#2a2620;color:#f7f3ea;font-size:12px;vertical-align:middle;letter-spacing:.3px">v2.0.5</span></div>
-      <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十五个难度、四十二个结局，网页版打开即玩、不用下载。</div>
+      <div class="seo-lead" style="margin:8px 0 0;color:#6b6455;font-size:13px;line-height:1.6;max-width:620px">中文文字游戏：从幼儿园一路撑到 18 岁，考试、打工、攒钱，攒够一套房就逃出去。十九个难度、五十个结局，网页版打开即玩、不用下载。</div>
       <div id="fictionNote" style="margin:6px 0 0;color:#8a8171;font-size:12px;line-height:1.5;max-width:620px">本作为虚构互动作品，不构成任何现实行为指引。</div>
     </div>
     <div class="hdlinks">
@@ -408,6 +408,10 @@
     <button class="tab" data-mode="winter" aria-pressed="false">寒假版</button>
     <button class="tab" data-mode="checkup" aria-pressed="false">体检版</button>
     <button class="tab" data-mode="parentmeet" aria-pressed="false">家长会版</button>
+    <button class="tab" data-mode="boarding" aria-pressed="false">寄宿版</button>
+    <button class="tab" data-mode="grandparents" aria-pressed="false">爷爷奶奶版</button>
+    <button class="tab" data-mode="retake" aria-pressed="false">复读版</button>
+    <button class="tab" data-mode="midnight" aria-pressed="false">深夜版</button>
   </div>
 
   <section class="panel">
@@ -541,7 +545,7 @@
     <div class="gallery">
       <div class="gtop">
         <span>结局图鉴 · 都打出来过没有</span>
-        <span><b id="gCount">0 / 42</b></span>
+        <span><b id="gCount">0 / 50</b></span>
       </div>
       <div class="glist" id="gList"></div>
       <div class="best" id="bestList"></div>
@@ -636,6 +640,10 @@
         <button type="button" data-m="winter">寒假</button>
         <button type="button" data-m="checkup">体检</button>
         <button type="button" data-m="parentmeet">家长会</button>
+        <button type="button" data-m="boarding">寄宿</button>
+        <button type="button" data-m="grandparents">爷爷奶奶</button>
+        <button type="button" data-m="retake">复读</button>
+        <button type="button" data-m="midnight">深夜</button>
       </div>
       <div class="lblist" id="lbList">正在拉榜单…</div>
     </div>
@@ -644,7 +652,7 @@
   <section style="margin:22px 0 0;padding:14px 16px;border:1px solid #ddd6c6;border-radius:10px;background:#faf7f1;color:#4a4438;font-size:13px;line-height:1.75">
     <h2 id="aboutTitle" style="margin:0 0 8px;font-size:15px;color:#3a3428">关于《逃家游戏》</h2>
     <p id="aboutLead" style="margin:0 0 6px">《逃家游戏》（Escape from Home）是一款中文文字游戏。玩家从幼儿园开始，经历小学、初中、高中，每天在考试、打工、攒钱之间做选择，撑到 18 岁、名下有套房，才能逃出这个家。</p>
-    <p style="margin:0 0 6px">游戏有十五个难度：原始、反转、困难、极限、跑路、无尽、计算机、校园、手机、停电、暑假、过年、寒假、体检、家长会，四十二个结局，多周目可以刷不同路线。网页版打开即玩、不用下载，手机也能操作；电脑端另有 Windows 与 Linux 单文件版本，安卓有安装包。</p>
+    <p style="margin:0 0 6px">游戏有十九个难度：原始、反转、困难、极限、跑路、无尽、计算机、校园、手机、停电、暑假、过年、寒假、体检、家长会、寄宿、爷爷奶奶、复读、深夜，五十个结局，多周目可以刷不同路线。网页版打开即玩、不用下载，手机也能操作；电脑端另有 Windows 与 Linux 单文件版本，安卓有安装包。</p>
     <p style="margin:0">存档保存在本地浏览器，不传服务器；只有使用在线排行榜时，才会把名字和成绩上传。开源（MIT License），源码在 <a href="https://github.com/Sobsh562u/Escape-from-Home">GitHub</a>。</p>
   </section>
   <section id="actSec" style="margin:22px 0 0;padding:16px 18px;border:1px solid #ddd6c6;border-radius:10px;background:#faf7f1;color:#4a4438;font-size:13px;line-height:1.75">
@@ -1384,7 +1392,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     run_hot:       { name: "坐过站", desc: "跑路版 · 终点站不下车，一路坐进很热的地方" },
     run_call:      { name: "报警了，但没人送你走", desc: "跑路版 · 报警，警察来了也没人管" },
     computer_win:  { name: "上线了", desc: "计算机版 · 30 天做完游戏" },
-    computer_call: { name: "110 管不了", desc: "计算机版 · 报警说爸妈不让写代码" }
+    computer_call: { name: "110 管不了", desc: "计算机版 · 报警说爸妈不让写代码" },
+    boarding_win:  { name: "宿舍灯灭了", desc: "寄宿版 · 撑过 8 天" },
+    boarding_call: { name: "宿管接的", desc: "寄宿版 · 报警转给宿管" },
+    grandparents_win:  { name: "爸妈回来那天", desc: "爷爷奶奶版 · 撑过 12 天" },
+    grandparents_call: { name: "清官难断家务事", desc: "爷爷奶奶版 · 报警不管" },
+    retake_win:  { name: "第二次高考", desc: "复读版 · 撑过 20 天" },
+    retake_call: { name: "签了协议", desc: "复读版 · 报警被协议挡回去" },
+    midnight_win:  { name: "天亮了", desc: "深夜版 · 撑过 5 夜" },
+    midnight_call: { name: "等天亮", desc: "深夜版 · 报警让你等天亮" }
   };
 
   function getEndings() {
@@ -2025,7 +2041,113 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 
   var LB_FILTER = "";
-  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会", computer: "计算机" };
+
+  MODES.boarding = {
+    label: "寄宿版",
+    hp: 90, max: 90, goal: 8,
+    intro: "【寄宿版】一周只有周末能回家，其余时间住在宿舍，撑过 8 天。",
+    note: "寄宿版：血条 90，撑 8 天。老师管得比家里松，班会上念分数：90 分以上加 8 血，60 分以上加 2 血，60 分以下班主任给你家打电话扣 18 血，0 分家长直接冲到学校扣 30 血。翻墙出校被宿管拿手电照住，扣 15。",
+    run: function (s) {
+      return { hp: -15, tone: "bad",
+        text: "你踩着水房窗户翻墙，脚刚落到墙头，宿管阿姨的手电就照在你脸上：「几班的？」扣 15 血。" };
+    },
+    call: function () {
+      return { end: true, ending: "boarding_call", lines: [
+        "你拨通 110，说想让人来接你出去。",
+        "对面沉默两秒：「你们宿舍的电话是吧？我转给宿管。」",
+        "然后一个你很熟的声音响起来：「哪个寝室的，回宿舍写检查。」",
+        "结局达成：宿管接的电话。"
+      ]};
+    },
+    exam: function (s, score) {
+      if (score === 0) return { hp: -30, tone: "bad", text: "班主任当着全班念了你的名字，晚自习你妈就坐在教室后门，手里捏着卷子。" };
+      if (score < 60) return { hp: -18, tone: "bad", text: "班主任在走廊里给你家打电话，声音大得半个楼层都听得见。" };
+      if (score < 90) return { hp: 2, tone: "good", text: "班主任点点头：「住校还是有效果。」" };
+      return { hp: 8, tone: "good", text: "班主任把你卷子贴到了教室后面的光荣榜上。" };
+    },
+    win: "8 天熬完了。周末回家的那趟公交车上，你第一次觉得自己像个正常人。结局达成：寄宿版通关。"
+  };
+
+  MODES.grandparents = {
+    label: "爷爷奶奶版",
+    hp: 120, max: 120, goal: 12,
+    intro: "【爷爷奶奶版】爸妈在外地，你跟着爷爷奶奶过，撑过 12 天。",
+    note: "爷爷奶奶版：血条 120，撑 12 天。老人护着你，考砸也舍不得骂：0 分只扣 10 血，60 分以下扣 6 血；但考好也没人夸你，90 分以上只加 3 血。想溜出门，奶奶在门口剥豆子，邻居一句话就把你喊回来，扣 8。",
+    run: function (s) {
+      return { hp: -8, tone: "bad",
+        text: "你从后门溜出去，刚走到巷口，楼上王阿姨就喊：「你奶奶找你呢！」你只好回去，扣 8 血。" };
+    },
+    call: function () {
+      return { end: true, ending: "grandparents_call", lines: [
+        "你拨通 110，说想让人把你接走。",
+        "接线员：「你爸妈不在家？爷爷奶奶打你了没有？」",
+        "你说没有。对面说这是家务事，让你先跟老人好好商量。",
+        "结局达成：清官难断家务事。"
+      ]};
+    },
+    exam: function (s, score) {
+      if (score === 0) return { hp: -10, tone: "bad", text: "爷爷把卷子折好放进抽屉，奶奶在旁边说「孩子还小」，可那顿饭谁都没说话。" };
+      if (score < 60) return { hp: -6, tone: "bad", text: "奶奶给你盛了碗汤：「下次考好点，别让你爸知道。」" };
+      if (score < 90) return { hp: 1, tone: "good", text: "爷爷嗯了一声，把电视音量调小了一格。" };
+      return { hp: 3, tone: "good", text: "奶奶把成绩单贴在了冰箱上，虽然冰箱上还贴着三年前的。" };
+    },
+    win: "第 12 天，爸妈拎着行李回来了，屋里一下子挤满了人。结局达成：爷爷奶奶版通关。"
+  };
+
+  MODES.retake = {
+    label: "复读版",
+    hp: 80, max: 80, goal: 20,
+    intro: "【复读版】第二次高考，全封闭复读班，撑过 20 天。",
+    note: "复读版：血条 80，撑 20 天。这里没人夸你：90 分以上只加 6 血，60–89 分照样扣 5 血，60 分以下扣 20 血，0 分扣 35 血。围墙三米高，翻墙跌回来扣 18。",
+    run: function (s) {
+      return { hp: -18, tone: "bad",
+        text: "你踩着空调外机往上爬，铁栅栏上一层防攀爬油，手一滑摔回花坛，扣 18 血。" };
+    },
+    call: function () {
+      return { end: true, ending: "retake_call", lines: [
+        "你拨通 110，说想离开这个学校。",
+        "接线员：「你是自己报名的复读班吧？协议上签了字的。」",
+        "你说不出话，电话那头把流程念完就挂了。",
+        "结局达成：签了协议。"
+      ]};
+    },
+    exam: function (s, score) {
+      if (score === 0) return { hp: -35, tone: "bad", text: "答题卡涂错位，整张零分。班主任把卷子拍在你桌上，全班都回头看。" };
+      if (score < 60) return { hp: -20, tone: "bad", text: "「复读一年就这水平？」名单贴在走廊上，你的名字在最后一栏。" };
+      if (score < 90) return { hp: -5, tone: "bad", text: "「及格不等于考上。」班主任只说了这一句，你比挨骂还难受。" };
+      return { hp: 6, tone: "good", text: "班主任难得点了下头：「这个分数，放去年能上。」" };
+    },
+    win: "第 20 天，第二次高考结束。你把笔放下，走出考场，谁也没问考得怎么样。结局达成：复读版通关。"
+  };
+
+  MODES.midnight = {
+    label: "深夜版",
+    hp: 60, max: 60, goal: 5,
+    intro: "【深夜版】门被反锁，你只能一夜一夜熬，撑过 5 夜。",
+    note: "深夜版：血条只有 60，撑 5 夜。每晚熬夜本身扣 8 血：90 分以上加 12 血、60 分以上加 4 血，60 分以下再扣 12，0 分再扣 25。半夜开门有防盗链，惊动屋里人扣 20。",
+    run: function (s) {
+      return { hp: -20, tone: "bad",
+        text: "你摸黑拧开门锁，防盗链哗啦一声响，客厅的灯立刻亮了，扣 20 血。" };
+    },
+    call: function () {
+      return { end: true, ending: "midnight_call", lines: [
+        "凌晨两点，你拨通 110，声音压得很低。",
+        "接线员：「现在没出事吧？天亮了我们上门看看。」",
+        "你把电话贴在耳边，等到天亮，没人来。",
+        "结局达成：等天亮。"
+      ]};
+    },
+    exam: function (s, score) {
+      var base = -8;
+      if (score === 0) return { hp: base - 25, tone: "bad", text: "卷子一片空白，你在桌上趴到天亮，脖子僵得抬不起来。" };
+      if (score < 60) return { hp: base - 12, tone: "bad", text: "台灯下写到三点，错的地方比对的还多，眼皮一直在打架。" };
+      if (score < 90) return { hp: base + 4, tone: "day", text: "你靠着一杯凉茶熬到一点，勉强写完。" };
+      return { hp: base + 12, tone: "good", text: "题做得顺，收笔的时候窗外已经有鸟叫了。" };
+    },
+    win: "第 5 个夜晚过去，天亮了。门锁还锁着，但你睡了一个没有人推门的觉。结局达成：深夜版通关。"
+  };
+
+  var LB_MODENAME = { orig: "原始", revert: "反转", hard: "困难", limit: "极限", extreme: "极限", run: "跑路", endless: "无尽", school: "校园", phone: "手机", storm: "停电", summer: "暑假", newyear: "过年", winter: "寒假", checkup: "体检", parentmeet: "家长会", computer: "计算机", boarding: "寄宿", grandparents: "爷爷奶奶", retake: "复读", midnight: "深夜" };
 
   function lbUrl() {
     var q = SB_URL.replace("/scores", "/leaderboard_all") + "?select=name,player_id,mode,days,stations,money&order=days.desc,stations.desc&limit=20";
@@ -3595,6 +3717,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var cd = state.day || 0;
       return cd < 10 ? 0 : cd < 20 ? 1 : 2;
     }
+    if (state.mode === "retake") return 3;
+    if (state.mode === "midnight") return 2;
+    if (state.mode === "boarding" || state.mode === "grandparents") return 1;
     var d = state.day || 0;
     if (d < 365) return 0;
     if (d < 2190) return 1;
