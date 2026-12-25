@@ -60,7 +60,14 @@ def broken_refs(page, html):
         target = raw.split("#")[0].split("?")[0]
         if not target:
             continue
-        path = os.path.normpath(os.path.join(base, target))
+        # Cloudflare 的邮箱混淆路径由 CDN 运行时生成，仓库里本来就没有这个文件
+        if target.startswith("/cdn-cgi/"):
+            continue
+        # 以 / 开头的是站点根相对路径，按仓库根解析，不能交给 os.path.join
+        if target.startswith("/"):
+            path = os.path.normpath("." + target)
+        else:
+            path = os.path.normpath(os.path.join(base, target))
         if not os.path.exists(path):
             broken.append(f"{page} -> {raw}")
     return broken
