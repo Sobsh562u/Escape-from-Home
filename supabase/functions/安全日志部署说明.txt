@@ -1,0 +1,52 @@
+失败日志补丁说明
+================
+
+这次改了什么
+------------
+1. 新增 supabase/functions/_shared/logger.ts：
+   - 统一输出 JSON 日志；
+   - 自动脱敏密码、captcha token、secret、Authorization 等字段；
+   - 如果已建 function_logs 表，会额外异步写库；表不存在时不影响注册和成绩提交。
+
+1.1 新增 supabase/functions/_shared/captcha.ts：
+   - 统一调用 hCaptcha siteverify；
+   - 自动带上 remoteip 和 sitekey，防止拿其他站点的 token 顶替；
+   - token 一次性、短时间有效，重复使用由 hCaptcha 判定为 already-seen-response。
+
+2. register/index.ts 会记录：
+   - captcha_missing：没带人机验证结果；
+   - captcha_failed：hCaptcha 判定失败，并记录官方错误码；
+   - captcha_request_error / bad_response：hCaptcha 服务请求异常；
+   - email_code_failed：邮箱验证码失败；
+   - register_rpc_request_error / register_rpc_rejected：建号数据库函数异常或拒绝；
+   - unhandled_exception：其他未捕获异常。
+
+3. submit-score/index.ts 会记录：
+   - captcha_missing、captcha_failed、captcha_request_error；
+   - score_rpc_error、score_rpc_request_error；
+   - unhandled_exception。
+
+4. migrations/20261226_110000_function_logs.sql：
+   - 创建 function_logs 表和索引；
+   - 开启 RLS，并收回 anon/authenticated 的权限，只能由后端 service_role 写入。
+
+5. migrations/查询最近失败日志.sql：
+   - 给了三条常用查询：最近失败、只看验证码失败、24 小时统计。
+
+怎么生效
+--------
+A. 不建表也能先看日志：
+   部署函数后，在 Supabase 控制台 Edge Functions 的 Logs 里能看到 JSON 日志。
+
+B. 想长期保存并查询：
+   执行一次建表 SQL，然后部署两个函数。
+
+   supabase functions deploy register --project-ref spvouajdnckiyihhccux
+   supabase functions deploy submit-score --project-ref spvouajdnckiyihhccux
+
+   _shared/logger.ts 会被 Supabase CLI 自动打包，不需要单独部署。
+
+注意
+----
+- 日志不记录用户密码，也不记录完整 hCaptcha token。
+- 如果 function_logs 表还没建，函数只会写控制台日志，不会让注册或提交成绩失败。
